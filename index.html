@@ -775,6 +775,37 @@ body.lite-mode #tab-venue #vm-legendToggle {
     font-size: 10.5px;
   }
 }
+/* ===== 票務專區：40區互動座位圖與志願序樣式 ===== */
+.tk-seat-zone {
+  cursor: pointer;
+  transition: opacity 0.15s ease, filter 0.15s ease, stroke-width 0.15s ease;
+}
+.tk-seat-zone:hover {
+  filter: brightness(1.12);
+}
+.tk-seat-zone.is-selected {
+  stroke: #f43f5e !important;
+  stroke-width: 3.5 !important;
+  filter: drop-shadow(0 0 6px rgba(244, 63, 94, 0.7));
+}
+.tk-seat-label {
+  pointer-events: none;
+  font-family: "Noto Sans TC", Outfit, sans-serif;
+  font-weight: 800;
+  fill: #ffffff;
+  text-anchor: middle;
+  dominant-baseline: central;
+  user-select: none;
+}
+.tk-seat-map-wrap {
+  background: #0b1120;
+  border-radius: 16px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  overflow: hidden;
+}
+body.night .tk-seat-map-wrap {
+  border-color: rgba(255, 190, 110, 0.3);
+}
   </style>
 </head>
 <body class="font-sans antialiased pb-28 select-none text-slate-800" oncontextmenu="return false;">
@@ -1369,6 +1400,182 @@ body.lite-mode #tab-venue #vm-legendToggle {
             </table>
           </div>
         </div>
+
+        <!-- 票務專區管理與黑名單控管 -->
+        <div class="glass-card rounded-2xl p-3.5 sm:p-4 border-rose-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
+            <div>
+              <h3 class="text-xs font-black text-slate-800 flex items-center">
+                <i class="fa-solid fa-ticket text-rose-500 mr-1.5"></i>票務專區巡邏・下架與黑名單控管
+              </h3>
+              <p class="text-[10px] sm:text-[11px] text-slate-500">僅管理員可檢視完整暱稱、實際票面、備註、IG 與貼文連結；列入黑名單後信箱與 IG 永久禁止再送件</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="adminRunTicketMatchNow()" class="px-2.5 py-1.5 rounded-xl bg-skyBlue-500 hover:bg-skyBlue-600 text-white font-bold text-[11px] shadow-2xs transition whitespace-nowrap">
+                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>立即執行一輪媒合
+              </button>
+              <span class="text-[10px] font-mono px-2 py-1 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 font-bold">
+                黑名單：<span id="adminBlacklistCount">0</span> 筆
+              </span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse min-w-[660px]">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-400 font-medium">
+                  <th class="py-2 px-2">類型／暱稱</th>
+                  <th class="py-2 px-2">日期／區域／實際票面＆備註</th>
+                  <th class="py-2 px-2">IG 與信箱（僅管理員可見）</th>
+                  <th class="py-2 px-2">SNS 貼文</th>
+                  <th class="py-2 px-2 text-right">管理操作</th>
+                </tr>
+              </thead>
+              <tbody id="adminTicketsTableBody" class="divide-y divide-slate-100 text-slate-700">
+                <!-- 動態渲染 -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 手動新增／檢視黑名單 -->
+          <div class="pt-2 border-t border-slate-200/80 space-y-2">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <input type="text" id="adminBanInput" placeholder="手動封鎖：輸入信箱或 IG 帳號（免@）" class="flex-1 min-w-[180px] bg-white rounded-xl px-2.5 py-1.5 border border-slate-200 text-xs">
+              <input type="text" id="adminBanReason" placeholder="封鎖原因（如：加價售票）" class="w-44 bg-white rounded-xl px-2.5 py-1.5 border border-slate-200 text-xs">
+              <button type="button" onclick="adminAddManualBlacklist()" class="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs whitespace-nowrap">加入黑名單</button>
+            </div>
+            <div id="adminBlacklistTags" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+　　<!-- ===================================================================
+         頁籤：票務專區（原價換讓收票・每 6 小時依志願序媒合・三階段隱私保護）
+         =================================================================== -->
+    <section id="tab-tickets" class="tab-content hidden">
+      <div class="space-y-4 mb-4">
+        <div class="glass-panel rounded-3xl p-4 sm:p-6 space-y-4">
+          <!-- 標題、開放時限與排程倒數 -->
+          <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-slate-200">
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-skyBlue-500 text-white">開放申請：即日起 – 2027/01/06</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                  <i class="fa-regular fa-clock mr-1"></i>每日 03:00 / 09:00 / 15:00 / 21:00 自動媒合
+                </span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                  上架滿 7 天自動下架
+                </span>
+              </div>
+              <h2 class="text-base sm:text-lg font-black text-slate-800 flex items-center">
+                <i class="fa-solid fa-ticket text-skyBlue-500 mr-2"></i>票務專區・原價換讓媒合池
+              </h2>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">
+                下次主動媒合：<strong id="ticketNextCycleText" class="font-mono text-skyBlue-600">計算中...</strong>（倒數 <span id="ticketCycleCountdown" class="font-mono font-bold text-rose-500">--:--:--</span>｜03:00 推播延後至 09:00 發送）
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btnOpenTicketSubmit" onclick="openTicketSubmitModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-skyBlue-500 to-skyBlue-600 hover:from-skyBlue-600 text-white font-bold text-xs shadow-sm transition inline-flex items-center space-x-1.5 whitespace-nowrap">
+                <i class="fa-solid fa-plus"></i>
+                <span>投稿換／讓／收票</span>
+              </button>
+              <button type="button" onclick="openMyTicketModal()" class="relative px-3.5 py-2 rounded-xl bg-white hover:bg-skyBlue-50 text-skyBlue-700 border border-skyBlue-200 font-bold text-xs shadow-2xs transition inline-flex items-center space-x-1.5 whitespace-nowrap">
+                <span id="myTicketBtnDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
+                <i class="fa-solid fa-bell-concierge text-rose-500"></i>
+                <span>我的票單／媒合結果</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 重要警語、免責聲明、同一裝置提醒與檢舉窗口 -->
+          <div class="rounded-2xl p-3.5 bg-rose-50/85 border border-rose-200 text-xs text-slate-700 space-y-2 leading-relaxed">
+            <div class="flex items-start space-x-2">
+              <i class="fa-solid fa-triangle-exclamation text-rose-500 text-sm mt-0.5 flex-shrink-0"></i>
+              <div class="space-y-1">
+                <p class="font-black text-rose-800">重要警語與免責聲明（使用前請務必詳閱）：</p>
+                <p>1. <strong>本網站僅供媒合，後續雙方交易如有任何問題不負任何責任</strong>。換票／交易前請自行停、看、聽，務必留意詐騙及黃牛，優先選擇安全面交。</p>
+                <p>2. <strong>強制原價票面交易，嚴禁任何加價轉售／代購費</strong>。<strong>如有遇到加價票券者歡迎檢舉（查證屬實列入黑名單，永久不得再次送件）</strong>。</p>
+                <p>3. <strong>三階段隱私保護</strong>：前台僅顯示日期與區域（<strong>隱藏暱稱、實際票面、備註、IG）</strong>；<strong>第二階段</strong>依志願序配對成功後顯示雙方條件、暱稱、實際票面與備註（<strong>最多擇 3 筆同意</strong>）；<strong>第三階段</strong>雙方同意後於下一個 6 小時節點釋出聯絡 IG。</p>
+                <p>4. <strong>免密碼・僅存在同一裝置</strong>：票單憑證僅存於原投稿裝置與瀏覽器，<strong>請勿跨裝置使用</strong>；每人限掛 1 筆，上架滿 7 天由系統自動下架。</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-rose-200/70">
+              <span class="text-[11px] font-bold text-rose-700"><i class="fa-solid fa-shield-halved mr-1"></i>檢舉加價黃牛／詐騙異常帳號窗口：</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <a href="https://www.instagram.com/onedoor_boice_0820/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-100 border border-rose-200 text-rose-600 font-bold text-[11px] inline-flex items-center space-x-1 transition">
+                  <i class="fa-brands fa-instagram"></i><span>IG 檢舉 (@onedoor_boice_0820)</span>
+                </a>
+                <a href="https://www.threads.net/@onedoor_boice_0820" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-100 border border-rose-200 text-slate-700 font-bold text-[11px] inline-flex items-center space-x-1 transition">
+                  <i class="fa-brands fa-threads"></i><span>Threads 檢舉 (@onedoor_boice_0820)</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- 我的媒合快捷提醒橫幅 -->
+          <div id="ticketInlineMatchAlert" class="hidden rounded-2xl p-3.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-md flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center space-x-2 text-xs font-bold">
+              <i class="fa-solid fa-bell animate-bounce text-amber-200"></i>
+              <span id="ticketInlineMatchText">您有新的票務媒合結果！</span>
+            </div>
+            <button type="button" onclick="openTicketMatchModal()" class="px-3 py-1.5 rounded-xl bg-white text-emerald-700 font-black text-xs shadow-xs hover:bg-emerald-50 transition whitespace-nowrap">
+              立即查看媒合結果
+            </button>
+          </div>
+
+          <!-- 可收合：林口體育館 40 區座位對照與點選篩選 -->
+          <div class="rounded-2xl border border-skyBlue-200/80 bg-white/85 overflow-hidden">
+            <button type="button" onclick="toggleMainSeatMapFilter()" class="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-black text-skyBlue-800 hover:bg-skyBlue-50/60 transition">
+              <span class="flex items-center space-x-1.5">
+                <i class="fa-solid fa-map text-skyBlue-500"></i>
+                <span>展開林口體育館座位圖（點選區域快速篩選票單）</span>
+                <span id="tkZoneFilterBadge" class="hidden px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px]"></span>
+              </span>
+              <i id="tkMainMapChevron" class="fa-solid fa-chevron-down text-slate-400 transition-transform"></i>
+            </button>
+            <div id="tkMainSeatMapPanel" class="hidden p-3 pt-0 space-y-2">
+              <div class="flex items-center justify-between text-[11px] text-slate-500">
+                <span>點擊座位圖任一區域篩選該區相關票單，再次點擊即可取消篩選</span>
+                <button type="button" onclick="clearTicketZoneFilter()" class="text-skyBlue-600 font-bold hover:underline">清除區域篩選</button>
+              </div>
+              <div id="tkMainSeatMapSvg" class="tk-seat-map-wrap p-2"></div>
+            </div>
+          </div>
+
+          <!-- 篩選與搜尋列 -->
+          <div class="flex flex-col md:flex-row items-stretch md:items-center gap-2">
+            <div class="flex items-center bg-white/85 p-1 rounded-xl border border-slate-200 text-xs flex-shrink-0 overflow-x-auto">
+              <button type="button" data-tk-type="all" onclick="setTicketTypeFilter('all')" class="tk-type-btn px-2.5 py-1.5 rounded-lg bg-skyBlue-500 text-white font-bold whitespace-nowrap">全部</button>
+              <button type="button" data-tk-type="swap" onclick="setTicketTypeFilter('swap')" class="tk-type-btn px-2.5 py-1.5 rounded-lg text-slate-600 font-medium whitespace-nowrap">#換票</button>
+              <button type="button" data-tk-type="sell" onclick="setTicketTypeFilter('sell')" class="tk-type-btn px-2.5 py-1.5 rounded-lg text-slate-600 font-medium whitespace-nowrap">#原讓</button>
+              <button type="button" data-tk-type="buy" onclick="setTicketTypeFilter('buy')" class="tk-type-btn px-2.5 py-1.5 rounded-lg text-slate-600 font-medium whitespace-nowrap">#原收</button>
+            </div>
+
+            <select id="ticketDateFilter" onchange="renderTicketsZone()" class="bg-white/95 text-xs font-bold text-slate-700 rounded-xl px-3 py-2 border border-slate-200 focus:outline-none focus:border-skyBlue-400">
+              <option value="all">全部場次（1/8–1/10）</option>
+              <option value="1/8">1/8 (五) 場次</option>
+              <option value="1/9">1/9 (六) 場次</option>
+              <option value="1/10">1/10 (日) 場次</option>
+            </select>
+
+            <div class="relative flex-1">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+              <input type="text" id="ticketSearchInput" oninput="renderTicketsZone()" placeholder="搜尋區域（如 黃2A-1、VIP B、5980區）或票價..." class="w-full bg-white/95 text-xs text-slate-800 rounded-xl pl-8 pr-3 py-2 border border-slate-200 focus:outline-none focus:border-skyBlue-400">
+            </div>
+          </div>
+
+          <!-- 第一階段公開票務池卡片列表 -->
+          <div id="ticketsListContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <!-- 動態渲染 -->
+          </div>
+
+          <div class="pt-3 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-[11px] text-slate-500">
+            <span><i class="fa-solid fa-lock mr-1 text-skyBlue-500"></i>第一階段僅公開日期與區域｜所有票務資料將於 2027/01/17 全數刪除</span>
+            <span>目前等待媒合中：<strong id="ticketsOpenCount" class="font-mono text-slate-800">0</strong> 筆</span>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1894,6 +2101,12 @@ body.lite-mode #tab-venue #vm-legendToggle {
         <span class="text-[10px] whitespace-nowrap">場館地圖</span>
       </button>
 
+      <button onclick="selectTab('tickets')" id="nav-btn-tickets" class="nav-item flex flex-col items-center text-slate-400 hover:text-slate-600 transition min-w-0 flex-1 relative">
+        <span id="navTicketDot" class="hidden absolute top-0 right-1/4 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white animate-pulse"></span>
+        <i class="fa-solid fa-ticket text-base sm:text-lg mb-0.5"></i>
+        <span class="text-[10px] whitespace-nowrap">票務專區</span>
+      </button>
+
       <button onclick="selectTab('sixdoors')" id="nav-btn-sixdoors" class="nav-item hidden flex-col items-center text-slate-400 hover:text-slate-600 transition min-w-0 flex-1">
         <i class="fa-solid fa-door-open text-base sm:text-lg mb-0.5"></i>
         <span class="text-[10px] whitespace-nowrap">六小門</span>
@@ -2171,6 +2384,245 @@ body.lite-mode #tab-venue #vm-legendToggle {
     </div>
   </div>
 
+<!-- 彈窗 1：票務投稿（強制原價、志願序 5 選、免密碼本機記憶） -->
+  <div id="ticketSubmitModal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-sm hidden opacity-0 transition-opacity duration-200">
+    <div class="glass-panel w-full max-w-2xl rounded-3xl p-4 sm:p-5 border-white shadow-2xl relative max-h-[92vh] overflow-y-auto">
+      <button type="button" onclick="closeTicketSubmitModal()" class="sticky float-right top-0 z-10 w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 text-xs">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <h3 class="text-base font-black text-slate-800 mb-1 flex items-center pr-8">
+        <i class="fa-solid fa-ticket text-skyBlue-500 mr-2"></i>票務投稿登記（強制官方票面原價）
+      </h3>
+      <p class="text-[11px] text-slate-500 mb-3">
+        開放申請至 <strong>2027/01/06</strong>，每人同時限掛 1 筆，上架滿 <strong>7 天自動下架</strong>。每日 03:00 / 09:00 / 15:00 / 21:00 依志願序自動媒合。
+      </p>
+
+      <!-- 同一裝置醒目提醒 -->
+      <div class="p-2.5 mb-3 rounded-xl bg-amber-50 border border-amber-300 text-[11px] text-amber-900 flex items-start space-x-2 leading-relaxed">
+        <i class="fa-solid fa-mobile-screen-button text-amber-600 mt-0.5 flex-shrink-0"></i>
+        <span><strong>免密碼・僅存在同一裝置，請勿跨裝置使用！</strong>憑證會自動存於您目前的瀏覽器，請避開 LINE / IG / Threads 內建瀏覽器，固定使用 Safari（建議從桌面 🏠 捷徑開啟）或 Chrome 操作，並勿清除快取。</span>
+      </div>
+
+      <div class="space-y-3.5 text-xs">
+        <!-- 票務類型與暱稱 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">票務類型 <span class="text-rose-500">*</span></label>
+            <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
+              <button type="button" data-form-type="swap" onclick="switchTicketFormType('swap')" class="tk-form-type-btn py-1.5 rounded-lg bg-white text-skyBlue-600 font-black shadow-2xs">#換票</button>
+              <button type="button" data-form-type="sell" onclick="switchTicketFormType('sell')" class="tk-form-type-btn py-1.5 rounded-lg text-slate-600 font-bold">#原讓</button>
+              <button type="button" data-form-type="buy" onclick="switchTicketFormType('buy')" class="tk-form-type-btn py-1.5 rounded-lg text-slate-600 font-bold">#原收</button>
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">您的暱稱 <span class="text-rose-500">*</span> <span class="text-[10px] font-normal text-skyBlue-600">(僅第二、第三階段顯示)</span></label>
+            <input type="text" id="tkNickname" maxlength="15" placeholder="例如：成淏吃貨、小門頭號粉（15字內）" class="w-full bg-white rounded-xl p-2 border border-slate-200 text-slate-800 focus:outline-none focus:border-skyBlue-400">
+          </div>
+        </div>
+
+        <!-- 我持有區塊（換票、原讓顯示） -->
+        <div id="tkHaveSection" class="p-3 rounded-2xl bg-skyBlue-50/70 border border-skyBlue-200 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <span class="font-black text-skyBlue-800"><i class="fa-solid fa-hand-holding-heart mr-1.5"></i>【我持有】票券資訊</span>
+            <span class="text-[10px] text-slate-500">第一階段公開日期／區域，第二階段才顯示票面數字</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">場次日期 <span class="text-rose-500">*</span></label>
+              <select id="tkHaveDate" class="w-full bg-white rounded-xl p-2 border border-slate-200 font-bold text-slate-800">
+                <option value="1/8">1/8 (五)</option>
+                <option value="1/9">1/9 (六)</option>
+                <option value="1/10">1/10 (日)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">持有區域（點下方座位圖或下拉選擇）<span class="text-rose-500">*</span></label>
+              <select id="tkHaveZoneSelect" onchange="onHaveZoneChanged(this.value)" class="w-full bg-white rounded-xl p-2 border border-slate-200 font-bold text-slate-800"></select>
+            </div>
+          </div>
+
+          <!-- 持有區座位圖（單選） -->
+          <div id="tkHaveSeatMapSvg" class="tk-seat-map-wrap p-2"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">官方票面原價（強制原價）<span class="text-rose-500">*</span></label>
+              <select id="tkHavePrice" class="w-full bg-white rounded-xl p-2 border border-slate-200 font-mono font-bold text-slate-800"></select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">張數 <span class="text-rose-500">*</span></label>
+              <div class="flex items-center space-x-2">
+                <select id="tkHaveQty" class="flex-1 bg-white rounded-xl p-2 border border-slate-200 font-mono font-bold text-slate-800">
+                  <option value="1">1 張</option>
+                  <option value="2">2 張</option>
+                  <option value="3">3 張</option>
+                  <option value="4">4 張</option>
+                </select>
+                <label class="inline-flex items-center space-x-1 text-[11px] font-bold text-slate-700 whitespace-nowrap cursor-pointer">
+                  <input type="checkbox" id="tkHaveConsecutive" class="accent-skyBlue-500"><span>連號</span>
+                </label>
+              </div>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">實際票面數字 <span class="text-rose-500">*</span></label>
+              <input type="text" id="tkHaveSeatDetail" maxlength="30" placeholder="可寫 35*號 或 15排" class="w-full bg-white rounded-xl p-2 border border-slate-200 text-slate-800">
+            </div>
+          </div>
+        </div>
+
+        <!-- 我想要區塊（換票、原收顯示：志願序 5 選並排序） -->
+        <div id="tkWantSection" class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <span class="font-black text-amber-800"><i class="fa-solid fa-list-ol mr-1.5"></i><span id="tkWantTitle">【我想要】日期與區域志願序（最多選 5 個並排序）</span></span>
+            <span class="text-[10px] font-bold text-amber-700">系統依志願 1 ➔ 5 優先媒合</span>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">想要場次日期（可複選）<span class="text-rose-500">*</span></label>
+            <div class="flex flex-wrap items-center gap-3 bg-white p-2 rounded-xl border border-slate-200">
+              <label class="inline-flex items-center space-x-1 cursor-pointer"><input type="checkbox" name="tkWantDate" value="1/8" class="accent-amber-500"><span>1/8 (五)</span></label>
+              <label class="inline-flex items-center space-x-1 cursor-pointer"><input type="checkbox" name="tkWantDate" value="1/9" checked class="accent-amber-500"><span>1/9 (六)</span></label>
+              <label class="inline-flex items-center space-x-1 cursor-pointer"><input type="checkbox" name="tkWantDate" value="1/10" class="accent-amber-500"><span>1/10 (日)</span></label>
+            </div>
+          </div>
+
+          <!-- 大類與票價區快速加入志願序 -->
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">快速加入大類／票價區志願（點選加入，或點擊下方 40 區座位圖精準挑選）：</label>
+            <div id="tkMacroWishBtns" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- 想要區座位圖（複選最多 5 個） -->
+          <div id="tkWantSeatMapSvg" class="tk-seat-map-wrap p-2"></div>
+
+          <!-- 已選志願序排序清單 -->
+          <div class="p-2.5 rounded-xl bg-white border border-amber-200 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-black text-amber-800">目前志願序（<span id="tkWishCountText">0</span> / 5）</span>
+              <button type="button" onclick="clearWantWishList()" class="text-rose-500 hover:underline font-bold">全部清除</button>
+            </div>
+            <div id="tkWishListBox" class="space-y-1.5 text-xs"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">需求張數 <span class="text-rose-500">*</span></label>
+              <div class="flex items-center space-x-2">
+                <select id="tkWantQty" class="flex-1 bg-white rounded-xl p-2 border border-slate-200 font-mono font-bold text-slate-800">
+                  <option value="1">1 張</option>
+                  <option value="2">2 張</option>
+                  <option value="3">3 張</option>
+                  <option value="4">4 張</option>
+                </select>
+                <label class="inline-flex items-center space-x-1 text-[11px] font-bold text-slate-700 whitespace-nowrap cursor-pointer">
+                  <input type="checkbox" id="tkWantConsecutive" class="accent-amber-500"><span>須連號</span>
+                </label>
+              </div>
+            </div>
+            <div id="tkWantPriceModeWrap">
+              <label class="block font-bold text-slate-700 mb-1">原價差價條件（強制票面原價）</label>
+              <select id="tkWantPriceMode" class="w-full bg-white rounded-xl p-2 border border-slate-200 font-bold text-slate-800">
+                <option value="same">僅同票面價平換</option>
+                <option value="diff_ok">可原價補／退票面差價</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">希望實際票面數字（選填）</label>
+              <input type="text" id="tkWantSeatDetail" maxlength="30" placeholder="可寫 35*號內、15排前" class="w-full bg-white rounded-xl p-2 border border-slate-200 text-slate-800">
+            </div>
+          </div>
+        </div>
+
+        <!-- 備註（強制僅限交易／取票方式，第二階段才顯示） -->
+        <div class="p-3 rounded-2xl bg-white border border-slate-200 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <label class="font-bold text-slate-700">備註（交易／取票方式，第二階段才顯示）<span class="text-rose-500">*</span></label>
+            <span class="text-[10px] text-rose-500 font-bold">勿填 IG／個資，嚴禁加價字眼</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="appendTicketRemark('雙北面交')" class="px-2 py-0.5 rounded-full bg-skyBlue-50 hover:bg-skyBlue-100 text-skyBlue-700 border border-skyBlue-200 text-[10px] font-bold">+ 雙北面交</button>
+            <button type="button" onclick="appendTicketRemark('當天場外面交')" class="px-2 py-0.5 rounded-full bg-skyBlue-50 hover:bg-skyBlue-100 text-skyBlue-700 border border-skyBlue-200 text-[10px] font-bold">+ 當天場外面交</button>
+            <button type="button" onclick="appendTicketRemark('取票後雙北面交')" class="px-2 py-0.5 rounded-full bg-skyBlue-50 hover:bg-skyBlue-100 text-skyBlue-700 border border-skyBlue-200 text-[10px] font-bold">+ 取票後雙北面交</button>
+            <button type="button" onclick="appendTicketRemark('匯款後序號自取')" class="px-2 py-0.5 rounded-full bg-skyBlue-50 hover:bg-skyBlue-100 text-skyBlue-700 border border-skyBlue-200 text-[10px] font-bold">+ 匯款後序號自取</button>
+          </div>
+          <input type="text" id="tkRemark" maxlength="60" placeholder="例如：雙北面交、場外面交、匯款後序號自取" class="w-full bg-slate-50/70 rounded-xl p-2.5 border border-slate-200 text-slate-800 focus:bg-white focus:outline-none focus:border-skyBlue-400">
+        </div>
+
+　　　<!-- 聯絡資訊區（第三階段雙方同意後才解鎖） -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-1.5 pb-2 border-b border-slate-200/80">
+            <span class="font-black text-slate-800 flex items-center">
+              <i class="fa-solid fa-user-shield text-skyBlue-500 mr-1.5"></i>聯絡資訊
+            </span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-skyBlue-50 text-skyBlue-700 border border-skyBlue-200">
+              預設隱藏・第三階段雙方同意後解鎖
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="tkIgHandle" class="block font-bold text-slate-700 mb-1">
+                聯絡 IG 帳號 <span class="text-rose-500">*</span>
+              </label>
+              <input type="text" id="tkIgHandle" maxlength="32" placeholder="@your_ig_id（前台不公開）" class="w-full bg-white rounded-xl px-3 py-2 border border-slate-200 font-mono text-slate-800 focus:outline-none focus:border-skyBlue-400 focus:ring-1 focus:ring-skyBlue-400">
+            </div>
+            <div>
+              <label for="tkEmail" class="block font-bold text-slate-700 mb-1">
+                電子信箱（Mail）<span class="text-rose-500">*</span>
+              </label>
+              <input type="email" id="tkEmail" placeholder="限一人一單・絕不公開" class="w-full bg-white rounded-xl px-3 py-2 border border-slate-200 font-mono text-slate-800 focus:outline-none focus:border-skyBlue-400 focus:ring-1 focus:ring-skyBlue-400">
+            </div>
+          </div>
+        </div>
+
+        <!-- 同意聲明 -->
+        <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-rose-50 border border-rose-200 cursor-pointer text-[11px] text-rose-900 leading-relaxed">
+          <input type="checkbox" id="tkAgreeRules" class="mt-0.5 accent-rose-500 flex-shrink-0">
+          <span>我保證本人為真人且<strong>完全依官方票面原價換讓，絕無加價</strong>；了解本網站僅供媒合不負交易責任、本票單憑證<strong>僅存在同一裝置請勿跨裝置</strong>、滿 7 天自動下架；若違規加價願受永久黑名單處分。</span>
+        </label>
+
+        <!-- 送出按鈕 -->
+        <button type="button" onclick="submitTicketListing()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-skyBlue-500 to-skyBlue-600 hover:from-skyBlue-600 text-white font-black text-xs sm:text-sm shadow-md transition">
+          確認送出並加入 6 小時志願序媒合池
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 2：我的票單狀態（免密碼・讀取本機裝置憑證） -->
+  <div id="ticketMyModal" class="fixed inset-0 z-50 flex items-center justify-center p-3.5 sm:p-4 bg-slate-900/50 backdrop-blur-sm hidden opacity-0 transition-opacity duration-200">
+    <div class="glass-panel w-full max-w-md rounded-3xl p-5 border-white shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <button type="button" onclick="closeMyTicketModal()" class="absolute top-4 right-4 w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 text-xs">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <h3 class="text-base font-black text-slate-800 mb-1 flex items-center">
+        <i class="fa-solid fa-bell-concierge text-rose-500 mr-2"></i>我的票單與媒合狀態
+      </h3>
+      <p class="text-[11px] text-amber-700 font-bold mb-3">
+        <i class="fa-solid fa-mobile-screen-button mr-1"></i>免密碼模式：資料僅存在同一裝置與瀏覽器，請勿跨裝置使用。
+      </p>
+
+      <div id="myTicketDetailBox" class="space-y-3 text-xs">
+        <!-- 動態渲染 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 3：媒合通知彈窗（第二階段多筆擇 3 同意 ／ 第三階段 IG 解鎖＋預設招呼語複製） -->
+  <div id="ticketMatchModal" class="fixed inset-0 z-[55] flex items-center justify-center p-3 sm:p-4 bg-slate-900/55 backdrop-blur-sm hidden">
+    <div class="glass-panel w-full max-w-xl rounded-3xl p-4 sm:p-5 border-white shadow-2xl relative max-h-[92vh] overflow-y-auto">
+      <button type="button" onclick="closeTicketMatchModal()" class="sticky float-right top-0 z-10 w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 text-xs">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div id="ticketMatchModalContent" class="space-y-3.5 text-xs">
+        <!-- 動態渲染 -->
+      </div>
+    </div>
+  </div>
+
   <!-- 提示 Toast -->
   <div id="toast" class="fixed top-14 sm:top-16 inset-x-4 mx-auto w-fit max-w-[min(92vw,28rem)] z-50 glass-card px-4 py-2.5 rounded-2xl text-xs font-bold leading-relaxed text-slate-700 shadow-xl border border-skyBlue-200 pointer-events-none transition-all duration-300 opacity-0 -translate-y-2 text-center break-words">
     訊息
@@ -2185,6 +2637,7 @@ body.lite-mode #tab-venue #vm-legendToggle {
         <button data-faq-tab="common" onclick="switchFaqTab('common')" class="flex-1 py-1.5 rounded-lg font-bold bg-white text-skyBlue-600 shadow-sm">通用</button>
         <button data-faq-tab="guest" onclick="switchFaqTab('guest')" class="flex-1 py-1.5 rounded-lg font-medium text-slate-500">訪客</button>
         <button data-faq-tab="vendor" onclick="switchFaqTab('vendor')" class="flex-1 py-1.5 rounded-lg font-medium text-slate-500">攤主</button>
+	<button data-faq-tab="tickets" onclick="switchFaqTab('tickets')" class="flex-1 py-1.5 rounded-lg font-medium text-slate-500">票務</button>
       </div>
      <div data-faq-panel="common" class="space-y-2 ">
         <details class="group bg-white/90 rounded-xl border border-slate-200 p-2.5 text-xs">
@@ -2267,6 +2720,56 @@ body.lite-mode #tab-venue #vm-legendToggle {
           <summary class="cursor-pointer font-bold text-slate-800 list-none flex items-start"><span class="text-skyBlue-500 mr-1.5 flex-shrink-0">Q12</span><span>我申請好幾天了，但都沒收到核准通知？</span></summary>
           <p class="mt-1.5 pl-6 text-slate-600 leading-relaxed"><span class="font-bold text-rose-500">A12：</span>有可能被陌生訊息擋住了，請確認陌生訊息；仍無的話請私訊 @onedoor_boice_0820 做確認。</p>
         </details></div>
+　　　<div data-faq-panel="tickets" class="space-y-2 hidden">
+        <details class="group bg-white/90 rounded-xl border border-slate-200 p-2.5 text-xs">
+          <summary class="cursor-pointer font-bold text-slate-800 list-none flex items-start"><span class="text-skyBlue-500 mr-1.5 flex-shrink-0">Q1</span><span>票務專區開放申請到什麼時候？資料會保留多久？</span></summary>
+          <p class="mt-1.5 pl-6 text-slate-600 leading-relaxed"><span class="font-bold text-rose-500">A1：</span>開放投稿申請至 <strong>2027/01/06 23:59</strong> 截止；所有票務與聯絡資訊將與全站資料同步於 <strong>2027/01/17</strong> 全數刪除。</p>
+        </details>
+        <details class="group bg-white/90 rounded-xl border border-slate-200 p-2.5 text-xs">
+          <summary class="cursor-pointer font-bold text-slate-800 list-none flex items-start"><span class="text-skyBlue-500 mr-1.5 flex-shrink-0">Q2</span><span>系統多久自動媒合一次？半夜會推播吵人嗎？</span></summary>
+          <p class="mt-1.5 pl-6 text-slate-600 leading-relaxed"><span class="font-bold text-rose-500">A2：</span>系統固定每 <strong>6 小時</strong>依志願序主動媒合一次，時間為每日 <strong>03:00、09:00、15:00、21:00</strong>（台灣時間）。為不打擾睡眠，<strong>凌晨 03:00 產生的媒合與解鎖推播將統一延後至早上 09:00 發送</strong>（網頁畫面則會於 03:00 即時更新）。</p>
+        </details>
+        <details class="group bg-white/90 rounded-xl border border-slate-200 p-2.5 text-xs">
+          <summary class="cursor-pointer font-bold text-slate-800 list-none flex items-start"><span class="text-skyBlue-500 mr-1.5 flex-shrink-0">Q3</span><span>票務三階段媒合是怎麼運作的？</span></summary>
+          <p class="mt-1.5 pl-6 text-slate-600 leading-relaxed"><span class="font-bold text-rose-500">A3：</span><strong>第一階段</strong>公開列表僅顯示日期與區域（隱藏暱稱、實際票面、備註與 IG）；<strong>第二階段</strong>依志願序配對成功後會揭露雙方暱稱、實際票面數字、備註及您自己的條件供評估；<strong>第三階段</strong>待雙方皆按下「同意聯繫」後，於下一個 6 小時節點正式解鎖彼此聯絡 IG。</p>
+        </details>
+        <details class="group bg-white/90 rounded-xl border border-slate-200 p-2.5 text-xs">
+          <summary class="cursor-pointer font-bold text-slate-800 list-none flex items-start"><span class="text-skyBlue-500 mr-1.5 flex-shrink-0">Q4</span><span>為什麼按了「同意聯繫」沒有馬上看到對方的 IG？</span></summary>
+          <p class="mt-1.5 pl-6 text-slate-600 leading-relaxed"><span class="font-bold text-rose-500">A4：</span>為保護雙方個資並保留冷靜期，必須等<strong>雙方皆同意</strong>後，於<strong>下一個 6 小時節點</strong>才會解鎖 IG。解鎖前若改變心意仍可撤回，聯絡方式不會外流。</p>
+        </details>
+        <details class="group bg-white/90 rounded-xl border border-slate-200 p-2.5 text-xs">
+          <summary class="cursor-pointer font-bold text-slate-800 list-none flex items-start"><span class="text-skyBlue-500 mr-1.5 flex-shrink-0">Q5</span><span>第二階段一次媒合到好幾筆怎麼辦？可以全部同意嗎？</span></summary>
+          <p class="mt-1.5 pl-6 text-slate-600 leading-relaxed"><span class="font-bold text-rose-500">A5：</span>系統會依您的「志願序 1～5」優先排序候選名單，每位使用者<strong>最多只能選擇 3 筆按「同意聯繫」</strong>；若想改選其他筆，可先撤回其中一筆的同意再重新勾選。若同一人在第三階段與多位解鎖成功，系統亦會提醒各對象「該媒合對象同時有媒合成功多位」，聯繫時也請留意陌生訊息。</p>
+        </details>
+        <details class="group bg-white/90 rounded-xl border border-slate-200 p-2.5 text-xs">
+          <summary class="cursor-pointer font-bold text-slate-800 list-none flex items-start"><span class="text-skyBlue-500 mr-1.5 flex-shrink-0">Q6</span><span>一個人可以投稿幾筆票務單？填錯想改條件怎麼辦？</span></summary>
+          <p class="mt-1.5 pl-6 text-slate-600 leading-relaxed"><span class="font-bold text-rose-500">A6：</span>為防止洗版與一票多換，<strong>每人（同信箱）同時限掛 1 筆有效票單</strong>。若想修改志願序、票面或備註，請至「我的票單」手動下架取消後再重新投稿即可。</p>
+        </details>
+        <details class="group bg-white/90 rounded-xl border border-slate-200 p-2.5 text-xs">
+          <summary class="cursor-pointer font-bold text-slate-800 list-none flex items-start"><span class="text-skyBlue-500 mr-1.5 flex-shrink-0">Q7</span><span>為什麼公開列表看不到大家的暱稱、IG 或 SNS 貼文連結？</span></summary>
+          <p class="mt-1.5 pl-6 text-slate-600 leading-relaxed"><span class="font-bold text-rose-500">A7：</span>為保護所有粉絲隱私，列表<strong>預設全面隱藏暱稱、實際票面、備註、IG</strong>，完整聯絡資訊只會提供給第三階段彼此同意聯繫的對象。</p>
+        </details>
+        <details class="group bg-white/90 rounded-xl border border-slate-200 p-2.5 text-xs">
+          <summary class="cursor-pointer font-bold text-slate-800 list-none flex items-start"><span class="text-skyBlue-500 mr-1.5 flex-shrink-0">Q8</span><span>支援跨日換票或不同票價區互補差價嗎？</span></summary>
+          <p class="mt-1.5 pl-6 text-slate-600 leading-relaxed"><span class="font-bold text-rose-500">A8：</span>支援！「我想要」可複選多個場次日期與最多 5 個區域志願序（含不限、VIP全區、看台全區、各票價區或 40 區精準選區）。本站<strong>強制原價票面交易</strong>，若兩邊票面價不同，雙方皆勾選「可原價補／退票面差價」即可配對。</p>
+        </details>
+        <details class="group bg-white/90 rounded-xl border border-slate-200 p-2.5 text-xs">
+          <summary class="cursor-pointer font-bold text-slate-800 list-none flex items-start"><span class="text-skyBlue-500 mr-1.5 flex-shrink-0">Q9</span><span>需要設定密碼嗎？換手機或換瀏覽器看得到我的票單嗎？</span></summary>
+          <p class="mt-1.5 pl-6 text-slate-600 leading-relaxed"><span class="font-bold text-rose-500">A9：</span>不需要設定密碼！投稿後系統會自動把專屬憑證記在您目前的裝置中。<strong>本功能僅存在同一裝置與同一瀏覽器，請勿跨裝置使用</strong>，也請避開 LINE / IG / Threads 內建瀏覽器（iPhone 建議先加到主畫面從桌面 🏠 捷徑開啟再投稿）。若誤換裝置導致無法操作，原票單於上架滿 7 天會自動下架，或可透過原投稿 IG 私訊 <strong>@onedoor_boice_0820</strong> 協助提前下架。</p>
+        </details>
+        <details class="group bg-white/90 rounded-xl border border-slate-200 p-2.5 text-xs">
+          <summary class="cursor-pointer font-bold text-slate-800 list-none flex items-start"><span class="text-skyBlue-500 mr-1.5 flex-shrink-0">Q10</span><span>媒合成功後如果對方一直沒有回覆，我的票單會卡住嗎？</span></summary>
+          <p class="mt-1.5 pl-6 text-slate-600 leading-relaxed"><span class="font-bold text-rose-500">A10：</span>不會！第二階段支援多筆候選（最多擇 3 筆同意），且單筆媒合若超過 <strong>24 小時（4 輪排程）</strong>未獲雙方同意將自動失效釋放名額。</p>
+        </details>
+        <details class="group bg-white/90 rounded-xl border border-slate-200 p-2.5 text-xs">
+          <summary class="cursor-pointer font-bold text-slate-800 list-none flex items-start"><span class="text-skyBlue-500 mr-1.5 flex-shrink-0">Q11</span><span>票單會一直掛在上面嗎？已換到票或解鎖後談不攏怎麼辦？</span></summary>
+          <p class="mt-1.5 pl-6 text-slate-600 leading-relaxed"><span class="font-bold text-rose-500">A11：</span>為確保媒合池皆為最新有效票源，<strong>所有票單自上架起滿 7 天將由系統自動下架</strong>。若提前換／讓票成功，請至「我的票單」手動提前下架；若滿 7 天自動下架或洽談未成仍需換票，皆可隨時重新投稿（重新計算 7 天，開放至 2027/01/06 止）。</p>
+        </details>
+        <details class="group bg-white/90 rounded-xl border border-slate-200 p-2.5 text-xs">
+          <summary class="cursor-pointer font-bold text-slate-800 list-none flex items-start"><span class="text-skyBlue-500 mr-1.5 flex-shrink-0">Q12</span><span>遇到加價黃牛、收取額外費用或疑似詐騙怎麼辦？</span></summary>
+          <p class="mt-1.5 pl-6 text-slate-600 leading-relaxed"><span class="font-bold text-rose-500">A12：</span><strong>該網站僅提供媒合，不負任何交易責任</strong>，換票前請自行停、看、聽並留意詐騙與陌生訊息。若遇任何加價票券或可疑行為，請立即停止交易並截圖透過 <strong>IG 或 Threads (@onedoor_boice_0820)</strong> 檢舉，經查證屬實將立刻下架並列入永久黑名單，不得再次送件。</p>
+        </details>
+      </div>
     </div>
   </div>
 
@@ -2303,7 +2806,7 @@ body.lite-mode #tab-venue #vm-legendToggle {
   <!-- Firebase 10+ 官方模組化 SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
     import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging.js";
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
     import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app-check.js";
@@ -2313,6 +2816,7 @@ body.lite-mode #tab-venue #vm-legendToggle {
       getFirestore,
       doc,
       getDoc,
+      getDocs,
       setDoc,
       updateDoc,
       deleteDoc,
@@ -6971,6 +7475,1304 @@ body.lite-mode #tab-venue #vm-legendToggle {
       }, 1000);
       setInterval(syncServerTime, 120 * 1000);
     });
+  </script>
+
+<!-- =====================================================================
+       票務專區模組（40區座位圖、志願序5選、6小時媒合、免密碼同裝置、7天自動下架、三階段警語與招呼語複製）
+       ===================================================================== -->
+  <script>
+    (function () {
+      const TICKET_DEADLINE_MS = new Date('2027-01-06T23:59:59+08:00').getTime();
+      const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+      const MY_TICKET_STORAGE_KEY = 'kk_my_ticket_device_v2';
+      const MY_TICKET_COOKIE_NAME = 'kk_my_ticket_dev_v2';
+      const DEMO_TICKETS_KEY = 'kk_demo_tickets_v2';
+      const DEMO_MATCHES_KEY = 'kk_demo_matches_v2';
+      const DEMO_BLACKLIST_KEY = 'kk_demo_blacklist_v2';
+
+      // 林口體育館全 40 區完整座標與官方票面價定義
+      const SEAT_ZONES = [
+        // VIP (6980)
+        { id: 'VIP A', group: 'VIP', prices: [6980], fill: '#38bdf8', shape: 'polygon', pts: '232,78 268,78 268,108 250,126 308,184 308,244 232,244', lx: 266, ly: 196 },
+        { id: 'VIP B', group: 'VIP', prices: [6980], fill: '#38bdf8', shape: 'polygon', pts: '372,78 408,78 408,244 332,244 332,184 390,126 372,108', lx: 374, ly: 196 },
+        // 黃B (5980)
+        { id: '黃1B-1', group: 'YELLOW', prices: [5980], fill: '#94a3d8', shape: 'rect', x: 146, y: 78, w: 68, h: 32, lx: 180, ly: 94 },
+        { id: '黃2B-2', group: 'YELLOW', prices: [5980], fill: '#94a3d8', shape: 'rect', x: 146, y: 116, w: 68, h: 32, lx: 180, ly: 132 },
+        { id: '黃2B-1', group: 'YELLOW', prices: [5980], fill: '#94a3d8', shape: 'rect', x: 146, y: 154, w: 68, h: 32, lx: 180, ly: 170 },
+        { id: '黃4B-2', group: 'YELLOW', prices: [5980], fill: '#94a3d8', shape: 'polygon', pts: '146,192 214,192 214,220 148,228', lx: 181, ly: 208 },
+        { id: '黃4B-1', group: 'YELLOW', prices: [5980], fill: '#94a3d8', shape: 'polygon', pts: '150,234 215,224 220,248 158,266', lx: 185, ly: 244 },
+        // 橙B (5980)
+        { id: '橙1B-2', group: 'ORANGE', prices: [5980], fill: '#94a3d8', shape: 'rect', x: 426, y: 78, w: 68, h: 32, lx: 460, ly: 94 },
+        { id: '橙2B-1', group: 'ORANGE', prices: [5980], fill: '#94a3d8', shape: 'rect', x: 426, y: 116, w: 68, h: 32, lx: 460, ly: 132 },
+        { id: '橙2B-2', group: 'ORANGE', prices: [5980], fill: '#94a3d8', shape: 'rect', x: 426, y: 154, w: 68, h: 32, lx: 460, ly: 170 },
+        { id: '橙4B-1', group: 'ORANGE', prices: [5980], fill: '#94a3d8', shape: 'polygon', pts: '426,192 494,192 492,228 426,220', lx: 459, ly: 208 },
+        { id: '橙4B-2', group: 'ORANGE', prices: [5980], fill: '#94a3d8', shape: 'polygon', pts: '425,224 490,234 482,266 420,248', lx: 455, ly: 244 },
+        // 藍B (5280)
+        { id: '藍5B-2', group: 'BLUE', prices: [5280], fill: '#2e64a8', shape: 'polygon', pts: '162,272 222,252 232,272 178,298', lx: 198, ly: 274 },
+        { id: '藍5B-1', group: 'BLUE', prices: [5280], fill: '#2e64a8', shape: 'polygon', pts: '183,303 235,276 248,292 204,326', lx: 218, ly: 300 },
+        { id: '藍1B-1', group: 'BLUE', prices: [5280], fill: '#2e64a8', shape: 'polygon', pts: '418,252 478,272 462,298 408,272', lx: 442, ly: 274 },
+        { id: '藍1B-2', group: 'BLUE', prices: [5280], fill: '#2e64a8', shape: 'polygon', pts: '405,276 457,303 436,326 392,292', lx: 422, ly: 300 },
+        // 藍B (5980)
+        { id: '藍4B-2', group: 'BLUE', prices: [5980], fill: '#94a3d8', shape: 'polygon', pts: '211,330 252,295 268,304 236,346', lx: 242, ly: 320 },
+        { id: '藍4B-1', group: 'BLUE', prices: [5980], fill: '#94a3d8', shape: 'polygon', pts: '242,349 272,306 289,311 268,358', lx: 268, ly: 332 },
+        { id: '藍3B-2', group: 'BLUE', prices: [5980], fill: '#94a3d8', shape: 'polygon', pts: '275,359 294,312 316,314 314,364', lx: 300, ly: 338 },
+        { id: '藍3B-1', group: 'BLUE', prices: [5980], fill: '#94a3d8', shape: 'polygon', pts: '324,314 346,312 365,359 326,364', lx: 340, ly: 338 },
+        { id: '藍2B-2', group: 'BLUE', prices: [5980], fill: '#94a3d8', shape: 'polygon', pts: '351,311 368,306 398,349 372,358', lx: 372, ly: 332 },
+        { id: '藍2B-1', group: 'BLUE', prices: [5980], fill: '#94a3d8', shape: 'polygon', pts: '372,304 388,295 429,330 404,346', lx: 398, ly: 320 },
+        // 黃A (多票價 4980/3980/2980 與 4980)
+        { id: '黃2A-2', group: 'YELLOW', prices: [4980, 3980, 2980], fill: '#7e4a9e', shape: 'rect', x: 38, y: 94, w: 86, h: 36, lx: 81, ly: 112 },
+        { id: '黃2A-1', group: 'YELLOW', prices: [4980, 3980, 2980], fill: '#7e4a9e', shape: 'rect', x: 38, y: 136, w: 86, h: 36, lx: 81, ly: 154 },
+        { id: '黃4A-2', group: 'YELLOW', prices: [4980, 3980, 2980], fill: '#7e4a9e', shape: 'polygon', pts: '42,178 124,178 126,214 54,224', lx: 87, ly: 198 },
+        { id: '黃4A-1', group: 'YELLOW', prices: [4980], fill: '#574a96', shape: 'polygon', pts: '58,230 128,220 138,256 76,276', lx: 100, ly: 246 },
+        // 橙A (多票價 4980/3980/2980 與 4980)
+        { id: '橙2A-1', group: 'ORANGE', prices: [4980, 3980, 2980], fill: '#7e4a9e', shape: 'rect', x: 516, y: 94, w: 86, h: 36, lx: 559, ly: 112 },
+        { id: '橙2A-2', group: 'ORANGE', prices: [4980, 3980, 2980], fill: '#7e4a9e', shape: 'rect', x: 516, y: 136, w: 86, h: 36, lx: 559, ly: 154 },
+        { id: '橙4A-2', group: 'ORANGE', prices: [4980, 3980, 2980], fill: '#7e4a9e', shape: 'polygon', pts: '516,178 598,178 586,224 514,214', lx: 553, ly: 198 },
+        { id: '橙4A-1', group: 'ORANGE', prices: [4980], fill: '#574a96', shape: 'polygon', pts: '512,220 582,230 564,276 502,256', lx: 540, ly: 246 },
+        // 藍A (4980)
+        { id: '藍5A-3', group: 'BLUE', prices: [4980], fill: '#574a96', shape: 'polygon', pts: '80,282 140,262 156,290 104,318', lx: 120, ly: 288 },
+        { id: '藍5A-2', group: 'BLUE', prices: [4980], fill: '#574a96', shape: 'polygon', pts: '109,323 159,295 178,318 136,352', lx: 146, ly: 322 },
+        { id: '藍5A-1', group: 'BLUE', prices: [4980], fill: '#574a96', shape: 'polygon', pts: '142,356 182,322 206,340 174,378', lx: 176, ly: 349 },
+        { id: '藍4A-2', group: 'BLUE', prices: [4980], fill: '#574a96', shape: 'polygon', pts: '180,381 210,344 236,356 216,396', lx: 210, ly: 370 },
+        { id: '藍4A-1', group: 'BLUE', prices: [4980], fill: '#574a96', shape: 'polygon', pts: '222,398 242,359 272,366 264,406', lx: 250, ly: 382 },
+        { id: '藍3A-1', group: 'BLUE', prices: [4980], fill: '#574a96', shape: 'polygon', pts: '368,366 398,359 418,398 376,406', lx: 390, ly: 382 },
+        { id: '藍2A-2', group: 'BLUE', prices: [4980], fill: '#574a96', shape: 'polygon', pts: '404,356 430,344 460,381 424,396', lx: 430, ly: 370 },
+        { id: '藍2A-1', group: 'BLUE', prices: [4980], fill: '#574a96', shape: 'polygon', pts: '434,340 458,322 498,356 466,378', lx: 464, ly: 349 },
+        { id: '藍1A-2', group: 'BLUE', prices: [4980], fill: '#574a96', shape: 'polygon', pts: '462,318 481,295 531,323 504,352', lx: 494, ly: 322 },
+        { id: '藍1A-1', group: 'BLUE', prices: [4980], fill: '#574a96', shape: 'polygon', pts: '484,290 500,262 560,282 536,318', lx: 520, ly: 288 }
+      ];
+      const ZONE_BY_ID = Object.fromEntries(SEAT_ZONES.map(z => [z.id, z]));
+
+      // 大類／票價區志願選項（搭配 40 區共可選 5 個志願序）
+      const MACRO_WISH_OPTIONS = [
+        { id: '不限區域', label: '不限區域' },
+        { id: 'VIP全區', label: 'VIP全區' },
+        { id: '看台全區', label: '看台全區' },
+        { id: '5980區', label: '5980區' },
+        { id: '5280區', label: '5280區' },
+        { id: '4980區', label: '4980區' },
+        { id: '3980區', label: '3980區' },
+        { id: '2980區', label: '2980區' },
+        { id: '黃區全區', label: '黃區全區' },
+        { id: '橙區全區', label: '橙區全區' },
+        { id: '藍區全區', label: '藍區全區' }
+      ];
+
+      const TYPE_META = {
+        swap: { label: '#換票', cls: 'bg-skyBlue-50 text-skyBlue-700 border-skyBlue-200' },
+        sell: { label: '#原讓', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+        buy:  { label: '#原收', cls: 'bg-amber-50 text-amber-700 border-amber-200' }
+      };
+
+      const REPORT_BTNS_HTML = `
+        <div class="flex flex-wrap items-center gap-1.5 pt-1.5">
+          <a href="https://www.instagram.com/onedoor_boice_0820/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-100 border border-rose-200 text-rose-600 font-bold text-[11px] inline-flex items-center space-x-1 transition">
+            <i class="fa-brands fa-instagram"></i><span>IG 檢舉黃牛 (@onedoor_boice_0820)</span>
+          </a>
+          <a href="https://www.threads.net/@onedoor_boice_0820" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-100 border border-rose-200 text-slate-700 font-bold text-[11px] inline-flex items-center space-x-1 transition">
+            <i class="fa-brands fa-threads"></i><span>Threads 檢舉黃牛 (@onedoor_boice_0820)</span>
+          </a>
+        </div>`;
+
+      let TICKETS_PUBLIC = [];
+      let TICKETS_PRIVATE_ADMIN = {};
+      let TICKET_BLACKLIST = [];
+      let ticketTypeFilter = 'all';
+      let ticketZoneFilter = '';
+      let ticketFormType = 'swap';
+      let selectedHaveZone = '黃2A-1';
+      let wantWishList = []; // 最多 5 個志願序
+      let myTicketSession = null; // { ticketId, email, deviceKeyHash }
+      let myTicketData = null;
+      let myMatchesList = []; // 支援多筆媒合
+      let matchPopupAutoShownSig = '';
+
+      // 1. 註冊 'tickets' 頁籤權限
+      ['guest', 'vendor', 'admin'].forEach(r => {
+        if (ROLE_PERMISSIONS[r] && !ROLE_PERMISSIONS[r].includes('tickets')) {
+          ROLE_PERMISSIONS[r].push('tickets');
+        }
+      });
+
+      // 2. 每 6 小時排程計算（台灣時間 03:00 / 09:00 / 15:00 / 21:00）
+      function getNext6HrCycleInfo(nowMs = Date.now()) {
+        const twOffset = 8 * 3600 * 1000;
+        const tw = new Date(nowMs + twOffset);
+        const y = tw.getUTCFullYear(), m = tw.getUTCMonth(), d = tw.getUTCDate(), h = tw.getUTCHours();
+        let targetH = 3, addDay = 0;
+        if (h < 3) targetH = 3;
+        else if (h < 9) targetH = 9;
+        else if (h < 15) targetH = 15;
+        else if (h < 21) targetH = 21;
+        else { targetH = 3; addDay = 1; }
+        const nextMs = Date.UTC(y, m, d + addDay, targetH, 0, 0) - twOffset;
+        const hh = String(targetH).padStart(2, '0') + ':00';
+        const nextTw = new Date(nextMs + twOffset);
+        return { nextMs, targetH, label: `${addDay ? '明日' : '今日'} ${hh}`, dateStr: `${nextTw.getUTCMonth() + 1}/${nextTw.getUTCDate()} ${hh}` };
+      }
+
+      function formatHMSLeft(ms) {
+        const s = Math.max(0, Math.floor(ms / 1000));
+        return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60].map(n => String(n).padStart(2, '0')).join(':');
+      }
+
+      async function sha256Hex(str) {
+        try {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(str)));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        } catch (e) {
+          return btoa(unescape(encodeURIComponent(String(str))));
+        }
+      }
+
+      function newDeviceSecret() {
+        const arr = new Uint8Array(16);
+        if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(arr);
+        else for (let i = 0; i < 16; i++) arr[i] = Math.floor(Math.random() * 256);
+        return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      function normalizeIg(raw) {
+        return String(raw || '').trim().replace(/^@+/, '').toLowerCase();
+      }
+
+      function isTicketWindowClosed() {
+        return Date.now() > TICKET_DEADLINE_MS;
+      }
+
+      function isTicketExpired(t) {
+        if (!t) return true;
+        const exp = Number(t.expiresAt) || (Number(t.createdAt || 0) + SEVEN_DAYS_MS);
+        return Date.now() > exp;
+      }
+
+      function remainDaysText(t) {
+        const exp = Number(t.expiresAt) || (Number(t.createdAt || 0) + SEVEN_DAYS_MS);
+        const days = Math.max(1, Math.ceil((exp - Date.now()) / (24 * 3600 * 1000)));
+        return `剩 ${days} 天自動下架`;
+      }
+
+      // 本機裝置憑證讀寫（localStorage + Cookie 雙備份，僅存同一裝置）
+      function loadMyTicketSession() {
+        try {
+          const raw = localStorage.getItem(MY_TICKET_STORAGE_KEY);
+          if (raw) { myTicketSession = JSON.parse(raw); return; }
+        } catch (e) {}
+        try {
+          const m = document.cookie.split('; ').find(r => r.startsWith(MY_TICKET_COOKIE_NAME + '='));
+          if (m) myTicketSession = JSON.parse(decodeURIComponent(m.split('=')[1]));
+        } catch (e) { myTicketSession = null; }
+      }
+
+      function saveMyTicketSession(sess) {
+        myTicketSession = sess;
+        try {
+          if (sess) {
+            const s = JSON.stringify(sess);
+            localStorage.setItem(MY_TICKET_STORAGE_KEY, s);
+            document.cookie = `${MY_TICKET_COOKIE_NAME}=${encodeURIComponent(s)}; path=/; max-age=${60 * 60 * 24 * 60}; SameSite=Lax`;
+          } else {
+            localStorage.removeItem(MY_TICKET_STORAGE_KEY);
+            document.cookie = `${MY_TICKET_COOKIE_NAME}=; path=/; max-age=0; SameSite=Lax`;
+          }
+        } catch (e) {}
+      }
+
+      async function callTicketWorker(path, body, authToken = '') {
+        if (!PUSH_WORKER_URL || DEMO_MODE) return null;
+        try {
+          const headers = { 'Content-Type': 'application/json' };
+          if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+          const res = await fetch(PUSH_WORKER_URL.replace(/\/+$/, '') + path, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(body || {})
+          });
+          if (res.status === 404) return null;
+          const data = await res.json().catch(() => ({}));
+          return { ok: res.ok, status: res.status, data };
+        } catch (e) {
+          return null;
+        }
+      }
+
+      // ---------- 40 區互動座位圖渲染器 ----------
+      function renderArenaSeatMap(containerId, mode) {
+        const box = document.getElementById(containerId);
+        if (!box) return;
+
+        const isSelected = (zid) => {
+          if (mode === 'filter') return ticketZoneFilter === zid;
+          if (mode === 'have') return selectedHaveZone === zid;
+          if (mode === 'want') return wantWishList.includes(zid);
+          return false;
+        };
+
+        const shapesHtml = SEAT_ZONES.map(z => {
+          const sel = isSelected(z.id);
+          const wishIdx = mode === 'want' ? wantWishList.indexOf(z.id) : -1;
+          const common = `class="tk-seat-zone${sel ? ' is-selected' : ''}" data-zone="${esc(z.id)}" data-mode="${mode}" fill="${z.fill}" stroke="#0f172a" stroke-width="1.5"`;
+          const el = z.shape === 'rect'
+            ? `<rect ${common} x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="4"/>`
+            : `<polygon ${common} points="${z.pts}"/>`;
+          const fSize = z.id.startsWith('VIP') ? 13 : (z.id.length > 4 ? 8.8 : 9.8);
+          const rankBadge = wishIdx >= 0
+            ? `<circle cx="${z.lx}" cy="${z.ly - 10}" r="7.5" fill="#f43f5e" stroke="#fff" stroke-width="1.2" style="pointer-events:none"/><text x="${z.lx}" y="${z.ly - 10}" class="tk-seat-label" font-size="9">${wishIdx + 1}</text>`
+            : '';
+          return `${el}<text x="${z.lx}" y="${z.ly}" class="tk-seat-label" font-size="${fSize}">${esc(z.id)}</text>${rankBadge}`;
+        }).join('');
+
+        box.innerHTML = `
+          <svg viewBox="0 0 640 436" class="w-full h-auto block select-none" role="img" aria-label="林口體育館座位圖">
+            <!-- 舞台與延伸舞台 -->
+            <polygon points="245,10 395,10 395,38 330,38 330,84 366,122 320,168 274,122 310,84 310,38 245,38" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+            <text x="320" y="25" class="tk-seat-label" font-size="13" letter-spacing="2">STAGE</text>
+            <!-- FOH 控台 -->
+            <rect x="278" y="254" width="84" height="24" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+            <text x="320" y="266" class="tk-seat-label" font-size="11">FOH</text>
+            <!-- 40 區座位 -->
+            ${shapesHtml}
+            <!-- 票價圖例 -->
+            <g transform="translate(26,416)" font-size="10" font-family="Outfit, sans-serif" font-weight="700">
+              <rect x="0" y="0" width="12" height="12" rx="2" fill="#38bdf8"/><text x="16" y="10" fill="#e2e8f0">NT6980</text>
+              <rect x="86" y="0" width="12" height="12" rx="2" fill="#94a3d8"/><text x="102" y="10" fill="#e2e8f0">NT5980</text>
+              <rect x="172" y="0" width="12" height="12" rx="2" fill="#2e64a8"/><text x="188" y="10" fill="#e2e8f0">NT5280</text>
+              <rect x="258" y="0" width="12" height="12" rx="2" fill="#574a96"/><text x="274" y="10" fill="#e2e8f0">NT4980</text>
+              <rect x="344" y="0" width="12" height="12" rx="2" fill="#7e4a9e"/><text x="360" y="10" fill="#e2e8f0">NT4980/3980/2980 區段</text>
+            </g>
+          </svg>`;
+
+        box.querySelectorAll('.tk-seat-zone').forEach(node => {
+          node.addEventListener('click', () => {
+            const zid = node.getAttribute('data-zone');
+            if (mode === 'filter') {
+              ticketZoneFilter = (ticketZoneFilter === zid) ? '' : zid;
+              updateZoneFilterBadge();
+              renderArenaSeatMap('tkMainSeatMapSvg', 'filter');
+              renderTicketsZone();
+            } else if (mode === 'have') {
+              onHaveZoneChanged(zid);
+            } else if (mode === 'want') {
+              toggleWantWishItem(zid);
+            }
+          });
+        });
+      }
+
+      // ---------- 投稿表單：持有區與志願序控制 ----------
+      function initTicketSubmitControls() {
+        const haveSel = document.getElementById('tkHaveZoneSelect');
+        if (haveSel && haveSel.options.length === 0) {
+          haveSel.innerHTML = SEAT_ZONES.map(z => {
+            const pText = z.prices.length > 1 ? `NT$${z.prices.join('/')}` : `NT$${z.prices[0]}`;
+            return `<option value="${esc(z.id)}">${esc(z.id)}（${pText}）</option>`;
+          }).join('');
+        }
+        onHaveZoneChanged(selectedHaveZone || '黃2A-1');
+        renderMacroWishButtons();
+        renderWantWishList();
+        renderArenaSeatMap('tkWantSeatMapSvg', 'want');
+      }
+
+      window.onHaveZoneChanged = function (zid) {
+        if (!ZONE_BY_ID[zid]) return;
+        selectedHaveZone = zid;
+        const haveSel = document.getElementById('tkHaveZoneSelect');
+        if (haveSel) haveSel.value = zid;
+        const priceSel = document.getElementById('tkHavePrice');
+        if (priceSel) {
+          const prices = ZONE_BY_ID[zid].prices;
+          priceSel.innerHTML = prices.map(p => `<option value="${p}">NT$ ${p}（官方原價）</option>`).join('');
+        }
+        renderArenaSeatMap('tkHaveSeatMapSvg', 'have');
+      };
+
+      function renderMacroWishButtons() {
+        const box = document.getElementById('tkMacroWishBtns');
+        if (!box) return;
+        box.innerHTML = MACRO_WISH_OPTIONS.map(opt => {
+          const idx = wantWishList.indexOf(opt.id);
+          const cls = idx >= 0
+            ? 'px-2.5 py-1 rounded-full bg-rose-500 text-white font-black text-[11px] shadow-2xs transition'
+            : 'px-2.5 py-1 rounded-full bg-white hover:bg-amber-100 text-slate-700 border border-amber-200 font-bold text-[11px] transition';
+          return `<button type="button" data-wish="${esc(opt.id)}" onclick="toggleWantWishItem(this.dataset.wish)" class="${cls}">${idx >= 0 ? `(${idx + 1}) ` : '+ '}${esc(opt.label)}</button>`;
+        }).join('');
+      }
+
+      window.toggleWantWishItem = function (item) {
+        const idx = wantWishList.indexOf(item);
+        if (idx >= 0) {
+          wantWishList.splice(idx, 1);
+        } else {
+          if (wantWishList.length >= 5) {
+            showToast('志願序最多選擇 5 個，請先移除既有志願再加入！');
+            return;
+          }
+          wantWishList.push(item);
+        }
+        renderMacroWishButtons();
+        renderWantWishList();
+        renderArenaSeatMap('tkWantSeatMapSvg', 'want');
+      };
+
+      window.moveWantWish = function (idx, dir) {
+        const next = idx + dir;
+        if (next < 0 || next >= wantWishList.length) return;
+        const tmp = wantWishList[idx];
+        wantWishList[idx] = wantWishList[next];
+        wantWishList[next] = tmp;
+        renderMacroWishButtons();
+        renderWantWishList();
+        renderArenaSeatMap('tkWantSeatMapSvg', 'want');
+      };
+
+      window.clearWantWishList = function () {
+        wantWishList = [];
+        renderMacroWishButtons();
+        renderWantWishList();
+        renderArenaSeatMap('tkWantSeatMapSvg', 'want');
+      };
+
+      function renderWantWishList() {
+        const cnt = document.getElementById('tkWishCountText');
+        const box = document.getElementById('tkWishListBox');
+        if (cnt) cnt.innerText = wantWishList.length;
+        if (!box) return;
+        if (wantWishList.length === 0) {
+          box.innerHTML = '<p class="text-[11px] text-slate-400 text-center py-2">尚未選擇任何志願，請點擊上方大類按鈕或座位圖挑選（最多 5 個）</p>';
+          return;
+        }
+        box.innerHTML = wantWishList.map((w, i) => `
+          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-amber-50/70 border border-amber-200">
+            <div class="flex items-center space-x-2 min-w-0">
+              <span class="w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center flex-shrink-0">${i + 1}</span>
+              <span class="font-bold text-slate-800 truncate">第 ${i + 1} 志願：${esc(w)}</span>
+            </div>
+            <div class="flex items-center space-x-1 flex-shrink-0">
+              <button type="button" onclick="moveWantWish(${i}, -1)" ${i === 0 ? 'disabled' : ''} class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-slate-600 disabled:opacity-30 text-[10px]">▲</button>
+              <button type="button" onclick="moveWantWish(${i}, 1)" ${i === wantWishList.length - 1 ? 'disabled' : ''} class="w-6 h-6 rounded-lg bg-white border border-slate-200 text-slate-600 disabled:opacity-30 text-[10px]">▼</button>
+              <button type="button" data-wish="${esc(w)}" onclick="toggleWantWishItem(this.dataset.wish)" class="w-6 h-6 rounded-lg bg-rose-50 text-rose-500 border border-rose-200 text-[10px]">✕</button>
+            </div>
+          </div>`).join('');
+      }
+
+      window.appendTicketRemark = function (txt) {
+        const el = document.getElementById('tkRemark');
+        if (!el) return;
+        const cur = el.value.trim();
+        if (cur.includes(txt)) return;
+        el.value = cur ? `${cur}、${txt}` : txt;
+      };
+
+      // ---------- 資料讀取（第一階段公開池 ／ 個人收件匣） ----------
+      async function fetchPublicTickets() {
+        if (DEMO_MODE || !backendReady) {
+          try {
+            TICKETS_PUBLIC = JSON.parse(localStorage.getItem(DEMO_TICKETS_KEY) || '[]');
+            TICKET_BLACKLIST = JSON.parse(localStorage.getItem(DEMO_BLACKLIST_KEY) || '[]');
+          } catch (e) {}
+          renderTicketsZone();
+          return;
+        }
+        try {
+          const snap = await FB().getDoc(FB().doc(firestoreDb, 'market_public', 'tickets_live'));
+          TICKETS_PUBLIC = (snap.exists() && snap.data() && snap.data().items) ? Object.values(snap.data().items) : [];
+        } catch (e) {}
+        renderTicketsZone();
+      }
+
+      async function fetchMyTicketAndMatches(autoPopup = false) {
+        if (!myTicketSession || !myTicketSession.ticketId) {
+          myTicketData = null;
+          myMatchesList = [];
+          updateMatchNotificationBadges();
+          return;
+        }
+
+        const wRes = await callTicketWorker('/tickets/my-status', {
+          ticketId: myTicketSession.ticketId,
+          email: myTicketSession.email,
+          deviceKeyHash: myTicketSession.deviceKeyHash
+        });
+
+        if (wRes && wRes.ok && wRes.data && wRes.data.ok) {
+          myTicketData = wRes.data.ticket || null;
+          myMatchesList = Array.isArray(wRes.data.matches) ? wRes.data.matches : [];
+        } else if (DEMO_MODE || !backendReady) {
+          const allT = JSON.parse(localStorage.getItem(DEMO_TICKETS_KEY) || '[]');
+          const allM = JSON.parse(localStorage.getItem(DEMO_MATCHES_KEY) || '[]');
+          myTicketData = allT.find(t => t.id === myTicketSession.ticketId) || null;
+          myMatchesList = myTicketData ? allM.filter(m => (m.aTicketId === myTicketData.id || m.bTicketId === myTicketData.id) && m.status !== 'rejected' && m.status !== 'expired') : [];
+        } else {
+          try {
+            const inboxSnap = await FB().getDoc(FB().doc(firestoreDb, 'ticket_inbox', myTicketSession.ticketId));
+            if (inboxSnap.exists()) {
+              const d = inboxSnap.data() || {};
+              myTicketData = d.ticket || null;
+              myMatchesList = Array.isArray(d.matches) ? d.matches : [];
+            } else {
+              const tSnap = await FB().getDoc(FB().doc(firestoreDb, 'tickets_public', myTicketSession.ticketId));
+              myTicketData = tSnap.exists() ? tSnap.data() : null;
+              myMatchesList = [];
+            }
+          } catch (e) {}
+        }
+
+        updateMatchNotificationBadges();
+
+        if (autoPopup && myTicketData && myMatchesList.length > 0) {
+          const active = myMatchesList.filter(m => ['pending_consent', 'both_agreed_waiting_reveal', 'revealed'].includes(m.status));
+          const sig = active.map(m => `${m.id}_${m.status}_${m.aConsent}_${m.bConsent}`).join('|');
+          if (active.length > 0 && sig && matchPopupAutoShownSig !== sig) {
+            matchPopupAutoShownSig = sig;
+            openTicketMatchModal();
+          }
+        }
+      }
+
+      function updateMatchNotificationBadges() {
+        const navDot = document.getElementById('navTicketDot');
+        const btnDot = document.getElementById('myTicketBtnDot');
+        const inlineBar = document.getElementById('ticketInlineMatchAlert');
+        const inlineTxt = document.getElementById('ticketInlineMatchText');
+
+        const active = myMatchesList.filter(m => ['pending_consent', 'both_agreed_waiting_reveal', 'revealed'].includes(m.status));
+        const revealedCnt = active.filter(m => m.status === 'revealed').length;
+        const pendingCnt = active.filter(m => m.status === 'pending_consent').length;
+        const waitingCnt = active.filter(m => m.status === 'both_agreed_waiting_reveal').length;
+
+        const hasAlert = active.length > 0;
+        let msg = '';
+        if (revealedCnt > 0) msg = `🔓 您有 ${revealedCnt} 筆媒合已正式解鎖聯絡 IG！請點擊查看並留意陌生訊息。`;
+        else if (pendingCnt > 0) msg = `🎉 系統已依志願序為您媒合到 ${pendingCnt} 筆結果（最多擇 3 筆同意），請點擊確認！`;
+        else if (waitingCnt > 0) msg = `⏳ 您有 ${waitingCnt} 筆雙方已同意聯繫，將於下個 6 小時節點解鎖 IG！`;
+
+        if (navDot) navDot.classList.toggle('hidden', !hasAlert);
+        if (btnDot) btnDot.classList.toggle('hidden', !hasAlert);
+        if (inlineBar) inlineBar.classList.toggle('hidden', !hasAlert);
+        if (inlineTxt && msg) inlineTxt.innerText = msg;
+      }
+
+      // ---------- 第一階段：渲染公開票務池（隱藏暱稱、票面數字、備註、IG） ----------
+      window.toggleMainSeatMapFilter = function () {
+        const panel = document.getElementById('tkMainSeatMapPanel');
+        const chev = document.getElementById('tkMainMapChevron');
+        if (!panel) return;
+        const opening = panel.classList.contains('hidden');
+        panel.classList.toggle('hidden', !opening);
+        if (chev) chev.style.transform = opening ? 'rotate(180deg)' : '';
+        if (opening) renderArenaSeatMap('tkMainSeatMapSvg', 'filter');
+      };
+
+      function updateZoneFilterBadge() {
+        const b = document.getElementById('tkZoneFilterBadge');
+        if (!b) return;
+        if (ticketZoneFilter) {
+          b.innerText = `已篩選：${ticketZoneFilter}`;
+          b.classList.remove('hidden');
+        } else {
+          b.classList.add('hidden');
+        }
+      }
+
+      window.clearTicketZoneFilter = function () {
+        ticketZoneFilter = '';
+        updateZoneFilterBadge();
+        renderArenaSeatMap('tkMainSeatMapSvg', 'filter');
+        renderTicketsZone();
+      };
+
+      window.setTicketTypeFilter = function (type) {
+        ticketTypeFilter = type;
+        document.querySelectorAll('.tk-type-btn').forEach(btn => {
+          const on = btn.dataset.tkType === type;
+          btn.className = on
+            ? 'tk-type-btn px-2.5 py-1.5 rounded-lg bg-skyBlue-500 text-white font-bold whitespace-nowrap'
+            : 'tk-type-btn px-2.5 py-1.5 rounded-lg text-slate-600 font-medium whitespace-nowrap';
+        });
+        renderTicketsZone();
+      };
+
+      window.renderTicketsZone = function () {
+        const container = document.getElementById('ticketsListContainer');
+        const countEl = document.getElementById('ticketsOpenCount');
+        const btnSubmit = document.getElementById('btnOpenTicketSubmit');
+        if (!container) return;
+
+        if (btnSubmit && isTicketWindowClosed()) {
+          btnSubmit.disabled = true;
+          btnSubmit.className = 'px-3.5 py-2 rounded-xl bg-slate-200 text-slate-500 font-bold text-xs cursor-not-allowed inline-flex items-center space-x-1.5 whitespace-nowrap';
+          btnSubmit.innerHTML = '<i class="fa-solid fa-lock"></i><span>申請已於 1/6 截止</span>';
+        }
+
+        const dateF = (document.getElementById('ticketDateFilter') || {}).value || 'all';
+        const q = ((document.getElementById('ticketSearchInput') || {}).value || '').trim().toLowerCase();
+
+        // 過濾出有效且未超過 7 天自動下架期限的票單
+        const openList = TICKETS_PUBLIC.filter(t => t && t.status === 'open' && !isTicketExpired(t));
+        if (countEl) countEl.innerText = openList.length;
+
+        const filtered = openList.filter(t => {
+          if (ticketTypeFilter !== 'all' && t.type !== ticketTypeFilter) return false;
+          if (dateF !== 'all') {
+            const mHave = t.haveDate === dateF;
+            const mWant = Array.isArray(t.wantDates) && t.wantDates.includes(dateF);
+            if (!mHave && !mWant) return false;
+          }
+          if (ticketZoneFilter) {
+            const zHave = t.haveZone === ticketZoneFilter;
+            const zWant = Array.isArray(t.wantWishes) && t.wantWishes.includes(ticketZoneFilter);
+            if (!zHave && !zWant) return false;
+          }
+          if (q) {
+            const blob = [
+              t.haveDate, t.haveZone, String(t.havePrice || ''),
+              (t.wantDates || []).join(' '), (t.wantWishes || []).join(' ')
+            ].join(' ').toLowerCase();
+            if (!blob.includes(q)) return false;
+          }
+          return true;
+        }).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        if (filtered.length === 0) {
+          container.innerHTML = `
+            <div class="col-span-full rounded-2xl p-8 bg-white/75 border border-slate-200 text-center text-slate-400 text-xs space-y-1">
+              <i class="fa-solid fa-ticket text-2xl text-slate-300 mb-1"></i>
+              <p class="font-bold text-slate-500">目前尚無符合條件的等待媒合票單</p>
+              <p>可點擊右上方「投稿換／讓／收票」，系統將於下一個 6 小時節點自動依志願序媒合！</p>
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = filtered.map(t => {
+          const meta = TYPE_META[t.type] || TYPE_META.swap;
+          const diffBadge = (t.type === 'swap' && t.wantPriceMode === 'diff_ok')
+            ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 border border-rose-200">原價補差價</span>'
+            : '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">強制原價</span>';
+
+          const haveHtml = (t.type === 'swap' || t.type === 'sell') ? `
+            <div class="p-2.5 rounded-xl bg-skyBlue-50/60 border border-skyBlue-100 space-y-1">
+              <div class="text-[10px] font-black text-skyBlue-700">【持有】日期／區域</div>
+              <div class="text-xs font-bold text-slate-800">
+                <span class="font-mono text-skyBlue-700">${esc(t.haveDate)}</span> ｜ ${esc(t.haveZone)}
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
+                <span>張數：<strong>${esc(t.haveQty)} 張${t.haveQty > 1 && t.haveConsecutive ? '（連號）' : ''}</strong></span>
+                <span>票面價：<strong class="font-mono text-slate-800">$${esc(t.havePrice)}</strong></span>
+              </div>
+            </div>` : '';
+
+          const wishPills = (t.wantWishes || []).map((w, i) =>
+            `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-white border border-amber-200 text-[10px] font-bold text-slate-700"><strong class="text-rose-500 mr-1">${i + 1}.</strong>${esc(w)}</span>`
+          ).join('');
+
+          const wantHtml = (t.type === 'swap' || t.type === 'buy') ? `
+            <div class="p-2.5 rounded-xl bg-amber-50/65 border border-amber-100 space-y-1">
+              <div class="text-[10px] font-black text-amber-700">${t.type === 'swap' ? '【想換】日期／志願序' : '【原收】日期／志願序'}</div>
+              <div class="text-xs font-bold text-slate-800 font-mono text-amber-800">${esc((t.wantDates || []).join(' / '))}（${esc(t.wantQty)}張${t.wantQty > 1 && t.wantConsecutive ? '須連號' : ''}）</div>
+              <div class="flex flex-wrap gap-1 pt-0.5">${wishPills}</div>
+            </div>` : '';
+
+          const publicHref = (t.isPostPublic && safePostUrl(t.publicPostUrl)) ? safePostUrl(t.publicPostUrl) : '';
+          const contactFooter = publicHref
+            ? `<a href="${esc(publicHref)}" target="_blank" rel="noopener noreferrer" class="text-skyBlue-600 hover:underline font-bold inline-flex items-center space-x-1"><span>公開 SNS 貼文</span><i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>`
+            : `<span class="text-slate-400 inline-flex items-center space-x-1"><i class="fa-solid fa-eye-slash text-[10px]"></i><span>暱稱／票面／備註於媒合後顯示</span></span>`;
+
+          return `
+            <div class="glass-card rounded-2xl p-3.5 flex flex-col justify-between gap-2.5 border-slate-200/90">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-1.5">
+                  <div class="flex items-center flex-wrap gap-1">
+                    <span class="text-[11px] font-black px-2 py-0.5 rounded-full border ${meta.cls}">${meta.label}</span>
+                    ${diffBadge}
+                  </div>
+                  <span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full whitespace-nowrap">${remainDaysText(t)}</span>
+                </div>
+                ${haveHtml}
+                ${wantHtml}
+              </div>
+              <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[10.5px]">
+                ${contactFooter}
+                <a href="https://www.threads.net/@onedoor_boice_0820" target="_blank" rel="noopener noreferrer" class="text-rose-400 hover:text-rose-600 font-bold whitespace-nowrap" title="向 @onedoor_boice_0820 檢舉加價票">
+                  <i class="fa-solid fa-flag mr-0.5"></i>檢舉
+                </a>
+              </div>
+            </div>`;
+        }).join('');
+      };
+
+      // ---------- 投稿彈窗開啟、切換與送出 ----------
+      window.openTicketSubmitModal = function () {
+        if (isTicketWindowClosed()) { showToast('票務投稿申請已於 2027/01/06 截止！'); return; }
+        const m = document.getElementById('ticketSubmitModal');
+        if (!m) return;
+        initTicketSubmitControls();
+        switchTicketFormType('swap');
+        m.classList.remove('hidden');
+        setTimeout(() => m.classList.remove('opacity-0'), 10);
+      };
+
+      window.closeTicketSubmitModal = function () {
+        const m = document.getElementById('ticketSubmitModal');
+        if (!m) return;
+        m.classList.add('opacity-0');
+        setTimeout(() => m.classList.add('hidden'), 200);
+      };
+
+      window.switchTicketFormType = function (type) {
+        ticketFormType = type;
+        document.querySelectorAll('.tk-form-type-btn').forEach(btn => {
+          const on = btn.dataset.formType === type;
+          btn.className = on
+            ? 'tk-form-type-btn py-1.5 rounded-lg bg-white text-skyBlue-600 font-black shadow-2xs'
+            : 'tk-form-type-btn py-1.5 rounded-lg text-slate-600 font-bold';
+        });
+        const haveSec = document.getElementById('tkHaveSection');
+        const wantSec = document.getElementById('tkWantSection');
+        const wantTitle = document.getElementById('tkWantTitle');
+        const diffWrap = document.getElementById('tkWantPriceModeWrap');
+        if (haveSec) haveSec.classList.toggle('hidden', type === 'buy');
+        if (wantSec) wantSec.classList.toggle('hidden', type === 'sell');
+        if (wantTitle) wantTitle.innerText = type === 'buy' ? '【我想收】日期與區域志願序（最多選 5 個並排序・強制原價）' : '【我想要】日期與區域志願序（最多選 5 個並排序）';
+        if (diffWrap) diffWrap.classList.toggle('hidden', type === 'buy');
+      };
+
+      window.submitTicketListing = async function () {
+        if (isTicketWindowClosed()) { showToast('申請已於 2027/01/06 截止'); return; }
+        const type = ticketFormType;
+        const nickname = (document.getElementById('tkNickname').value || '').trim();
+        const haveDate = document.getElementById('tkHaveDate').value;
+        const haveZone = selectedHaveZone;
+        const havePrice = parseInt(document.getElementById('tkHavePrice').value, 10) || 5980;
+        const haveQty = parseInt(document.getElementById('tkHaveQty').value, 10) || 1;
+        const haveConsecutive = document.getElementById('tkHaveConsecutive').checked;
+        const haveSeatDetail = (document.getElementById('tkHaveSeatDetail').value || '').trim();
+
+        const wantDates = Array.from(document.querySelectorAll('input[name="tkWantDate"]:checked')).map(c => c.value);
+        const wantQty = parseInt(document.getElementById('tkWantQty').value, 10) || 1;
+        const wantConsecutive = document.getElementById('tkWantConsecutive').checked;
+        const wantPriceMode = type === 'buy' ? 'face_only' : document.getElementById('tkWantPriceMode').value;
+        const wantSeatDetail = (document.getElementById('tkWantSeatDetail').value || '').trim();
+
+        const remark = (document.getElementById('tkRemark').value || '').trim();
+        const igHandle = normalizeIg(document.getElementById('tkIgHandle').value);
+        const email = (document.getElementById('tkEmail').value || '').trim().toLowerCase();
+	const snsEl = document.getElementById('tkSnsPostUrl');
+        const pubEl = document.getElementById('tkIsPostPublic');
+        const snsRaw = snsEl ? (snsEl.value || '').trim() : '';
+        const isPostPublic = pubEl ? pubEl.checked : false;
+        const safeLink = snsRaw ? (safePostUrl(snsRaw) || '') : '';
+        const agreed = document.getElementById('tkAgreeRules').checked;
+
+        if (!nickname) { showToast('請填寫您的暱稱（僅第二、第三階段顯示）'); return; }
+        if ((type === 'swap' || type === 'sell') && !haveSeatDetail) { showToast('請填寫持有票券的實際票面數字（如：35*號 或 15排）'); return; }
+        if ((type === 'swap' || type === 'buy') && wantDates.length === 0) { showToast('請至少勾選一個想要場次日期'); return; }
+        if ((type === 'swap' || type === 'buy') && wantWishList.length === 0) { showToast('請至少選擇 1 個想要區域志願（最多 5 個）'); return; }
+        if (!remark) { showToast('請填寫備註（如：雙北面交、當天場外面交、匯款後序號自取）'); return; }
+        if (!igHandle || igHandle.length < 2) { showToast('請填寫正確的聯絡 IG 帳號'); return; }
+        if (!isValidEmail(email)) { showToast('請填寫正確的電子信箱'); return; }
+        if (!agreed) { showToast('請先勾選同意原價規範與免責聲明'); return; }
+
+        const now = Date.now();
+        const emailHash = await sha256Hex(email);
+        const igHash = await sha256Hex('ig:' + igHandle);
+        const deviceSecret = newDeviceSecret();
+        const deviceKeyHash = await sha256Hex(email + ':' + deviceSecret);
+        const ticketId = 'tk_' + emailHash.slice(0, 16);
+
+        // 第一階段公開資料（嚴格不含暱稱、實際票面數字、備註、IG）
+        const publicRecord = {
+          id: ticketId,
+          type,
+          haveDate: type === 'buy' ? '' : haveDate,
+          haveZone: type === 'buy' ? '' : haveZone,
+          havePrice: type === 'buy' ? 0 : havePrice,
+          haveQty: type === 'buy' ? 0 : haveQty,
+          haveConsecutive: type === 'buy' ? false : haveConsecutive,
+          wantDates: type === 'sell' ? [] : wantDates,
+          wantWishes: type === 'sell' ? [] : [...wantWishList],
+          wantQty: type === 'sell' ? 0 : wantQty,
+          wantConsecutive: type === 'sell' ? false : wantConsecutive,
+          wantPriceMode: type === 'sell' ? '' : wantPriceMode,
+          isPostPublic,
+          publicPostUrl: (isPostPublic && safeLink) ? safeLink : '',
+          status: 'open',
+          createdAt: now,
+          expiresAt: now + SEVEN_DAYS_MS
+        };
+
+        // 第二／第三階段私密資料（僅後端 Worker 與管理者可讀）
+        const privateRecord = {
+          id: ticketId,
+          nickname,
+          haveSeatDetail: type === 'buy' ? '' : haveSeatDetail,
+          wantSeatDetail: type === 'sell' ? '' : wantSeatDetail,
+          remark,
+          email,
+          emailHash,
+          igHandle,
+          igHash,
+          snsPostUrl: safeLink,
+          deviceKeyHash,
+          fcmToken: currentFcmToken || '',
+          createdAt: now,
+          expiresAt: now + SEVEN_DAYS_MS
+        };
+
+        const wRes = await callTicketWorker('/tickets/submit', { publicRecord, privateRecord });
+        if (wRes) {
+          if (!wRes.ok || !wRes.data.ok) {
+            showToast(wRes.data.error || '送出失敗（可能已達一人一單上限或被列入黑名單）');
+            return;
+          }
+        } else if (!DEMO_MODE && backendReady) {
+          try {
+            const banE = await FB().getDoc(FB().doc(firestoreDb, 'ticket_blacklist', emailHash));
+            const banI = await FB().getDoc(FB().doc(firestoreDb, 'ticket_blacklist', igHash));
+            if (banE.exists() || banI.exists()) { showToast('此帳號已被列入黑名單，無法再次送件。'); return; }
+            const ex = await FB().getDoc(FB().doc(firestoreDb, 'tickets_public', ticketId));
+            if (ex.exists() && ex.data().status === 'open' && !isTicketExpired(ex.data())) {
+              showToast('此信箱目前已有一筆進行中的票單（每人限掛 1 筆），請先下架原單！');
+              return;
+            }
+            const batch = FB().writeBatch(firestoreDb);
+            batch.set(FB().doc(firestoreDb, 'tickets_public', ticketId), publicRecord);
+            batch.set(FB().doc(firestoreDb, 'tickets_private', ticketId), privateRecord);
+            batch.set(FB().doc(firestoreDb, 'ticket_inbox', ticketId), { ticket: { ...publicRecord, nickname, haveSeatDetail, wantSeatDetail, remark }, matches: [] });
+            batch.set(FB().doc(firestoreDb, 'market_public', 'tickets_live'), { items: { [ticketId]: publicRecord } }, { merge: true });
+            await batch.commit();
+          } catch (e) {
+            showToast('送出失敗：' + backendErrMsg(e));
+            return;
+          }
+        } else {
+          const bl = JSON.parse(localStorage.getItem(DEMO_BLACKLIST_KEY) || '[]');
+          if (bl.some(b => b.key === email || b.key === igHandle)) { showToast('此帳號已被列入黑名單，無法再次送件。'); return; }
+          const list = JSON.parse(localStorage.getItem(DEMO_TICKETS_KEY) || '[]');
+          const merged = { ...publicRecord, _private: privateRecord, nickname, haveSeatDetail, wantSeatDetail, remark };
+          const nextList = list.filter(x => x.id !== ticketId);
+          nextList.unshift(merged);
+          localStorage.setItem(DEMO_TICKETS_KEY, JSON.stringify(nextList));
+          TICKETS_PUBLIC = nextList;
+        }
+
+        saveMyTicketSession({ ticketId, email, deviceKeyHash, nickname });
+        closeTicketSubmitModal();
+        showToast('✅ 已投稿並記住此裝置！將於下個 6 小時節點（03/09/15/21）自動依志願序媒合。');
+        await fetchPublicTickets();
+        await fetchMyTicketAndMatches(false);
+      };
+
+      // ---------- 我的票單彈窗（免密碼同裝置檢視） ----------
+      function buildOwnConditionSummary(t) {
+        if (!t) return '';
+        const parts = [];
+        if (t.haveDate) {
+          parts.push(`<strong>我持有：</strong>${esc(t.haveDate)} ${esc(t.haveZone)}${t.haveSeatDetail ? ' ' + esc(t.haveSeatDetail) : ''}（${esc(t.haveQty)}張${t.haveQty > 1 && t.haveConsecutive ? '連號' : ''} / 原價$${esc(t.havePrice)}）`);
+        }
+        if (t.wantDates && t.wantDates.length) {
+          parts.push(`<strong>我想要：</strong>${esc(t.wantDates.join('/'))}｜志願序：${esc((t.wantWishes || []).join(' > '))}${t.wantSeatDetail ? `（希望：${esc(t.wantSeatDetail)}）` : ''}`);
+        }
+        if (t.remark) parts.push(`<strong>我的備註：</strong>${esc(t.remark)}`);
+        return parts.join('<br>');
+      }
+
+      window.openMyTicketModal = async function () {
+        const m = document.getElementById('ticketMyModal');
+        if (!m) return;
+        m.classList.remove('hidden');
+        setTimeout(() => m.classList.remove('opacity-0'), 10);
+        await fetchMyTicketAndMatches(false);
+        renderMyTicketModalBody();
+      };
+
+      window.closeMyTicketModal = function () {
+        const m = document.getElementById('ticketMyModal');
+        if (!m) return;
+        m.classList.add('opacity-0');
+        setTimeout(() => m.classList.add('hidden'), 200);
+      };
+
+      function renderMyTicketModalBody() {
+        const box = document.getElementById('myTicketDetailBox');
+        if (!box) return;
+        if (!myTicketSession || !myTicketData || myTicketData.status === 'removed' || isTicketExpired(myTicketData)) {
+          box.innerHTML = `
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-2">
+              <i class="fa-solid fa-ticket text-2xl text-slate-300"></i>
+              <p class="font-bold text-slate-600">此裝置目前沒有進行中的票務單</p>
+              <p class="text-[11px] text-slate-400">若您是在其他手機／瀏覽器投稿，因免密碼隱私保護僅限原裝置檢視（滿 7 天將自動下架）。</p>
+              <button type="button" onclick="closeMyTicketModal();openTicketSubmitModal();" class="px-4 py-2 rounded-xl bg-skyBlue-500 text-white font-bold text-xs">立即投稿票務單</button>
+            </div>`;
+          return;
+        }
+
+        const activeMatches = myMatchesList.filter(m => ['pending_consent', 'both_agreed_waiting_reveal', 'revealed'].includes(m.status));
+        box.innerHTML = `
+          <div class="p-3 rounded-2xl bg-white border border-slate-200 space-y-1.5 leading-relaxed">
+            <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
+              <span class="font-black text-slate-800">${esc((TYPE_META[myTicketData.type] || TYPE_META.swap).label)} 我的票單（${esc(myTicketData.nickname || myTicketSession.nickname || '')}）</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-skyBlue-50 text-skyBlue-700 border border-skyBlue-200">${remainDaysText(myTicketData)}</span>
+            </div>
+            <div>${buildOwnConditionSummary(myTicketData)}</div>
+          </div>
+          ${activeMatches.length > 0 ? `
+            <button type="button" onclick="closeMyTicketModal();openTicketMatchModal();" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black shadow-sm">
+              查看目前媒合結果（共 ${activeMatches.length} 筆）
+            </button>` : `
+            <div class="p-2.5 rounded-xl bg-skyBlue-50/70 border border-skyBlue-100 text-[11px] text-skyBlue-800 text-center">
+              ⏳ 等待下一個 6 小時節點（${esc(getNext6HrCycleInfo().label)}）自動配對中...
+            </div>`}
+          <button type="button" onclick="cancelMyTicket()" class="w-full py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-bold">
+            已換／讓票完成・提前手動下架
+          </button>`;
+      }
+
+      window.cancelMyTicket = async function () {
+        if (!myTicketSession || !myTicketData) return;
+        if (!confirm('確定要下架並取消這筆票單嗎？下架後可隨時重新投稿。')) return;
+        const tid = myTicketData.id;
+        const wRes = await callTicketWorker('/tickets/cancel', {
+          ticketId: tid,
+          email: myTicketSession.email,
+          deviceKeyHash: myTicketSession.deviceKeyHash
+        });
+        if (!wRes) {
+          if (!DEMO_MODE && backendReady) {
+            try {
+              await FB().updateDoc(FB().doc(firestoreDb, 'tickets_public', tid), { status: 'removed' });
+              await FB().setDoc(FB().doc(firestoreDb, 'market_public', 'tickets_live'), { items: { [tid]: { status: 'removed' } } }, { merge: true });
+            } catch (e) { showToast('下架失敗'); return; }
+          } else {
+            const list = JSON.parse(localStorage.getItem(DEMO_TICKETS_KEY) || '[]');
+            list.forEach(x => { if (x.id === tid) x.status = 'removed'; });
+            localStorage.setItem(DEMO_TICKETS_KEY, JSON.stringify(list));
+          }
+        }
+        saveMyTicketSession(null);
+        myTicketData = null;
+        myMatchesList = [];
+        updateMatchNotificationBadges();
+        closeMyTicketModal();
+        showToast('已手動下架您的票單！');
+        await fetchPublicTickets();
+      };
+
+      // ---------- 第三階段：自動生成預設招呼訊息 ----------
+      function buildStage3GreetingMessage(me, partner) {
+        const myNick = me.nickname || myTicketSession.nickname || '粉絲';
+        const pNick = partner.nickname || '對方';
+        let myDesc = '';
+        if (me.type === 'swap' || me.type === 'sell') {
+          myDesc = `我有${me.haveDate}的${me.haveZone}`;
+        } else {
+          myDesc = `我想收${(me.wantDates || []).join('/')}的${(me.wantWishes || [])[0] || '票券'}`;
+        }
+        let pDesc = '';
+        if (partner.type === 'swap' || partner.type === 'sell') {
+          pDesc = `您是${pNick}有${partner.haveDate}的${partner.haveZone}`;
+        } else {
+          pDesc = `您是${pNick}想收${(partner.wantDates || []).join('/')}的${(partner.wantWishes || [])[0] || '票券'}`;
+        }
+        return `哈囉～我是透過【KNOCK！KNOCK！ 小門應援市集】和你媒合到的${myNick}，${myDesc}，${pDesc}對嗎？這裡想跟您詳談細節～`;
+      }
+
+      // ---------- 第二＆第三階段：媒合結果通知彈窗 ----------
+      window.openTicketMatchModal = function () {
+        const modal = document.getElementById('ticketMatchModal');
+        const box = document.getElementById('ticketMatchModalContent');
+        if (!modal || !box || !myTicketData) return;
+
+        const active = myMatchesList.filter(m => ['pending_consent', 'both_agreed_waiting_reveal', 'revealed'].includes(m.status));
+        if (active.length === 0) { showToast('目前尚無待確認或已解鎖的媒合結果'); return; }
+
+        const stage3List = active.filter(m => m.status === 'revealed');
+        const stage2List = active.filter(m => m.status !== 'revealed');
+
+        // 計算目前已按「同意聯繫」的數量（最多擇 3 筆）
+        const agreedCount = stage2List.filter(m => {
+          const isA = m.aTicketId === myTicketData.id;
+          return (isA ? m.aConsent : m.bConsent) === 'agreed';
+        }).length;
+
+        const myConditionCard = `
+          <div class="p-3 rounded-2xl bg-skyBlue-50/80 border border-skyBlue-200 space-y-1 leading-relaxed">
+            <div class="font-black text-skyBlue-800 flex items-center"><i class="fa-solid fa-thumbtack text-rose-500 mr-1.5"></i>我的條件（暱稱：${esc(myTicketData.nickname || '')}）</div>
+            <div class="text-[11.5px] text-slate-700">${buildOwnConditionSummary(myTicketData)}</div>
+          </div>`;
+
+        // 第三階段卡片（解鎖 IG + 多人媒合提醒 + 陌生訊息提醒 + 預設打招呼訊息複製 + 最終警語）
+        const stage3Html = stage3List.length > 0 ? `
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-black text-emerald-700 flex items-center"><i class="fa-solid fa-unlock-keyhole mr-1.5"></i>第三階段・已解鎖聯絡資訊（${stage3List.length} 筆）</h4>
+              <span class="text-[10px] font-bold text-rose-600">請留意陌生訊息</span>
+            </div>
+            ${stage3List.map((m, idx) => {
+              const isA = m.aTicketId === myTicketData.id;
+              const partner = isA ? m.bSnapshot : m.aSnapshot;
+              const contact = isA ? m.contactB : m.contactA;
+              const partnerMultiCnt = Number(isA ? m.bRevealedTotal : m.aRevealedTotal) || 1;
+              const ig = normalizeIg(contact && contact.igHandle);
+              const snsHref = safePostUrl(contact && contact.snsPostUrl);
+              const greeting = buildStage3GreetingMessage(myTicketData, partner);
+              const greetId = `tkGreetMsg_${idx}`;
+
+              return `
+                <div class="p-3.5 rounded-2xl bg-white border-2 border-emerald-300 shadow-sm space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-black text-slate-800 text-sm"><i class="fa-solid fa-user-check text-emerald-500 mr-1"></i>${esc(partner.nickname || '媒合對象')}</span>
+                    ${m.matchedRank ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">🎯 命中第 ${m.matchedRank} 志願</span>` : ''}
+                  </div>
+                  ${partnerMultiCnt > 1 ? `
+                    <div class="p-2 rounded-xl bg-amber-50 border border-amber-300 text-[11px] font-bold text-amber-900">
+                      <i class="fa-solid fa-users text-amber-600 mr-1"></i>⚠️ 多人媒合提醒：該媒合對象（${esc(partner.nickname || '')}）同時有媒合成功多位（共 ${partnerMultiCnt} 位），建議儘早禮貌私訊確認意願。
+                    </div>` : ''}
+                  <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-[11.5px]">
+                    ${partner.haveDate ? `<div><strong>對方持有：</strong>${esc(partner.haveDate)} ${esc(partner.haveZone)} <strong>${esc(partner.haveSeatDetail || '')}</strong>（${esc(partner.haveQty)}張${partner.haveConsecutive ? '連號' : ''} / 原價$${esc(partner.havePrice)}）</div>` : ''}
+                    ${(partner.wantDates && partner.wantDates.length) ? `<div><strong>對方需求：</strong>${esc(partner.wantDates.join('/'))}｜${esc((partner.wantWishes || []).join(' > '))}${partner.wantSeatDetail ? `（希望：${esc(partner.wantSeatDetail)}）` : ''}</div>` : ''}
+                    <div><strong>對方備註：</strong>${esc(partner.remark || '無')}</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-bold text-emerald-800"><i class="fa-brands fa-instagram mr-1"></i>對方 IG：<strong class="font-mono text-sm">@${esc(ig)}</strong></span>
+                      <button type="button" data-ig="@${esc(ig)}" onclick="copyTextToClipboard(this.dataset.ig);showToast('已複製對方 IG 帳號！')" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-700 font-bold text-[11px]">複製 IG</button>
+                    </div>
+                    <p class="text-[11px] font-bold text-rose-600"><i class="fa-solid fa-envelope-open-text mr-1"></i>私訊聯繫時，請留意陌生訊息。</p>
+                    <div class="flex flex-wrap gap-2">
+                      <a href="https://www.instagram.com/${esc(ig)}/" target="_blank" rel="noopener noreferrer" class="flex-1 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-center">前往對方 IG</a>
+                      ${snsHref ? `<a href="${esc(snsHref)}" target="_blank" rel="noopener noreferrer" class="flex-1 py-1.5 rounded-xl bg-white border border-emerald-300 text-emerald-700 font-bold text-center">核對 SNS 貼文</a>` : ''}
+                    </div>
+                  </div>
+                  <!-- 預設打招呼訊息欄＋複製按鈕 -->
+                  <div class="p-2.5 rounded-xl bg-skyBlue-50/70 border border-skyBlue-200 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[11px] font-black text-skyBlue-800"><i class="fa-regular fa-comment-dots mr-1"></i>快速打招呼訊息（可直接複製私訊對方）</span>
+                      <button type="button" onclick="copyTextToClipboard(document.getElementById('${greetId}').value);showToast('已複製打招呼訊息！')" class="px-2.5 py-1 rounded-lg bg-skyBlue-500 hover:bg-skyBlue-600 text-white font-bold text-[10.5px] transition">
+                        <i class="fa-regular fa-copy mr-1"></i>複製訊息
+                      </button>
+                    </div>
+                    <textarea id="${greetId}" rows="3" class="w-full bg-white rounded-xl p-2 border border-skyBlue-200 text-[11.5px] text-slate-700 leading-relaxed focus:outline-none">${esc(greeting)}</textarea>
+                  </div>
+                </div>`;
+            }).join('')}
+            <!-- 第三階段最終防詐／防黃牛警語 -->
+            <div class="p-3 rounded-2xl bg-rose-50 border-2 border-rose-300 text-[11px] text-rose-900 space-y-1 leading-relaxed">
+              <p class="font-black text-rose-700">🚨 【聯繫交易前最終警語・防詐騙／防加價票】</p>
+              <p><strong>該網站僅提供媒合，不負任何交易責任。</strong>換票前請自行停看聽，務必留意詐騙及黃牛（請核對真人帳號、勿輕易先匯款）。如有加價黃牛請立即停止交易並檢舉！</p>
+              ${REPORT_BTNS_HTML}
+            </div>
+          </div>` : '';
+	// 第二階段卡片（最多擇 3 筆同意）
+        const stage2Html = stage2List.length > 0 ? `
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <h4 class="text-sm font-black text-amber-700 flex items-center"><i class="fa-solid fa-handshake mr-1.5"></i>第二階段・媒合結果確認（已選同意 ${agreedCount} / 3 筆）</h4>
+              <span class="text-[10px] text-slate-500">雙方同意後於下個 6 小時解鎖 IG</span>
+            </div>
+            <div class="px-3 py-2 rounded-xl bg-skyBlue-50/80 border border-skyBlue-200 text-[11px] text-skyBlue-800 leading-relaxed">
+              <i class="fa-solid fa-circle-info text-skyBlue-500 mr-1"></i>若實際排數或條件不符預期，請直接點「<strong>排數不合／略過</strong>」，<strong>系統不會通知對方</strong>，且能立刻釋出名額於下個 6 小時補配新對象（超過 24 小時未選將自動失效）。
+            </div>
+            ${stage2List.map(m => {
+              const isA = m.aTicketId === myTicketData.id;
+              const partner = isA ? m.bSnapshot : m.aSnapshot;
+              const myConsent = isA ? m.aConsent : m.bConsent;
+              const partnerConsent = isA ? m.bConsent : m.aConsent;
+              const reachLimit = (myConsent !== 'agreed' && agreedCount >= 3);
+              const waitingReveal = m.status === 'both_agreed_waiting_reveal';
+
+              return `
+                <div class="p-3.5 rounded-2xl bg-white border border-amber-200 shadow-2xs space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-1.5">
+                    <span class="font-black text-slate-800"><i class="fa-solid fa-user text-skyBlue-500 mr-1"></i>${esc(partner.nickname || '媒合對象')}</span>
+                    <div class="flex items-center gap-1">
+                      ${m.matchedRank ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">🎯 第 ${m.matchedRank} 志願</span>` : ''}
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${waitingReveal ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600'}">
+                        ${waitingReveal ? `雙方已同意・將於 ${esc(m.revealCycleLabel || getNext6HrCycleInfo().dateStr)} 解鎖` : `我：${myConsent === 'agreed' ? '已同意' : '待確認'} ｜ 對方：${partnerConsent === 'agreed' ? '已同意' : '待確認'}`}
+                      </span>
+                    </div>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-[11.5px]">
+                    ${partner.haveDate ? `<div><strong>對方持有：</strong>${esc(partner.haveDate)} ${esc(partner.haveZone)} <strong>${esc(partner.haveSeatDetail || '')}</strong>（${esc(partner.haveQty)}張${partner.haveConsecutive ? '連號' : ''} / 原價$${esc(partner.havePrice)}）</div>` : ''}
+                    ${(partner.wantDates && partner.wantDates.length) ? `<div><strong>對方需求：</strong>${esc(partner.wantDates.join('/'))}｜${esc((partner.wantWishes || []).join(' > '))}${partner.wantSeatDetail ? `（希望：${esc(partner.wantSeatDetail)}）` : ''}</div>` : ''}
+                    <div><strong>對方備註：</strong>${esc(partner.remark || '無')}</div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2 pt-0.5">
+                    ${myConsent === 'agreed' ? `
+                      <button type="button" data-mid="${esc(m.id)}" onclick="respondToTicketMatch(this.dataset.mid, 'pending')" class="py-2 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 font-bold">撤回同意（釋出名額）</button>
+                      <button type="button" data-mid="${esc(m.id)}" onclick="respondToTicketMatch(this.dataset.mid, 'rejected')" class="py-2 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 font-bold">不合適／略過</button>
+                    ` : `
+                      <button type="button" data-mid="${esc(m.id)}" onclick="respondToTicketMatch(this.dataset.mid, 'rejected')" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">排數不合／略過</button>
+                      <button type="button" data-mid="${esc(m.id)}" ${reachLimit ? 'disabled' : ''} onclick="respondToTicketMatch(this.dataset.mid, 'agreed')" class="py-2 rounded-xl font-black transition ${reachLimit ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-sm'}">
+                        ${reachLimit ? '已達上限（最多 3 筆）' : '同意聯繫'}
+                      </button>
+                    `}
+                  </div>
+                </div>`;
+            }).join('')}
+            <!-- 第二階段防詐／防黃牛警語 -->
+            <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-[11px] text-rose-900 space-y-1 leading-relaxed">
+              <p class="font-black text-rose-700">🛡️ 【防票務詐騙・防加價黃牛警語】</p>
+              <p><strong>該網站僅提供媒合，不負任何交易責任。</strong>換票前請自行停看聽，務必留意詐騙及黃牛；若對方備註暗示加價或代購費，請勿同意並立即檢舉！</p>
+              ${REPORT_BTNS_HTML}
+            </div>
+          </div>` : '';
+
+        box.innerHTML = `
+          <h3 class="text-base font-black text-slate-800 pr-8 flex items-center">
+            <i class="fa-solid fa-sparkles text-amber-500 mr-2"></i>票務媒合通知結果
+          </h3>
+          ${myConditionCard}
+          ${stage3Html}
+          ${stage2Html}
+        `;
+        modal.classList.remove('hidden');
+      };
+
+      window.closeTicketMatchModal = function () {
+        const modal = document.getElementById('ticketMatchModal');
+        if (modal) modal.classList.add('hidden');
+      };
+
+      window.respondToTicketMatch = async function (matchId, decision) {
+        if (!myTicketData || !myTicketSession) return;
+        const target = myMatchesList.find(m => m.id === matchId);
+        if (!target) return;
+
+        // 檢查最多擇 3 筆同意限制
+        if (decision === 'agreed') {
+          const curAgreed = myMatchesList.filter(m => m.status !== 'revealed' && m.status !== 'rejected' && ((m.aTicketId === myTicketData.id ? m.aConsent : m.bConsent) === 'agreed')).length;
+          if (curAgreed >= 3) { showToast('最多只能選擇 3 筆同意聯繫，請先撤回其他筆！'); return; }
+        }
+
+        const wRes = await callTicketWorker('/tickets/respond', {
+          matchId,
+          ticketId: myTicketData.id,
+          email: myTicketSession.email,
+          deviceKeyHash: myTicketSession.deviceKeyHash,
+          decision
+        });
+
+        // 若 Worker 明確回傳錯誤（例如對方票單已下架／停權），直接顯示錯誤並刷新狀態
+        if (wRes && wRes.ok === false) {
+          showToast((wRes.data && wRes.data.error) || '操作失敗，請重新整理後再試');
+          await fetchMyTicketAndMatches(false);
+          return;
+        }
+
+        if (!wRes) {
+          const isA = target.aTicketId === myTicketData.id;
+          const otherConsent = isA ? target.bConsent : target.aConsent;
+          const nextCycle = getNext6HrCycleInfo();
+          if (isA) target.aConsent = decision; else target.bConsent = decision;
+          if (decision === 'rejected') target.status = 'rejected';
+          else if (decision === 'agreed' && otherConsent === 'agreed') {
+            target.status = 'both_agreed_waiting_reveal';
+            target.revealAfterMs = nextCycle.nextMs;
+            target.revealCycleLabel = nextCycle.dateStr;
+          } else {
+            target.status = 'pending_consent';
+          }
+          if (!DEMO_MODE && backendReady) {
+            try { await FB().updateDoc(FB().doc(firestoreDb, 'ticket_matches', matchId), { aConsent: target.aConsent, bConsent: target.bConsent, status: target.status, revealAfterMs: target.revealAfterMs || 0, revealCycleLabel: target.revealCycleLabel || '' }); }
+            catch (e) { showToast('回應失敗'); return; }
+          } else {
+            const allM = JSON.parse(localStorage.getItem(DEMO_MATCHES_KEY) || '[]');
+            const idx = allM.findIndex(x => x.id === matchId);
+            if (idx >= 0) allM[idx] = target;
+            localStorage.setItem(DEMO_MATCHES_KEY, JSON.stringify(allM));
+          }
+        }
+
+        const toastMsg = decision === 'agreed'
+          ? '已送出同意！雙方皆同意後將於下個 6 小時節點解鎖 IG。'
+          : (decision === 'pending' ? '已撤回同意並釋出同意名額。' : '已略過此筆媒合，下個 6 小時節點將為您補配新對象。');
+        showToast(toastMsg);
+        await fetchMyTicketAndMatches(false);
+        const stillHas = myMatchesList.some(m => ['pending_consent', 'both_agreed_waiting_reveal', 'revealed'].includes(m.status));
+        if (stillHas) openTicketMatchModal(); else closeTicketMatchModal();
+      };
+
+      // ---------- 管理者後台：票務巡邏與黑名單 ----------
+      window.renderAdminTicketsPanel = async function () {
+        if (currentRole !== 'admin') return;
+        const tbody = document.getElementById('adminTicketsTableBody');
+        const blCount = document.getElementById('adminBlacklistCount');
+        const blTags = document.getElementById('adminBlacklistTags');
+        if (!tbody) return;
+
+if (!DEMO_MODE && backendReady) {
+          try {
+            const [liveSnap, privSnap, blSnap] = await Promise.all([
+              FB().getDoc(FB().doc(firestoreDb, 'market_public', 'tickets_live')),
+              FB().getDocs(FB().collection(firestoreDb, 'tickets_private')),
+              FB().getDocs(FB().collection(firestoreDb, 'ticket_blacklist'))
+            ]);
+            TICKETS_PUBLIC = (liveSnap.exists() && liveSnap.data().items) ? Object.values(liveSnap.data().items) : [];
+            TICKETS_PRIVATE_ADMIN = {};
+            privSnap.forEach(d => { TICKETS_PRIVATE_ADMIN[d.id] = d.data(); });
+            TICKET_BLACKLIST = blSnap.docs.map(d => d.data());
+          } catch (e) {}
+        } else {
+          TICKETS_PUBLIC = JSON.parse(localStorage.getItem(DEMO_TICKETS_KEY) || '[]');
+          TICKET_BLACKLIST = JSON.parse(localStorage.getItem(DEMO_BLACKLIST_KEY) || '[]');
+        }
+
+        if (blCount) blCount.innerText = TICKET_BLACKLIST.length;
+        if (blTags) {
+          blTags.innerHTML = TICKET_BLACKLIST.map(b => `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-mono">${esc(b.display || b.key)} (${esc(b.reason || '違規')})</span>`).join('');
+        }
+
+        const activeTickets = TICKETS_PUBLIC.filter(t => t && t.status !== 'removed');
+        if (activeTickets.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="py-5 text-center text-slate-400">目前無票務投稿</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = activeTickets.map(t => {
+          const priv = t._private || TICKETS_PRIVATE_ADMIN[t.id] || {};
+          const postHref = safePostUrl(priv.snsPostUrl || t.publicPostUrl);
+          const summary = [
+            t.haveDate ? `有:${t.haveDate} ${t.haveZone} ${priv.haveSeatDetail || ''} ($${t.havePrice})` : '',
+            (t.wantDates && t.wantDates.length) ? `求:${t.wantDates.join('/')} [${(t.wantWishes || []).join('>')}]` : '',
+            priv.remark ? `備註:${priv.remark}` : ''
+          ].filter(Boolean).join(' ｜ ');
+          return `
+            <tr class="hover:bg-slate-50/80">
+              <td class="py-2 px-2 whitespace-nowrap font-bold">${esc((TYPE_META[t.type] || TYPE_META.swap).label)}<br><span class="text-[10px] text-skyBlue-600">${esc(priv.nickname || t.nickname || '(管理檢視)')}</span></td>
+              <td class="py-2 px-2 text-[11px] max-w-[260px] break-words">${esc(summary)}</td>
+              <td class="py-2 px-2 font-mono text-[11px]">${priv.igHandle ? '@' + esc(priv.igHandle) : '(需由後台讀取)'}<br><span class="text-slate-400">${priv.email ? esc(maskEmail(priv.email)) : ''}</span></td>
+              <td class="py-2 px-2">${postHref ? `<a href="${esc(postHref)}" target="_blank" rel="noopener noreferrer" class="text-skyBlue-600 underline text-[11px]">查看貼文</a>` : '<span class="text-slate-400">—</span>'}</td>
+              <td class="py-2 px-2 text-right whitespace-nowrap space-x-1">
+                <button type="button" data-tid="${esc(t.id)}" onclick="adminRemoveTicket(this.dataset.tid, false)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[10px] font-bold">下架</button>
+                <button type="button" data-tid="${esc(t.id)}" onclick="adminRemoveTicket(this.dataset.tid, true)" class="px-2 py-1 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-[10px] font-bold">黑名單＋下架</button>
+              </td>
+            </tr>`;
+        }).join('');
+      };
+
+      window.adminRemoveTicket = async function (tid, banUser) {
+        if (currentRole !== 'admin') return;
+        if (!confirm(banUser ? '確定下架此票單，並將該用戶信箱與 IG 列入永久黑名單？' : '確定下架此筆票單？')) return;
+        const idToken = (!DEMO_MODE && firebaseAuth && firebaseAuth.currentUser) ? await firebaseAuth.currentUser.getIdToken() : '';
+        const wRes = await callTicketWorker('/tickets/admin-action', { action: banUser ? 'ban_and_remove' : 'remove', ticketId: tid, reason: '加價／違規檢舉' }, idToken);
+        if (!wRes && !DEMO_MODE && backendReady) {
+          try {
+            if (banUser) {
+              const pSnap = await FB().getDoc(FB().doc(firestoreDb, 'tickets_private', tid));
+              if (pSnap.exists()) {
+                const p = pSnap.data();
+                if (p.emailHash) await FB().setDoc(FB().doc(firestoreDb, 'ticket_blacklist', p.emailHash), { key: p.emailHash, display: maskEmail(p.email), reason: '加價／違規', bannedAt: Date.now() });
+                if (p.igHash) await FB().setDoc(FB().doc(firestoreDb, 'ticket_blacklist', p.igHash), { key: p.igHash, display: '@' + p.igHandle, reason: '加價／違規', bannedAt: Date.now() });
+              }
+            }
+            await FB().updateDoc(FB().doc(firestoreDb, 'tickets_public', tid), { status: 'removed' });
+            await FB().setDoc(FB().doc(firestoreDb, 'market_public', 'tickets_live'), { items: { [tid]: { status: 'removed' } } }, { merge: true });
+          } catch (e) { showToast('操作失敗：' + backendErrMsg(e)); return; }
+        } else if (DEMO_MODE) {
+          const list = JSON.parse(localStorage.getItem(DEMO_TICKETS_KEY) || '[]');
+          const target = list.find(x => x.id === tid);
+          if (target) {
+            target.status = 'removed';
+            if (banUser && target._private) {
+              const bl = JSON.parse(localStorage.getItem(DEMO_BLACKLIST_KEY) || '[]');
+              bl.push({ key: target._private.email, display: '@' + target._private.igHandle, reason: '加價／違規' });
+              bl.push({ key: target._private.igHandle, display: '@' + target._private.igHandle, reason: '加價／違規' });
+              localStorage.setItem(DEMO_BLACKLIST_KEY, JSON.stringify(bl));
+            }
+          }
+          localStorage.setItem(DEMO_TICKETS_KEY, JSON.stringify(list));
+        }
+        showToast(banUser ? '已列入黑名單並下架該票單！' : '已下架該票單！');
+        await fetchPublicTickets();
+        renderAdminTicketsPanel();
+      };
+
+      window.adminAddManualBlacklist = async function () {
+        if (currentRole !== 'admin') return;
+        const raw = (document.getElementById('adminBanInput').value || '').trim().toLowerCase();
+        const reason = (document.getElementById('adminBanReason').value || '檢舉違規').trim();
+        if (!raw) { showToast('請輸入要封鎖的信箱或 IG 帳號'); return; }
+        const isMail = raw.includes('@') && raw.includes('.');
+        const cleanVal = isMail ? raw : normalizeIg(raw);
+        const keyHash = await sha256Hex(isMail ? cleanVal : ('ig:' + cleanVal));
+        if (!DEMO_MODE && backendReady) {
+          try {
+            await FB().setDoc(FB().doc(firestoreDb, 'ticket_blacklist', keyHash), {
+              key: keyHash, display: isMail ? maskEmail(cleanVal) : '@' + cleanVal, reason, bannedAt: Date.now()
+            });
+          } catch (e) { showToast('加入黑名單失敗'); return; }
+        } else {
+          const bl = JSON.parse(localStorage.getItem(DEMO_BLACKLIST_KEY) || '[]');
+          bl.push({ key: cleanVal, display: isMail ? maskEmail(cleanVal) : '@' + cleanVal, reason });
+          localStorage.setItem(DEMO_BLACKLIST_KEY, JSON.stringify(bl));
+        }
+        document.getElementById('adminBanInput').value = '';
+        showToast('已加入永久黑名單！');
+        renderAdminTicketsPanel();
+      };
+
+      window.adminRunTicketMatchNow = async function () {
+        if (currentRole !== 'admin') return;
+        const idToken = (!DEMO_MODE && firebaseAuth && firebaseAuth.currentUser) ? await firebaseAuth.currentUser.getIdToken() : '';
+        const wRes = await callTicketWorker('/tickets/admin-action', { action: 'run_match_now' }, idToken);
+        if (wRes && wRes.ok && wRes.data.ok) {
+          showToast(`雲端媒合執行完成：新媒合 ${wRes.data.matchedCount || 0} 筆、解鎖 ${wRes.data.revealedCount || 0} 筆！`);
+          await fetchPublicTickets();
+    renderAdminTicketsPanel();
+    return;
+  }
+  console.error('[adminRunTicketMatchNow failed]', wRes);
+  const errDetail = (wRes && wRes.data && wRes.data.error) || (wRes && wRes.error) || (wRes && `HTTP ${wRes.status}`) || '無回應 / CORS 被擋';
+  showToast(`執行失敗：${errDetail}`);
+};
+
+      // ---------- 掛鉤既有生命週期（先投稿後開推播自動補綁 FCM Token） ----------
+      const _origSelectTab = window.selectTab;
+      window.selectTab = function (tab) {
+        _origSelectTab(tab);
+        if (tab === 'tickets') {
+          fetchPublicTickets();
+          fetchMyTicketAndMatches(true);
+        } else if (tab === 'admin' && currentRole === 'admin') {
+          renderAdminTicketsPanel();
+        }
+      };
+
+      const _origEnsureFcm = window.ensureFcmTokenAndSync;
+      if (typeof _origEnsureFcm === 'function') {
+        window.ensureFcmTokenAndSync = async function (...args) {
+          const ok = await _origEnsureFcm.apply(this, args);
+          if (ok && currentFcmToken && myTicketSession && myTicketSession.ticketId) {
+            callTicketWorker('/tickets/bind-fcm', {
+              ticketId: myTicketSession.ticketId,
+              email: myTicketSession.email,
+              deviceKeyHash: myTicketSession.deviceKeyHash,
+              fcmToken: currentFcmToken
+            });
+          }
+          return ok;
+        };
+      }
+
+      function updateCycleCountdownUI() {
+        const info = getNext6HrCycleInfo();
+        const txt = document.getElementById('ticketNextCycleText');
+        const cd = document.getElementById('ticketCycleCountdown');
+        if (txt) txt.innerText = info.label;
+        if (cd) cd.innerText = formatHMSLeft(info.nextMs - Date.now());
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        loadMyTicketSession();
+        updateCycleCountdownUI();
+        setInterval(updateCycleCountdownUI, 1000);
+        setTimeout(() => {
+          fetchPublicTickets();
+          fetchMyTicketAndMatches(true);
+        }, 1200);
+      });
+    })();
   </script>
 
   <!-- 林口體育館 3D 場外互動地圖模組（校門、噴水池圓環車道與體育館大門／東側／北側入口 | From @onedoor_boice_0820） -->
