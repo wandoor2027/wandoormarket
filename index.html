@@ -775,7 +775,7 @@ body.lite-mode #tab-venue #vm-legendToggle {
     font-size: 10.5px;
   }
 }
-/* ===== 票務專區：40區互動座位圖與志願序樣式 ===== */
+/* ===== 票務專區：44區互動座位圖與志願序樣式 ===== */
 .tk-seat-zone {
   cursor: pointer;
   transition: opacity 0.15s ease, filter 0.15s ease, stroke-width 0.15s ease;
@@ -1525,7 +1525,7 @@ body.night .tk-seat-map-wrap {
             </button>
           </div>
 
-          <!-- 可收合：林口體育館 40 區座位對照與點選篩選 -->
+          <!-- 可收合：林口體育館 44 區座位對照與點選篩選 -->
           <div class="rounded-2xl border border-skyBlue-200/80 bg-white/85 overflow-hidden">
             <button type="button" onclick="toggleMainSeatMapFilter()" class="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-black text-skyBlue-800 hover:bg-skyBlue-50/60 transition">
               <span class="flex items-center space-x-1.5">
@@ -1562,7 +1562,7 @@ body.night .tk-seat-map-wrap {
 
             <div class="relative flex-1">
               <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-              <input type="text" id="ticketSearchInput" oninput="renderTicketsZone()" placeholder="搜尋區域（如 黃2A-1、VIP B、5980區）或票價..." class="w-full bg-white/95 text-xs text-slate-800 rounded-xl pl-8 pr-3 py-2 border border-slate-200 focus:outline-none focus:border-skyBlue-400">
+              <input type="text" id="ticketSearchInput" oninput="renderTicketsZone()" placeholder="搜尋區域（如 黃2A-1、VIP A 500前、5980區）或票價或票價..." class="w-full bg-white/95 text-xs text-slate-800 rounded-xl pl-8 pr-3 py-2 border border-slate-200 focus:outline-none focus:border-skyBlue-400">
             </div>
           </div>
 
@@ -2490,7 +2490,7 @@ body.night .tk-seat-map-wrap {
 
           <!-- 大類與票價區快速加入志願序 -->
           <div>
-            <label class="block font-bold text-slate-700 mb-1">快速加入大類／票價區志願（點選加入，或點擊下方 40 區座位圖精準挑選）：</label>
+            <label class="block font-bold text-slate-700 mb-1">快速加入大類／票價區志願（點選加入，或點擊下方 44 區座位圖精準挑選）：</label>
             <div id="tkMacroWishBtns" class="flex flex-wrap gap-1.5"></div>
           </div>
 
@@ -2751,7 +2751,7 @@ body.night .tk-seat-map-wrap {
         </details>
         <details class="group bg-white/90 rounded-xl border border-slate-200 p-2.5 text-xs">
           <summary class="cursor-pointer font-bold text-slate-800 list-none flex items-start"><span class="text-skyBlue-500 mr-1.5 flex-shrink-0">Q8</span><span>支援跨日換票或不同票價區互補差價嗎？</span></summary>
-          <p class="mt-1.5 pl-6 text-slate-600 leading-relaxed"><span class="font-bold text-rose-500">A8：</span>支援！「我想要」可複選多個場次日期與最多 5 個區域志願序（含不限、VIP全區、看台全區、各票價區或 40 區精準選區）。本站<strong>強制原價票面交易</strong>，若兩邊票面價不同，雙方皆勾選「可原價補／退票面差價」即可配對。</p>
+          <p class="mt-1.5 pl-6 text-slate-600 leading-relaxed"><span class="font-bold text-rose-500">A8：</span>支援！「我想要」可複選多個場次日期與最多 5 個區域志願序（含不限、VIP全區、看台全區、各票價區或 44 區精準選區）。本站<strong>強制原價票面交易</strong>，若兩邊票面價不同，雙方皆勾選「可原價補／退票面差價」即可配對。</p>
         </details>
         <details class="group bg-white/90 rounded-xl border border-slate-200 p-2.5 text-xs">
           <summary class="cursor-pointer font-bold text-slate-800 list-none flex items-start"><span class="text-skyBlue-500 mr-1.5 flex-shrink-0">Q9</span><span>需要設定密碼嗎？換手機或換瀏覽器看得到我的票單嗎？</span></summary>
@@ -7478,7 +7478,7 @@ body.night .tk-seat-map-wrap {
   </script>
 
 <!-- =====================================================================
-       票務專區模組（40區座位圖、志願序5選、6小時媒合、免密碼同裝置、7天自動下架、三階段警語與招呼語複製）
+       票務專區模組（44區座位圖、志願序5選、6小時媒合、免密碼同裝置、7天自動下架、三階段警語與招呼語複製）
        ===================================================================== -->
   <script>
     (function () {
@@ -7490,11 +7490,16 @@ body.night .tk-seat-map-wrap {
       const DEMO_MATCHES_KEY = 'kk_demo_matches_v2';
       const DEMO_BLACKLIST_KEY = 'kk_demo_blacklist_v2';
 
-      // 林口體育館全 40 區完整座標與官方票面價定義
+// 林口體育館座位圖（VIP 依序號分為 6 區 + 看台 38 區，共 44 區）
       const SEAT_ZONES = [
-        // VIP (6980)
-        { id: 'VIP A', group: 'VIP', prices: [6980], fill: '#38bdf8', shape: 'polygon', pts: '232,78 268,78 268,108 250,126 308,184 308,244 232,244', lx: 266, ly: 196 },
-        { id: 'VIP B', group: 'VIP', prices: [6980], fill: '#38bdf8', shape: 'polygon', pts: '372,78 408,78 408,244 332,244 332,184 390,126 372,108', lx: 374, ly: 196 },
+        // VIP A (6980) — 依序號前／中／後切分
+        { id: 'VIP A 500前',  group: 'VIP', prices: [6980], rangeHint: '1~500號',   fill: '#38bdf8', shape: 'polygon', pts: '232,78 268,78 268,108 250,126 280,156 232,156', lx: 250, ly: 93,  bx: 246, by: 140, labelLines: ['VIP A', '500前'] },
+        { id: 'VIP A 501後',  group: 'VIP', prices: [6980], rangeHint: '501~1000號', fill: '#0ea5e9', shape: 'polygon', pts: '232,156 280,156 308,184 308,200 232,200',       lx: 268, ly: 184, bx: 244, by: 168, labelLines: ['VIP A', '501後'] },
+        { id: 'VIP A 1001後', group: 'VIP', prices: [6980], rangeHint: '1001號~',    fill: '#0284c7', shape: 'polygon', pts: '232,200 308,200 308,244 232,244',               lx: 270, ly: 222, bx: 244, by: 212, labelLines: ['VIP A', '1001後'] },
+        // VIP B (6980) — 依序號前／中／後切分
+        { id: 'VIP B 500前',  group: 'VIP', prices: [6980], rangeHint: '1~500號',   fill: '#38bdf8', shape: 'polygon', pts: '372,78 408,78 408,156 360,156 390,126 372,108', lx: 390, ly: 93,  bx: 394, by: 140, labelLines: ['VIP B', '500前'] },
+        { id: 'VIP B 501後',  group: 'VIP', prices: [6980], rangeHint: '501~1000號', fill: '#0ea5e9', shape: 'polygon', pts: '360,156 408,156 408,200 332,200 332,184',       lx: 372, ly: 184, bx: 396, by: 168, labelLines: ['VIP B', '501後'] },
+        { id: 'VIP B 1001後', group: 'VIP', prices: [6980], rangeHint: '1001號~',    fill: '#0284c7', shape: 'polygon', pts: '332,200 408,200 408,244 332,244',               lx: 370, ly: 222, bx: 396, by: 212, labelLines: ['VIP B', '1001後'] },
         // 黃B (5980)
         { id: '黃1B-1', group: 'YELLOW', prices: [5980], fill: '#94a3d8', shape: 'rect', x: 146, y: 78, w: 68, h: 32, lx: 180, ly: 94 },
         { id: '黃2B-2', group: 'YELLOW', prices: [5980], fill: '#94a3d8', shape: 'rect', x: 146, y: 116, w: 68, h: 32, lx: 180, ly: 132 },
@@ -7543,10 +7548,15 @@ body.night .tk-seat-map-wrap {
       ];
       const ZONE_BY_ID = Object.fromEntries(SEAT_ZONES.map(z => [z.id, z]));
 
-      // 大類／票價區志願選項（搭配 40 區共可選 5 個志願序）
-      const MACRO_WISH_OPTIONS = [
+      // 大類／票價區志願選項（搭配 44 區共可選 5 個志願序）
+	  const MACRO_WISH_OPTIONS = [
         { id: '不限區域', label: '不限區域' },
         { id: 'VIP全區', label: 'VIP全區' },
+        { id: 'VIP A全區', label: 'VIP A全區' },
+        { id: 'VIP B全區', label: 'VIP B全區' },
+        { id: 'VIP 500前', label: 'VIP 500前(A/B)' },
+        { id: 'VIP 501後', label: 'VIP 501後(A/B)' },
+        { id: 'VIP 1001後', label: 'VIP 1001後(A/B)' },
         { id: '看台全區', label: '看台全區' },
         { id: '5980區', label: '5980區' },
         { id: '5280區', label: '5280區' },
@@ -7696,7 +7706,7 @@ body.night .tk-seat-map-wrap {
         }
       }
 
-      // ---------- 40 區互動座位圖渲染器 ----------
+      // ---------- 44 區互動座位圖渲染器 ----------
       function renderArenaSeatMap(containerId, mode) {
         const box = document.getElementById(containerId);
         if (!box) return;
@@ -7715,11 +7725,16 @@ body.night .tk-seat-map-wrap {
           const el = z.shape === 'rect'
             ? `<rect ${common} x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="4"/>`
             : `<polygon ${common} points="${z.pts}"/>`;
-          const fSize = z.id.startsWith('VIP') ? 13 : (z.id.length > 4 ? 8.8 : 9.8);
+          const fSize = z.id.length > 4 ? 8.8 : 9.8;
+          const labelHtml = z.labelLines
+            ? `<text x="${z.lx}" y="${z.ly - 5}" class="tk-seat-label" font-size="8.2">${esc(z.labelLines[0])}<tspan x="${z.lx}" dy="10">${esc(z.labelLines[1])}</tspan></text>`
+            : `<text x="${z.lx}" y="${z.ly}" class="tk-seat-label" font-size="${fSize}">${esc(z.id)}</text>`;
+          const bx = z.bx ?? z.lx;
+          const by = z.by ?? (z.ly - 10);
           const rankBadge = wishIdx >= 0
-            ? `<circle cx="${z.lx}" cy="${z.ly - 10}" r="7.5" fill="#f43f5e" stroke="#fff" stroke-width="1.2" style="pointer-events:none"/><text x="${z.lx}" y="${z.ly - 10}" class="tk-seat-label" font-size="9">${wishIdx + 1}</text>`
+            ? `<circle cx="${bx}" cy="${by}" r="7.5" fill="#f43f5e" stroke="#fff" stroke-width="1.2" style="pointer-events:none"/><text x="${bx}" y="${by}" class="tk-seat-label" font-size="9">${wishIdx + 1}</text>`
             : '';
-          return `${el}<text x="${z.lx}" y="${z.ly}" class="tk-seat-label" font-size="${fSize}">${esc(z.id)}</text>${rankBadge}`;
+          return `${el}${labelHtml}${rankBadge}`;
         }).join('');
 
         box.innerHTML = `
@@ -7730,7 +7745,7 @@ body.night .tk-seat-map-wrap {
             <!-- FOH 控台 -->
             <rect x="278" y="254" width="84" height="24" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
             <text x="320" y="266" class="tk-seat-label" font-size="11">FOH</text>
-            <!-- 40 區座位 -->
+            <!-- 44 區座位 -->
             ${shapesHtml}
             <!-- 票價圖例 -->
             <g transform="translate(26,416)" font-size="10" font-family="Outfit, sans-serif" font-weight="700">
@@ -7765,7 +7780,8 @@ body.night .tk-seat-map-wrap {
         if (haveSel && haveSel.options.length === 0) {
           haveSel.innerHTML = SEAT_ZONES.map(z => {
             const pText = z.prices.length > 1 ? `NT$${z.prices.join('/')}` : `NT$${z.prices[0]}`;
-            return `<option value="${esc(z.id)}">${esc(z.id)}（${pText}）</option>`;
+            const rangeText = z.rangeHint ? `${z.rangeHint}｜` : '';
+            return `<option value="${esc(z.id)}">${esc(z.id)}（${rangeText}${pText}）</option>`;
           }).join('');
         }
         onHaveZoneChanged(selectedHaveZone || '黃2A-1');
