@@ -1365,8 +1365,22 @@ body.night .tk-seat-map-wrap {
           </div>
         </div>
 
-        <!-- 事前資格審核名冊 -->
-        <div class="glass-card rounded-2xl p-3.5 sm:p-4 border-slate-200">
+<!-- 管理者控台子頁籤切換列：創作者審核 / 票務巡邏 -->
+        <div class="flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200 text-xs font-bold">
+          <button type="button" id="adminSubTabBtn-vendors" onclick="switchAdminSubTab('vendors')" class="flex-1 py-2 px-3 rounded-xl bg-white text-skyBlue-600 shadow-sm transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+            <i class="fa-solid fa-users-viewfinder"></i>
+            <span>創作者資格審核</span>
+            <span id="adminSubBadge-vendors" class="px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-mono">0</span>
+          </button>
+          <button type="button" id="adminSubTabBtn-tickets" onclick="switchAdminSubTab('tickets')" class="flex-1 py-2 px-3 rounded-xl text-slate-500 hover:text-rose-600 transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+            <i class="fa-solid fa-ticket"></i>
+            <span>票務巡邏與媒合狀況</span>
+            <span id="adminSubBadge-tickets" class="px-1.5 py-0.5 rounded-full bg-rose-50 text-rose-600 text-[10px] font-mono">0</span>
+          </button>
+        </div>
+
+        <!-- 子頁籤 1：事前資格審核名冊 -->
+        <div id="adminSubPanel-vendors" class="glass-card rounded-2xl p-3.5 sm:p-4 border-slate-200">
           <div class="flex flex-wrap items-center justify-between gap-1 mb-3">
             <div>
               <h3 class="text-xs font-bold text-slate-800 flex items-center">
@@ -1401,16 +1415,19 @@ body.night .tk-seat-map-wrap {
           </div>
         </div>
 
-        <!-- 票務專區管理與黑名單控管 -->
-        <div class="glass-card rounded-2xl p-3.5 sm:p-4 border-rose-200 space-y-3">
+        <!-- 子頁籤 2：票務專區管理、媒合監控與黑名單控管 -->
+        <div id="adminSubPanel-tickets" class="hidden glass-card rounded-2xl p-3.5 sm:p-4 border-rose-200 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
             <div>
               <h3 class="text-xs font-black text-slate-800 flex items-center">
-                <i class="fa-solid fa-ticket text-rose-500 mr-1.5"></i>票務專區巡邏・下架與黑名單控管
+                <i class="fa-solid fa-ticket text-rose-500 mr-1.5"></i>票務專區巡邏・媒合狀況與黑名單控管
               </h3>
-              <p class="text-[10px] sm:text-[11px] text-slate-500">僅管理員可檢視完整暱稱、實際票面、備註、IG 與貼文連結；列入黑名單後信箱與 IG 永久禁止再送件</p>
+              <p class="text-[10px] sm:text-[11px] text-slate-500">僅管理員可檢視完整暱稱、實際票面、備註、IG、貼文與各票單即時媒合進度</p>
             </div>
-            <div class="flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="renderAdminTicketsPanel()" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-bold text-[11px] shadow-2xs transition whitespace-nowrap">
+                <i class="fa-solid fa-arrows-rotate mr-1 text-skyBlue-500"></i>重新整理
+              </button>
               <button type="button" onclick="adminRunTicketMatchNow()" class="px-2.5 py-1.5 rounded-xl bg-skyBlue-500 hover:bg-skyBlue-600 text-white font-bold text-[11px] shadow-2xs transition whitespace-nowrap">
                 <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>立即執行一輪媒合
               </button>
@@ -1420,12 +1437,22 @@ body.night .tk-seat-map-wrap {
             </div>
           </div>
 
+          <!-- 媒合狀態篩選膠囊列 -->
+          <div id="adminTicketMatchStatsBar" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
+
+          <!-- 若 Firestore 規則未開放管理者讀取 ticket_matches 時顯示提示 -->
+          <div id="adminMatchPermWarn" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] leading-relaxed">
+            <i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1"></i>
+            無法讀取雲端媒合紀錄（<code>ticket_matches</code> / <code>ticket_inbox</code>），請確認 Firestore 安全規則已允許管理員 <code>read</code> 權限。
+          </div>
+
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs border-collapse min-w-[660px]">
+            <table class="w-full text-left text-xs border-collapse min-w-[820px]">
               <thead>
                 <tr class="border-b border-slate-200 text-slate-400 font-medium">
                   <th class="py-2 px-2">類型／暱稱</th>
                   <th class="py-2 px-2">日期／區域／實際票面＆備註</th>
+                  <th class="py-2 px-2">媒合狀況（對象／階段／雙方進度）</th>
                   <th class="py-2 px-2">IG 與信箱（僅管理員可見）</th>
                   <th class="py-2 px-2">SNS 貼文</th>
                   <th class="py-2 px-2 text-right">管理操作</th>
@@ -1444,11 +1471,15 @@ body.night .tk-seat-map-wrap {
               <input type="text" id="adminBanReason" placeholder="封鎖原因（如：加價售票）" class="w-44 bg-white rounded-xl px-2.5 py-1.5 border border-slate-200 text-xs">
               <button type="button" onclick="adminAddManualBlacklist()" class="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs whitespace-nowrap">加入黑名單</button>
             </div>
-            <div id="adminBlacklistTags" class="flex flex-wrap gap-1.5"></div>
+			<div id="adminBlacklistTags" class="flex flex-wrap gap-1.5"></div>
           </div>
         </div>
       </div>
     </section>
+
+    <!-- ===================================================================
+         頁籤：票務專區（原價換讓收票・每 6 小時依志願序媒合・三階段隱私保護）
+         =================================================================== -->
 
 　　<!-- ===================================================================
          頁籤：票務專區（原價換讓收票・每 6 小時依志願序媒合・三階段隱私保護）
@@ -5464,6 +5495,18 @@ body.night .tk-seat-map-wrap {
         pendingBadge.innerText = `待審核 ${pendingCount} 位`;
         pendingBadge.classList.toggle('hidden', pendingCount === 0);
       }
+
+	const subVendorBadge = document.getElementById('adminSubBadge-vendors');
+      if (subVendorBadge) {
+        if (pendingCount > 0) {
+          subVendorBadge.innerText = `待審 ${pendingCount}`;
+          subVendorBadge.className = 'px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-black';
+        } else {
+          subVendorBadge.innerText = `${VENDORS_LIST.length} 位`;
+          subVendorBadge.className = 'px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-mono';
+        }
+      }		
+		
       const sortHint = document.getElementById('adminSortHint');
       if (sortHint) {
         sortHint.innerText = isConcertView
@@ -7587,6 +7630,12 @@ body.night .tk-seat-map-wrap {
       let TICKETS_PUBLIC = [];
       let TICKETS_PRIVATE_ADMIN = {};
       let TICKET_BLACKLIST = [];
+	　let TICKETS_PUBLIC = [];
+      let TICKETS_PRIVATE_ADMIN = {};
+      let TICKET_BLACKLIST = [];
+      let TICKET_MATCHES_ADMIN = [];
+      let adminSubTab = 'vendors';
+      let adminTicketMatchFilter = 'all';
       let ticketTypeFilter = 'all';
       let ticketZoneFilter = '';
       let ticketFormType = 'swap';
@@ -8609,15 +8658,209 @@ body.night .tk-seat-map-wrap {
         if (stillHas) openTicketMatchModal(); else closeTicketMatchModal();
       };
 
-      // ---------- 管理者後台：票務巡邏與黑名單 ----------
-      window.renderAdminTicketsPanel = async function () {
-        if (currentRole !== 'admin') return;
+     // ---------- 管理者控台：子頁籤切換（創作者審核 / 票務巡邏） ----------
+      window.switchAdminSubTab = function (sub) {
+        adminSubTab = sub === 'tickets' ? 'tickets' : 'vendors';
+        const pVendors = document.getElementById('adminSubPanel-vendors');
+        const pTickets = document.getElementById('adminSubPanel-tickets');
+        const bVendors = document.getElementById('adminSubTabBtn-vendors');
+        const bTickets = document.getElementById('adminSubTabBtn-tickets');
+
+        if (pVendors) pVendors.classList.toggle('hidden', adminSubTab !== 'vendors');
+        if (pTickets) pTickets.classList.toggle('hidden', adminSubTab !== 'tickets');
+
+        if (bVendors) {
+          bVendors.className = adminSubTab === 'vendors'
+            ? 'flex-1 py-2 px-3 rounded-xl bg-white text-skyBlue-600 shadow-sm transition flex items-center justify-center gap-1.5 whitespace-nowrap'
+            : 'flex-1 py-2 px-3 rounded-xl text-slate-500 hover:text-skyBlue-600 transition flex items-center justify-center gap-1.5 whitespace-nowrap';
+        }
+        if (bTickets) {
+          bTickets.className = adminSubTab === 'tickets'
+            ? 'flex-1 py-2 px-3 rounded-xl bg-white text-rose-600 shadow-sm transition flex items-center justify-center gap-1.5 whitespace-nowrap'
+            : 'flex-1 py-2 px-3 rounded-xl text-slate-500 hover:text-rose-600 transition flex items-center justify-center gap-1.5 whitespace-nowrap';
+        }
+
+        if (adminSubTab === 'tickets' && currentRole === 'admin') {
+          renderAdminTicketsPanel();
+        }
+      };
+
+      window.setAdminTicketMatchFilter = function (f) {
+        adminTicketMatchFilter = f || 'all';
+        renderAdminTicketsTableOnly();
+      };
+
+      window.toggleAdminTicketHistory = function (tid) {
+        const el = document.getElementById('adminTkHist_' + tid);
+        if (el) el.classList.toggle('hidden');
+      };
+
+      function consentPill(c) {
+        if (c === 'agreed') return '<span class="text-emerald-600 font-bold">已同意</span>';
+        if (c === 'rejected') return '<span class="text-rose-500 font-bold">已略過</span>';
+        return '<span class="text-amber-600 font-bold">待確認</span>';
+      }
+
+      // 依票單整理對應媒合紀錄與歸類狀態
+      function getTicketMatchInfoForAdmin(t) {
+        const related = TICKET_MATCHES_ADMIN.filter(m => m && (m.aTicketId === t.id || m.bTicketId === t.id));
+        const active = related.filter(m => ['pending_consent', 'both_agreed_waiting_reveal', 'revealed'].includes(m.status));
+        const history = related.filter(m => !['pending_consent', 'both_agreed_waiting_reveal', 'revealed'].includes(m.status));
+
+        const revealed = active.filter(m => m.status === 'revealed');
+        const waiting = active.filter(m => m.status === 'both_agreed_waiting_reveal');
+        const pending = active.filter(m => m.status === 'pending_consent');
+        const expired = isTicketExpired(t);
+
+        let category = 'unmatched';
+        if (revealed.length > 0) category = 'revealed';
+        else if (waiting.length > 0) category = 'waiting_reveal';
+        else if (pending.length > 0) category = 'pending_consent';
+        else if (expired) category = 'expired';
+
+        return { related, active, history, revealed, waiting, pending, expired, category };
+      }
+
+      function renderAdminTicketsTableOnly() {
         const tbody = document.getElementById('adminTicketsTableBody');
-        const blCount = document.getElementById('adminBlacklistCount');
-        const blTags = document.getElementById('adminBlacklistTags');
+        const statsBar = document.getElementById('adminTicketMatchStatsBar');
+        const subTkBadge = document.getElementById('adminSubBadge-tickets');
         if (!tbody) return;
 
-if (!DEMO_MODE && backendReady) {
+        const activeTickets = TICKETS_PUBLIC.filter(t => t && t.status !== 'removed');
+        if (subTkBadge) subTkBadge.innerText = `${activeTickets.length} 筆`;
+
+        const enriched = activeTickets.map(t => ({ t, info: getTicketMatchInfoForAdmin(t) }));
+
+        const counts = {
+          all: enriched.length,
+          revealed: enriched.filter(x => x.info.category === 'revealed').length,
+          waiting_reveal: enriched.filter(x => x.info.category === 'waiting_reveal').length,
+          pending_consent: enriched.filter(x => x.info.category === 'pending_consent').length,
+          unmatched: enriched.filter(x => x.info.category === 'unmatched').length,
+          expired: enriched.filter(x => x.info.category === 'expired').length
+        };
+
+        if (statsBar) {
+          const filters = [
+            ['all', `全部 (${counts.all})`, 'bg-slate-800 text-white border-slate-800', 'bg-white text-slate-600 border-slate-200'],
+            ['revealed', `🔓 已解鎖 (${counts.revealed})`, 'bg-emerald-600 text-white border-emerald-600', 'bg-emerald-50 text-emerald-700 border-emerald-200'],
+            ['waiting_reveal', `⏳ 雙方同意待解鎖 (${counts.waiting_reveal})`, 'bg-skyBlue-600 text-white border-skyBlue-600', 'bg-skyBlue-50 text-skyBlue-700 border-skyBlue-200'],
+            ['pending_consent', `🤝 待確認 (${counts.pending_consent})`, 'bg-amber-500 text-white border-amber-500', 'bg-amber-50 text-amber-700 border-amber-200'],
+            ['unmatched', `⚪ 尚未媒合 (${counts.unmatched})`, 'bg-slate-600 text-white border-slate-600', 'bg-slate-100 text-slate-600 border-slate-200'],
+            ['expired', `⌛ 已過期 (${counts.expired})`, 'bg-rose-500 text-white border-rose-500', 'bg-rose-50 text-rose-600 border-rose-200']
+          ];
+          statsBar.innerHTML = filters.map(([key, lbl, activeCls, idleCls]) => {
+            const on = adminTicketMatchFilter === key;
+            return `<button type="button" onclick="setAdminTicketMatchFilter('${key}')" class="px-2.5 py-1 rounded-full border font-bold transition whitespace-nowrap ${on ? activeCls : idleCls}">${lbl}</button>`;
+          }).join('');
+        }
+
+        const list = adminTicketMatchFilter === 'all'
+          ? enriched
+          : enriched.filter(x => x.info.category === adminTicketMatchFilter);
+
+        if (list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">目前無符合條件的票務投稿</td></tr>';
+          return;
+        }
+
+        const CAT_SORT = { revealed: 0, waiting_reveal: 1, pending_consent: 2, unmatched: 3, expired: 4 };
+        list.sort((a, b) => (CAT_SORT[a.info.category] - CAT_SORT[b.info.category]) || ((b.t.createdAt || 0) - (a.t.createdAt || 0)));
+
+        tbody.innerHTML = list.map(({ t, info }) => {
+          const priv = t._private || TICKETS_PRIVATE_ADMIN[t.id] || {};
+          const postHref = safePostUrl(priv.snsPostUrl || t.publicPostUrl);
+          const summary = [
+            t.haveDate ? `有:${t.haveDate} ${t.haveZone} ${priv.haveSeatDetail || ''} ($${t.havePrice})` : '',
+            (t.wantDates && t.wantDates.length) ? `求:${t.wantDates.join('/')} [${(t.wantWishes || []).join('>')}]` : '',
+            priv.remark ? `備註:${priv.remark}` : ''
+          ].filter(Boolean).join(' ｜ ');
+
+          let matchCellHtml = '';
+          const renderMatchRow = (m) => {
+            const isA = m.aTicketId === t.id;
+            const partnerId = isA ? m.bTicketId : m.aTicketId;
+            const partnerSnap = (isA ? m.bSnapshot : m.aSnapshot) || {};
+            const partnerPriv = TICKETS_PRIVATE_ADMIN[partnerId] || {};
+            const partnerNick = partnerSnap.nickname || partnerPriv.nickname || partnerId.slice(0, 10);
+            const partnerContact = isA ? m.contactB : m.contactA;
+            const partnerIg = normalizeIg((partnerContact && partnerContact.igHandle) || partnerPriv.igHandle || '');
+            const myC = isA ? m.aConsent : m.bConsent;
+            const opC = isA ? m.bConsent : m.aConsent;
+
+            if (m.status === 'revealed') {
+              return `<div class="p-1.5 rounded-lg bg-emerald-50/90 border border-emerald-200 text-[10.5px] leading-snug">
+                <div class="font-bold text-emerald-700">🔓 已解鎖 ➔ ${esc(partnerNick)}${partnerIg ? ` (@${esc(partnerIg)})` : ''}</div>
+              </div>`;
+            }
+            if (m.status === 'both_agreed_waiting_reveal') {
+              return `<div class="p-1.5 rounded-lg bg-skyBlue-50/90 border border-skyBlue-200 text-[10.5px] leading-snug">
+                <div class="font-bold text-skyBlue-700">⏳ 雙方同意待解鎖 ➔ ${esc(partnerNick)}</div>
+                ${m.revealCycleLabel ? `<div class="text-[10px] text-slate-500">預計 ${esc(m.revealCycleLabel)} 解鎖</div>` : ''}
+              </div>`;
+            }
+            if (m.status === 'pending_consent') {
+              return `<div class="p-1.5 rounded-lg bg-amber-50/90 border border-amber-200 text-[10.5px] leading-snug">
+                <div class="font-bold text-amber-800">🤝 待確認 ➔ ${esc(partnerNick)}${m.matchedRank ? ` (志願${m.matchedRank})` : ''}</div>
+                <div class="text-[10px] text-slate-600">此人：${consentPill(myC)} ｜ 對方：${consentPill(opC)}</div>
+              </div>`;
+            }
+            const histLbl = m.status === 'rejected' ? '已略過' : '逾期失效';
+            return `<div class="p-1 rounded bg-slate-100 text-[10px] text-slate-500">
+              ${histLbl} ➔ ${esc(partnerNick)}（此人:${consentPill(myC)}／對方:${consentPill(opC)}）
+            </div>`;
+          };
+
+          if (info.active.length > 0) {
+            matchCellHtml += `<div class="space-y-1">${info.active.map(renderMatchRow).join('')}</div>`;
+          } else if (info.expired) {
+            matchCellHtml += `<span class="inline-block px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200 text-[10px] font-bold">⌛ 已滿 7 天過期</span>`;
+          } else {
+            matchCellHtml += `<span class="inline-block px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200 text-[10px] font-bold">⚪ 等待媒合中</span>`;
+          }
+
+          if (info.history.length > 0) {
+            const safeId = esc(t.id);
+            matchCellHtml += `
+              <div class="mt-1">
+                <button type="button" data-tid="${safeId}" onclick="toggleAdminTicketHistory(this.dataset.tid)" class="text-[10px] text-slate-400 hover:text-slate-600 underline">
+                  歷史略過／逾期 (${info.history.length})
+                </button>
+                <div id="adminTkHist_${safeId}" class="hidden mt-1 space-y-1">
+                  ${info.history.map(renderMatchRow).join('')}
+                </div>
+              </div>`;
+          }
+
+          return `
+            <tr class="hover:bg-slate-50/80 align-top">
+              <td class="py-2.5 px-2 whitespace-nowrap font-bold">
+                ${esc((TYPE_META[t.type] || TYPE_META.swap).label)}
+                <br><span class="text-[10px] text-skyBlue-600">${esc(priv.nickname || t.nickname || '(管理檢視)')}</span>
+                <br><span class="text-[9.5px] font-normal text-slate-400">${info.expired ? '已過期' : remainDaysText(t)}</span>
+              </td>
+              <td class="py-2.5 px-2 text-[11px] max-w-[230px] break-words">${esc(summary)}</td>
+              <td class="py-2.5 px-2 min-w-[195px] max-w-[240px]">${matchCellHtml}</td>
+              <td class="py-2.5 px-2 font-mono text-[11px] whitespace-nowrap">${priv.igHandle ? '@' + esc(priv.igHandle) : '(需由後台讀取)'}<br><span class="text-slate-400">${priv.email ? esc(maskEmail(priv.email)) : ''}</span></td>
+              <td class="py-2.5 px-2 whitespace-nowrap">${postHref ? `<a href="${esc(postHref)}" target="_blank" rel="noopener noreferrer" class="text-skyBlue-600 underline text-[11px]">查看貼文</a>` : '<span class="text-slate-400">—</span>'}</td>
+              <td class="py-2.5 px-2 text-right whitespace-nowrap space-x-1">
+                <button type="button" data-tid="${esc(t.id)}" onclick="adminRemoveTicket(this.dataset.tid, false)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[10px] font-bold">下架</button>
+                <button type="button" data-tid="${esc(t.id)}" onclick="adminRemoveTicket(this.dataset.tid, true)" class="px-2 py-1 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-[10px] font-bold">黑名單＋下架</button>
+              </td>
+            </tr>`;
+        }).join('');
+      }
+
+      // ---------- 管理者後台：票務巡邏、媒合狀態讀取與黑名單 ----------
+      window.renderAdminTicketsPanel = async function () {
+        if (currentRole !== 'admin') return;
+        const blCount = document.getElementById('adminBlacklistCount');
+        const blTags = document.getElementById('adminBlacklistTags');
+        const permWarn = document.getElementById('adminMatchPermWarn');
+        let matchReadFailed = false;
+
+        if (!DEMO_MODE && backendReady) {
           try {
             const [liveSnap, privSnap, blSnap] = await Promise.all([
               FB().getDoc(FB().doc(firestoreDb, 'market_public', 'tickets_live')),
@@ -8629,42 +8872,41 @@ if (!DEMO_MODE && backendReady) {
             privSnap.forEach(d => { TICKETS_PRIVATE_ADMIN[d.id] = d.data(); });
             TICKET_BLACKLIST = blSnap.docs.map(d => d.data());
           } catch (e) {}
+
+          // 讀取所有媒合紀錄（優先讀 ticket_matches，若無資料或權限不足則嘗試從 ticket_inbox 彙整去重）
+          TICKET_MATCHES_ADMIN = [];
+          try {
+            const mSnap = await FB().getDocs(FB().collection(firestoreDb, 'ticket_matches'));
+            TICKET_MATCHES_ADMIN = mSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+          } catch (e) {
+            matchReadFailed = true;
+          }
+
+          if (TICKET_MATCHES_ADMIN.length === 0) {
+            try {
+              const inboxSnap = await FB().getDocs(FB().collection(firestoreDb, 'ticket_inbox'));
+              const mapById = new Map();
+              inboxSnap.forEach(d => {
+                const ms = (d.data() && Array.isArray(d.data().matches)) ? d.data().matches : [];
+                ms.forEach(m => { if (m && m.id && !mapById.has(m.id)) mapById.set(m.id, m); });
+              });
+              TICKET_MATCHES_ADMIN = Array.from(mapById.values());
+              matchReadFailed = false;
+            } catch (e2) {}
+          }
         } else {
           TICKETS_PUBLIC = JSON.parse(localStorage.getItem(DEMO_TICKETS_KEY) || '[]');
           TICKET_BLACKLIST = JSON.parse(localStorage.getItem(DEMO_BLACKLIST_KEY) || '[]');
+          TICKET_MATCHES_ADMIN = JSON.parse(localStorage.getItem(DEMO_MATCHES_KEY) || '[]');
         }
 
+        if (permWarn) permWarn.classList.toggle('hidden', !matchReadFailed);
         if (blCount) blCount.innerText = TICKET_BLACKLIST.length;
         if (blTags) {
           blTags.innerHTML = TICKET_BLACKLIST.map(b => `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-mono">${esc(b.display || b.key)} (${esc(b.reason || '違規')})</span>`).join('');
         }
 
-        const activeTickets = TICKETS_PUBLIC.filter(t => t && t.status !== 'removed');
-        if (activeTickets.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="5" class="py-5 text-center text-slate-400">目前無票務投稿</td></tr>';
-          return;
-        }
-
-        tbody.innerHTML = activeTickets.map(t => {
-          const priv = t._private || TICKETS_PRIVATE_ADMIN[t.id] || {};
-          const postHref = safePostUrl(priv.snsPostUrl || t.publicPostUrl);
-          const summary = [
-            t.haveDate ? `有:${t.haveDate} ${t.haveZone} ${priv.haveSeatDetail || ''} ($${t.havePrice})` : '',
-            (t.wantDates && t.wantDates.length) ? `求:${t.wantDates.join('/')} [${(t.wantWishes || []).join('>')}]` : '',
-            priv.remark ? `備註:${priv.remark}` : ''
-          ].filter(Boolean).join(' ｜ ');
-          return `
-            <tr class="hover:bg-slate-50/80">
-              <td class="py-2 px-2 whitespace-nowrap font-bold">${esc((TYPE_META[t.type] || TYPE_META.swap).label)}<br><span class="text-[10px] text-skyBlue-600">${esc(priv.nickname || t.nickname || '(管理檢視)')}</span></td>
-              <td class="py-2 px-2 text-[11px] max-w-[260px] break-words">${esc(summary)}</td>
-              <td class="py-2 px-2 font-mono text-[11px]">${priv.igHandle ? '@' + esc(priv.igHandle) : '(需由後台讀取)'}<br><span class="text-slate-400">${priv.email ? esc(maskEmail(priv.email)) : ''}</span></td>
-              <td class="py-2 px-2">${postHref ? `<a href="${esc(postHref)}" target="_blank" rel="noopener noreferrer" class="text-skyBlue-600 underline text-[11px]">查看貼文</a>` : '<span class="text-slate-400">—</span>'}</td>
-              <td class="py-2 px-2 text-right whitespace-nowrap space-x-1">
-                <button type="button" data-tid="${esc(t.id)}" onclick="adminRemoveTicket(this.dataset.tid, false)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[10px] font-bold">下架</button>
-                <button type="button" data-tid="${esc(t.id)}" onclick="adminRemoveTicket(this.dataset.tid, true)" class="px-2 py-1 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-[10px] font-bold">黑名單＋下架</button>
-              </td>
-            </tr>`;
-        }).join('');
+        renderAdminTicketsTableOnly();
       };
 
       window.adminRemoveTicket = async function (tid, banUser) {
