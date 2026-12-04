@@ -806,6 +806,120 @@ body.lite-mode #tab-venue #vm-legendToggle {
 body.night .tk-seat-map-wrap {
   border-color: rgba(255, 190, 110, 0.3);
 }
+
+/* ===== 1/10 22:00 ~ 1/17 置頂刪除倒數公告與祝福按鈕 ===== */
+#deleteNoticeInner {
+  background: linear-gradient(90deg, #e11d48, #f97316);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 8px 20px rgba(225, 29, 72, 0.25);
+}
+body.night #deleteNoticeInner {
+  background: linear-gradient(90deg, #8f2218, #c4531a);
+  border-color: rgba(255, 190, 110, 0.45);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 18px rgba(255, 120, 40, 0.28);
+  color: #fff5e6;
+}
+body.lite-mode #deleteNoticeInner {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12) !important;
+}
+.delete-bless-btn {
+  background: #ffffff;
+  color: #e11d48;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+}
+.delete-bless-btn:hover {
+  background: #fff1f2;
+}
+body.night .delete-bless-btn {
+  background: #ffe3bd;
+  color: #5a2210;
+  border-color: rgba(255, 210, 150, 0.75);
+}
+body.night .delete-bless-btn:hover {
+  background: #ffd194;
+}
+
+/* ===== 全域背景祝福彈幕層（1/10 22:00 起啟用，位於卡片後方不遮擋操作） ===== */
+#danmakuLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+#danmakuLayer.hidden {
+  display: none !important;
+}
+.danmaku-item {
+  position: absolute;
+  left: 100vw;
+  white-space: nowrap;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0369a1;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(0, 160, 233, 0.32);
+  box-shadow: 0 4px 12px rgba(0, 160, 233, 0.16);
+  will-change: transform;
+  animation: danmakuMove linear forwards;
+}
+body.night .danmaku-item {
+  color: #ffd8a8;
+  background: rgba(58, 34, 26, 0.86);
+  border-color: rgba(255, 190, 110, 0.4);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
+}
+@keyframes danmakuMove {
+  from { transform: translateX(0); }
+  to   { transform: translateX(calc(-100vw - 120%)); }
+}
+
+/* ===== 1/18 00:00 全畫面網站謝幕頁 ===== */
+#farewellOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 54px) 16px calc(env(safe-area-inset-bottom, 0px) + 28px);
+  overflow-y: auto;
+  background: transparent;
+}
+#farewellOverlay.hidden {
+  display: none !important;
+}
+#farewellCard,
+#blessingModalCard {
+  position: relative;
+  z-index: 10;
+  user-select: text;
+}
+#farewellCard {
+  width: 100%;
+  max-width: 560px;
+  border-radius: 24px;
+  padding: 26px 20px;
+}
+@media (min-width: 640px) {
+  #farewellCard {
+    padding: 34px 32px;
+  }
+}
+
+/* 管理者切換檢視日 1/18 預覽時，隱藏主站元素但不刪除 DOM，方便隨時退出預覽 */
+body.farewell-preview-mode > .relative.z-10,
+body.farewell-preview-mode > nav,
+body.farewell-preview-mode > #tab-venue,
+body.farewell-preview-mode > #fiveMinAlertBar,
+body.farewell-preview-mode > #halfHourModal {
+  display: none !important;
+}  
+
   </style>
 </head>
 <body class="font-sans antialiased pb-28 select-none text-slate-800" oncontextmenu="return false;">
@@ -952,6 +1066,25 @@ body.night .tk-seat-map-wrap {
 
     <!-- 頂部主要 Header -->
     <header class="sticky top-1.5 z-30 mb-3 mt-1.5">
+	<!-- 2027/01/10 22:00 ~ 01/17 23:59 自動顯示：刪除倒數置頂公告 ＋ 送出祝福彈窗按鈕 -->
+      <div id="deleteNoticeBanner" class="hidden mb-2" role="alert">
+        <div id="deleteNoticeInner" class="rounded-2xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-[13px] leading-relaxed">
+          <div class="flex items-start gap-2 min-w-0 flex-1">
+            <i class="fa-solid fa-triangle-exclamation text-amber-200 text-sm shrink-0 mt-0.5"></i>
+            <p class="font-bold tracking-wide">
+              以下所有資訊將於 <span class="underline decoration-2 underline-offset-2 text-amber-200">1/17 全數刪除</span><span id="deleteCountdownBadge" class="ml-1.5 inline-block px-1.5 py-0.5 rounded-md bg-black/25 text-amber-100 text-[10px] font-mono align-middle"></span>，如若有很喜歡的應援創作者歡迎自行追蹤收藏，有幸的話，也很歡迎大家撥空留下想說的話。
+            </p>
+          </div>
+          <div class="flex items-center justify-end gap-1.5 shrink-0 pl-5 sm:pl-0">
+            <button type="button" onclick="openBlessingModal()" class="delete-bless-btn px-3 py-1.5 rounded-xl font-black text-xs transition active:scale-95 whitespace-nowrap inline-flex items-center gap-1">
+              <span>送出祝福 ✨</span>
+            </button>
+            <button type="button" onclick="dismissDeleteNoticeBanner()" aria-label="暫時關閉公告" class="text-white/80 hover:text-white px-1.5 py-1 rounded-lg hover:bg-black/15 transition shrink-0 text-xs">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+      </div>
       <div class="glass-panel rounded-2xl px-3 sm:px-5 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-md">
         <!-- 標題 -->
         <div class="flex items-center space-x-2.5">
@@ -982,6 +1115,7 @@ body.night .tk-seat-map-wrap {
               <option value="1/9">1/9 (六) 18:00場</option>
               <option value="1/10">1/10 (日) 17:00場</option>
               <option value="1/11">1/11 (非演唱會日)</option>
+			　<option value="1/18">1/18 (網站謝幕祝福日)</option>
             </select>
           </div>
 
@@ -1283,6 +1417,7 @@ body.night .tk-seat-map-wrap {
                 <option value="1/9">1/9 (六) 18:00場</option>
                 <option value="1/10">1/10 (日) 17:00場</option>
                 <option value="1/11">1/11 (非演唱會日)</option>
+				<option value="1/18">1/18 (網站謝幕祝福日)</option>
               </select>
             </div>
             <button onclick="exportAuditLogCSV()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center space-x-1 shadow-sm whitespace-nowrap">
@@ -2795,6 +2930,127 @@ body.night .tk-seat-map-wrap {
   </div>
 
   <!-- Firebase 10+ 官方模組化 SDK -->
+　<!-- ===================================================================
+       全域背景祝福彈幕層（1/10 22:00 起至 1/30 皆共用此背景層，位於卡片後方不擋操作）
+       =================================================================== -->
+  <div id="danmakuLayer" class="hidden" aria-hidden="true"></div>
+
+  <!-- ===================================================================
+       2027/01/10 22:00 ~ 01/17 23:59 專用：送出祝福彈窗（不含 1/18 後段感言）
+       =================================================================== -->
+  <div id="blessingModal" onclick="if(event.target===this) closeBlessingModal()" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm hidden opacity-0 transition-opacity duration-200" role="dialog" aria-modal="true" aria-labelledby="blessingModalTitle">
+    <div id="blessingModalCard" class="glass-panel w-full max-w-md rounded-3xl p-5 border-white shadow-2xl relative space-y-4">
+      <button type="button" onclick="closeBlessingModal()" aria-label="關閉祝福彈窗" class="absolute top-4 right-4 w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 text-xs">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="pr-8">
+        <h3 id="blessingModalTitle" class="text-base font-black text-slate-800 flex items-center">
+          <i class="fa-solid fa-wand-magic-sparkles text-skyBlue-500 mr-2"></i>留下想說的話 ✨
+        </h3>
+        <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+          感謝各位灣豆這陣子的照顧及配合，有幸的話，歡迎撥空選擇一句想說的話，送出後祝福會即時飄過全場畫面！
+        </p>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-skyBlue-50/80 border border-skyBlue-200/80 space-y-3">
+        <label for="blessingModalSelect" class="block text-sm font-black text-skyBlue-800">
+          想說的話：
+        </label>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <select id="blessingModalSelect" class="flex-1 rounded-xl border border-skyBlue-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-skyBlue-400">
+            <option value="" disabled selected>請選擇一句想說的話...</option>
+            <option value="祝你考試順利">祝你考試順利</option>
+            <option value="祝你賺大錢">祝你賺大錢</option>
+            <option value="祝你考試ALLPASS">祝你考試ALLPASS</option>
+            <option value="祝你場場有票">祝你場場有票</option>
+            <option value="祝你順利畢業">祝你順利畢業</option>
+            <option value="祝你都有前排票">祝你都有前排票</option>
+            <option value="祝你成績理想">祝你成績理想</option>
+            <option value="祝你心想事成">祝你心想事成</option>
+            <option value="祝你選到想選的課">祝你選到想選的課</option>
+            <option value="祝你被飯撒">祝你被飯撒</option>
+            <option value="祝你報告寫得順利">祝你報告寫得順利</option>
+            <option value="有想抱怨的，但是沒得選，抱歉嚕我也不聽">有想抱怨的，但是沒得選，抱歉嚕我也不聽</option>
+          </select>
+          <button id="sendModalDanmakuBtn" type="button" class="px-5 py-2.5 rounded-xl bg-skyBlue-500 hover:bg-skyBlue-600 active:scale-95 text-white font-bold text-sm shadow-sm transition shrink-0">
+            送出祝福 ✨
+          </button>
+        </div>
+        <p id="modalDanmakuFeedback" class="text-xs font-bold text-skyBlue-600 hidden"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       2027/01/18 00:00 自動啟動：全畫面網站謝幕祝福頁（含完整後段感言）
+       =================================================================== -->
+  <div id="farewellOverlay" class="hidden" role="dialog" aria-modal="true">
+    <main id="farewellCard" class="glass-panel space-y-5 text-slate-700 leading-relaxed my-auto">
+      <!-- 僅管理者切換檢視日 1/18 預覽時顯示，正式 1/18 自動隱藏 -->
+      <div id="farewellAdminPreviewBar" class="hidden -mt-1 p-2.5 rounded-2xl bg-rose-50 border border-rose-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span class="font-bold text-rose-700"><i class="fa-solid fa-eye mr-1"></i>目前為管理者 1/18 謝幕預覽模式</span>
+        <button type="button" onclick="exitAdminFarewellPreview()" class="px-3 py-1 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs shadow-2xs transition">
+          退出預覽・返回主站
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200/70">
+        <div class="flex items-center space-x-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-skyBlue-500 to-skyBlue-400 flex items-center justify-center text-white shadow-sm shrink-0">
+            <i class="fa-solid fa-door-open text-sm"></i>
+          </div>
+          <h1 class="text-base sm:text-lg font-black text-slate-800 tracking-tight truncate">
+            KNOCK！KNOCK！ <span class="text-skyBlue-600 text-xs sm:text-sm font-bold">小門應援市集</span>
+          </h1>
+        </div>
+        <button type="button" onclick="toggleTheme()" class="theme-toggle shadow-2xs" title="切換日／夜主題" aria-label="切換日夜主題">
+          <span class="t-sun"><i class="fa-solid fa-sun"></i></span>
+          <span class="t-moon"><i class="fa-solid fa-moon"></i></span>
+        </button>
+      </div>
+
+      <div class="space-y-2.5 text-sm sm:text-[15px]">
+        <p>嗨，各位灣豆，目前所有資料皆已刪除，也感謝各位這陣子的照顧及配合。</p>
+        <p>有幸的話，也很歡迎大家撥空留下想說的話。</p>
+      </div>
+
+      <!-- 想說的話：下拉式選單 + 送出漂浮彈幕（1/18 直接內嵌，不使用彈窗） -->
+      <div class="p-4 rounded-2xl bg-skyBlue-50/80 border border-skyBlue-200/80 space-y-3">
+        <label for="farewellSelect" class="block text-sm font-black text-skyBlue-800">
+          想說的話：
+        </label>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <select id="farewellSelect" class="flex-1 rounded-xl border border-skyBlue-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-skyBlue-400">
+            <option value="" disabled selected>請選擇一句想說的話...</option>
+            <option value="祝你考試順利">祝你考試順利</option>
+            <option value="祝你賺大錢">祝你賺大錢</option>
+            <option value="祝你考試ALLPASS">祝你考試ALLPASS</option>
+            <option value="祝你場場有票">祝你場場有票</option>
+            <option value="祝你順利畢業">祝你順利畢業</option>
+            <option value="祝你都有前排票">祝你都有前排票</option>
+            <option value="祝你成績理想">祝你成績理想</option>
+            <option value="祝你心想事成">祝你心想事成</option>
+            <option value="祝你選到想選的課">祝你選到想選的課</option>
+            <option value="祝你被飯撒">祝你被飯撒</option>
+            <option value="祝你報告寫得順利">祝你報告寫得順利</option>
+            <option value="有想抱怨的，但是沒得選，抱歉嚕我也不聽">有想抱怨的，但是沒得選，抱歉嚕我也不聽</option>
+          </select>
+          <button id="sendDanmakuBtn" type="button" class="px-5 py-2.5 rounded-xl bg-skyBlue-500 hover:bg-skyBlue-600 active:scale-95 text-white font-bold text-sm shadow-sm transition shrink-0">
+            送出祝福 ✨
+          </button>
+        </div>
+        <p id="danmakuFeedback" class="text-xs font-bold text-skyBlue-600 hidden"></p>
+      </div>
+
+      <!-- 1/18 才完整顯示的後段感言與 1/30 關閉公告 -->
+      <div class="space-y-3 text-sm sm:text-[15px] pt-2 border-t border-slate-200/70">
+        <p>另外，因為所有資料已刪除，故目前不延用至三巡，如三巡有機緣的話，也希望有合適的應援團隊可以接下，也希望能夠有實體市集。</p>
+        <p>做這個真的都是用愛發電，每天都先用這網頁到晚上11點，然後再繼續讀書，單靠我跟小幫手兩個人真的很累，網頁流量也是花自己的錢才讓這個網站順利運行的。</p>
+        <p class="font-black text-rose-600 pt-1">網站最終將於 1/30 關閉，謝謝各位。</p>
+      </div>
+    </main>
+  </div>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
@@ -3063,7 +3319,8 @@ body.night .tk-seat-map-wrap {
       '1/8':  { showTime: '19:00', cutoffLabel: '18:30', cutoffHour: 18, cutoffMin: 30, showHour: 19, showMin: 0, vipQueueEndHour: null, vipQueueEndMin: null },
       '1/9':  { showTime: '18:00', cutoffLabel: '17:30', cutoffHour: 17, cutoffMin: 30, showHour: 18, showMin: 0, vipQueueEndHour: null, vipQueueEndMin: null },
       '1/10': { showTime: '17:00', cutoffLabel: '16:30', cutoffHour: 16, cutoffMin: 30, showHour: 17, showMin: 0, vipQueueEndHour: null, vipQueueEndMin: null },
-      '1/11': { showTime: '已結束', cutoffLabel: '已結束', cutoffHour: null, cutoffMin: null, showHour: null, showMin: null, vipQueueEndHour: null, vipQueueEndMin: null }
+      '1/11': { showTime: '已結束', cutoffLabel: '已結束', cutoffHour: null, cutoffMin: null, showHour: null, showMin: null, vipQueueEndHour: null, vipQueueEndMin: null },
+      '1/18': { showTime: '已謝幕', cutoffLabel: '已關閉', cutoffHour: null, cutoffMin: null, showHour: null, showMin: null, vipQueueEndHour: null, vipQueueEndMin: null }
     };
 
     /* 全域狀態 */
@@ -10477,4 +10734,432 @@ body.night .tk-seat-map-wrap {
     }
   </script>
 </body>
+<!-- ===================================================================
+       1/10 22:00 刪除倒數公告＋祝福彈窗 & 1/18 00:00 全站謝幕接管＋雲端彈幕模組
+       測試方式：
+       1. 管理者登入後，直接切換檢視日「1/11」預覽刪除公告＋祝福彈窗、「1/18」預覽謝幕頁
+       2. 訪客網址參數：?previewDelete=1（預覽 1/10 22:00~1/17）、?previewClose=1（預覽 1/18）
+       =================================================================== -->
+  <script>
+    (function () {
+      // 時間設定（台灣時間 UTC+8，自動沿用 syncServerTime 校正後的 Date.now()）
+      const DELETE_NOTICE_START_MS = new Date('2027-01-10T22:00:00+08:00').getTime(); // 1/10 22:00 起顯示倒數＋祝福按鈕
+      const DELETE_DEADLINE_MS     = new Date('2027-01-17T23:59:59+08:00').getTime(); // 1/17 23:59:59 刪除截止
+      const FAREWELL_START_MS      = new Date('2027-01-18T00:00:00+08:00').getTime(); // 1/18 00:00 全站接管為謝幕祝福頁
+
+      const params = new URLSearchParams(window.location.search);
+      const previewDelete = params.get('previewDelete') === '1';
+      const previewClose  = params.get('previewClose') === '1';
+
+      const STORAGE_KEY = 'kk_farewell_danmaku_v1';
+      const ALLOWED_MSGS = [
+        '祝你考試順利',
+        '祝你賺大錢',
+        '祝你考試ALLPASS',
+        '祝你場場有票',
+        '祝你順利畢業',
+        '祝你都有前排票',
+        '祝你成績理想',
+        '祝你心想事成',
+        '祝你選到想選的課',
+        '祝你被飯撒',
+        '祝你報告寫得順利',
+        '有想抱怨的，但是沒得選，抱歉嚕我也不聽'
+      ];
+
+      let deleteBannerDismissed = false;
+      let farewellRealActivated = false;
+      let farewellPreviewActive = false;
+      let danmakuActive = false;
+      let danmakuFsAttached = false;
+      let danmakuLoopTimer = null;
+      let danmakuControlsBound = false;
+      let poolMessages = [];
+      let poolCursor = 0;
+      let seenKeys = new Set();
+      let lastSendMs = 0;
+      const previewBootMs = Date.now();
+
+      try {
+        const localSaved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        if (Array.isArray(localSaved)) {
+          poolMessages = localSaved.filter(m => ALLOWED_MSGS.includes(m));
+        }
+      } catch (e) {}
+
+      /* ---------- 判斷目前階段 ---------- */
+      function isAdminPickedDate(dayStr) {
+        return (
+          typeof currentRole !== 'undefined' && currentRole === 'admin' &&
+          typeof userPickedDate !== 'undefined' && userPickedDate === true &&
+          typeof currentSimDate !== 'undefined' && currentSimDate === dayStr
+        );
+      }
+
+      function getCurrentPhase() {
+        const now = Date.now();
+        if (previewClose || now >= FAREWELL_START_MS) return 'farewell_real';
+        if (isAdminPickedDate('1/18')) return 'farewell_preview';
+        if (previewDelete || (now >= DELETE_NOTICE_START_MS && now < FAREWELL_START_MS) || isAdminPickedDate('1/11')) {
+          return 'delete_notice';
+        }
+        return 'normal';
+      }
+
+      /* ---------- 1/10 22:00 ~ 1/17 公告與祝福彈窗控制 ---------- */
+      window.dismissDeleteNoticeBanner = function () {
+        deleteBannerDismissed = true;
+        const el = document.getElementById('deleteNoticeBanner');
+        if (el) el.classList.add('hidden');
+      };
+
+      window.openBlessingModal = function () {
+        if (farewellRealActivated || farewellPreviewActive) return;
+        const modal = document.getElementById('blessingModal');
+        if (!modal) return;
+        modal.classList.remove('hidden');
+        setTimeout(() => modal.classList.remove('opacity-0'), 10);
+      };
+
+      window.closeBlessingModal = function () {
+        const modal = document.getElementById('blessingModal');
+        if (!modal) return;
+        modal.classList.add('opacity-0');
+        setTimeout(() => modal.classList.add('hidden'), 200);
+      };
+
+      function formatCountdown(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const d = Math.floor(totalSec / 86400);
+        const h = String(Math.floor((totalSec % 86400) / 3600)).padStart(2, '0');
+        const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+        const s = String(totalSec % 60).padStart(2, '0');
+        return d > 0 ? `倒數 ${d} 天 ${h}:${m}:${s}` : `倒數 ${h}:${m}:${s}`;
+      }
+
+      function updateDeleteNoticeBanner(shouldShow) {
+        const banner = document.getElementById('deleteNoticeBanner');
+        const cdEl = document.getElementById('deleteCountdownBadge');
+        if (!banner) return;
+
+        const visible = shouldShow && !deleteBannerDismissed && !farewellRealActivated && !farewellPreviewActive;
+        banner.classList.toggle('hidden', !visible);
+
+        if (visible && cdEl) {
+          const now = Date.now();
+          let remainMs = DELETE_DEADLINE_MS - now;
+          // 預覽模式且尚未到 1/10 22:00 時，以 1/11 00:00 為模擬基準跳秒顯示
+          if (now < DELETE_NOTICE_START_MS) {
+            const simNow = new Date('2027-01-11T00:00:00+08:00').getTime() + (now - previewBootMs);
+            remainMs = DELETE_DEADLINE_MS - simNow;
+          }
+          cdEl.textContent = remainMs > 0 ? formatCountdown(remainMs) : '今日刪除';
+        }
+      }
+
+      /* ---------- 雲端同步彈幕系統（Firestore 單一文件 40 格循環槽） ---------- */
+      function spawnDanmaku(text) {
+        const layer = document.getElementById('danmakuLayer');
+        if (!layer || !danmakuActive || !text || document.hidden) return;
+
+        const item = document.createElement('div');
+        item.className = 'danmaku-item';
+        item.textContent = text;
+
+        // 80% 分布在上下邊緣（6%~17% 或 83%~92%），20% 柔和飄過卡片後方
+        const useEdge = Math.random() < 0.8;
+        const topPercent = useEdge
+          ? (Math.random() < 0.5 ? 6 + Math.random() * 11 : 83 + Math.random() * 9)
+          : (22 + Math.random() * 56);
+
+        const duration = 9 + Math.random() * 6;
+        item.style.top = topPercent + 'vh';
+        item.style.animationDuration = duration + 's';
+
+        layer.appendChild(item);
+        item.addEventListener('animationend', () => item.remove());
+      }
+
+      function attachDanmakuFirestore() {
+        if (danmakuFsAttached) return;
+        const isDemo = (typeof DEMO_MODE !== 'undefined' && DEMO_MODE);
+        if (isDemo || typeof firestoreDb === 'undefined' || !firestoreDb || !window.FirebaseSDK) return;
+
+        danmakuFsAttached = true;
+        try {
+          const docRef = window.FirebaseSDK.doc(firestoreDb, 'farewell_danmaku', 'live');
+          let isFirstLoad = true;
+
+          window.FirebaseSDK.onSnapshot(docRef, (snap) => {
+            if (!snap.exists()) return;
+            const slots = (snap.data() && snap.data().slots) ? snap.data().slots : {};
+            const entries = Object.entries(slots)
+              .filter(([, v]) => v && ALLOWED_MSGS.includes(v.text))
+              .sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
+
+            poolMessages = entries.map(([, v]) => v.text);
+
+            if (isFirstLoad) {
+              isFirstLoad = false;
+              entries.forEach(([k, v]) => seenKeys.add(`${k}_${v.ts}`));
+              if (danmakuActive) {
+                entries.slice(-5).forEach(([, v], idx) => {
+                  setTimeout(() => spawnDanmaku(v.text), 500 + idx * 1200);
+                });
+              }
+            } else {
+              entries.forEach(([k, v]) => {
+                const sig = `${k}_${v.ts}`;
+                if (!seenKeys.has(sig)) {
+                  seenKeys.add(sig);
+                  if (danmakuActive) spawnDanmaku(v.text);
+                }
+              });
+            }
+          }, () => {});
+        } catch (e) {
+          danmakuFsAttached = false;
+        }
+      }
+
+      async function handleSendBlessing(selectEl, feedbackEl) {
+        if (!selectEl) return;
+        const msg = selectEl.value;
+        if (!msg || !ALLOWED_MSGS.includes(msg)) {
+          if (feedbackEl) {
+            feedbackEl.textContent = '請先從選單選擇一句想說的話喔！';
+            feedbackEl.classList.remove('hidden');
+          }
+          return;
+        }
+
+        const now = Date.now();
+        if (now - lastSendMs < 5000) {
+          if (feedbackEl) {
+            feedbackEl.textContent = '送出太快囉，請稍等 5 秒再送下一句祝福！';
+            feedbackEl.classList.remove('hidden');
+          }
+          return;
+        }
+        lastSendMs = now;
+
+        const isDemo = (typeof DEMO_MODE !== 'undefined' && DEMO_MODE);
+        const canUseFs = !isDemo && typeof firestoreDb !== 'undefined' && firestoreDb && window.FirebaseSDK;
+
+        if (canUseFs) {
+          attachDanmakuFirestore();
+          try {
+            const slotKey = 's' + Math.floor(Math.random() * 40);
+            const docRef = window.FirebaseSDK.doc(firestoreDb, 'farewell_danmaku', 'live');
+            await window.FirebaseSDK.setDoc(docRef, {
+              slots: { [slotKey]: { text: msg, ts: now } },
+              last: { slot: slotKey, text: msg, ts: now }
+            }, { merge: true });
+            // 若尚未掛載 onSnapshot，仍立即本機飄出
+            if (!danmakuFsAttached) spawnDanmaku(msg);
+          } catch (e) {
+            spawnDanmaku(msg);
+          }
+        } else {
+          spawnDanmaku(msg);
+        }
+
+        poolMessages.push(msg);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(poolMessages.slice(-20)));
+        } catch (e) {}
+
+        if (feedbackEl) {
+          feedbackEl.textContent = `已送出：「${msg}」謝謝你的祝福！`;
+          feedbackEl.classList.remove('hidden');
+        }
+        selectEl.selectedIndex = 0;
+      }
+
+      function bindDanmakuControlsOnce() {
+        if (danmakuControlsBound) return;
+        danmakuControlsBound = true;
+
+        const modalBtn = document.getElementById('sendModalDanmakuBtn');
+        const modalSel = document.getElementById('blessingModalSelect');
+        const modalFb  = document.getElementById('modalDanmakuFeedback');
+        if (modalBtn && modalSel) {
+          modalBtn.addEventListener('click', () => handleSendBlessing(modalSel, modalFb));
+        }
+
+        const fwBtn = document.getElementById('sendDanmakuBtn');
+        const fwSel = document.getElementById('farewellSelect');
+        const fwFb  = document.getElementById('danmakuFeedback');
+        if (fwBtn && fwSel) {
+          fwBtn.addEventListener('click', () => handleSendBlessing(fwSel, fwFb));
+        }
+      }
+
+      function startDanmakuEngine() {
+        const layer = document.getElementById('danmakuLayer');
+        if (layer) layer.classList.remove('hidden');
+        bindDanmakuControlsOnce();
+
+        const wasActive = danmakuActive;
+        danmakuActive = true;
+        attachDanmakuFirestore();
+
+        if (!wasActive && !danmakuFsAttached && poolMessages.length > 0) {
+          poolMessages.slice(-5).forEach((msg, idx) => {
+            setTimeout(() => spawnDanmaku(msg), 600 + idx * 1400);
+          });
+        }
+
+        if (!danmakuLoopTimer) {
+          danmakuLoopTimer = setInterval(() => {
+            if (!danmakuActive || poolMessages.length === 0 || document.hidden) return;
+            const text = poolMessages[poolCursor % poolMessages.length];
+            poolCursor++;
+            spawnDanmaku(text);
+          }, 2800);
+        }
+      }
+
+      function stopDanmakuEngine() {
+        danmakuActive = false;
+        const layer = document.getElementById('danmakuLayer');
+        if (layer) {
+          layer.classList.add('hidden');
+          layer.innerHTML = '';
+        }
+      }
+
+      /* ---------- 1/18 謝幕模式（真實接管 vs 管理者 1/18 非破壞預覽） ---------- */
+      function activateFarewellRealMode() {
+        if (farewellRealActivated) return;
+        farewellRealActivated = true;
+        farewellPreviewActive = false;
+        document.body.classList.remove('farewell-preview-mode');
+
+        window.closeBlessingModal();
+
+        // 停用原本所有主站 Firestore 監聽器（僅保留祝福彈幕）
+        if (typeof window.teardownRoleListeners === 'function') {
+          try { window.teardownRoleListeners(); } catch (e) {}
+        }
+        if (typeof window.stopListener === 'function') {
+          try {
+            window.stopListener('vendors');
+            window.stopListener('liveDoc');
+          } catch (e) {}
+        }
+
+        // 封鎖原本的資料拉取與所有提醒／推播函式
+        window.fetchPublicMarketLive = async () => {};
+        window.checkFiveMinNotifications = () => {};
+        window.triggerFiveMinAlert = () => {};
+        window.sendSystemNotification = async () => {};
+        window.notifyPushWorker = async () => {};
+        window.checkHalfHourShowtimeAlert = () => {};
+        window.checkVipQueueAlert = () => {};
+        window.renderTimeline = () => {};
+        window.selectTab = () => {};
+
+        // 取消 Service Worker 註冊，避免背景再跳推播
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.getRegistrations()
+            .then(regs => regs.forEach(reg => reg.unregister()))
+            .catch(() => {});
+        }
+        if (window.VenueMapApp && typeof window.VenueMapApp.onHide === 'function') {
+          try { window.VenueMapApp.onHide(); } catch (e) {}
+        }
+        document.body.classList.remove('venue-active');
+
+        // 移除所有原本頁籤、導覽列與彈窗（保留背景飄雪、頂部松枝、底部壁爐、彈幕層與謝幕頁）
+        const keepIds = new Set(['snowCanvas', 'garland', 'danmakuLayer', 'farewellOverlay', 'toast']);
+        Array.from(document.body.children).forEach(el => {
+          if (el.tagName === 'SCRIPT') return;
+          if (keepIds.has(el.id) || el.classList.contains('hearth')) return;
+          el.remove();
+        });
+
+        const previewBar = document.getElementById('farewellAdminPreviewBar');
+        if (previewBar) previewBar.classList.add('hidden');
+
+        const overlay = document.getElementById('farewellOverlay');
+        if (overlay) overlay.classList.remove('hidden');
+
+        startDanmakuEngine();
+      }
+
+      function setAdminFarewellPreview(on) {
+        const overlay = document.getElementById('farewellOverlay');
+        const previewBar = document.getElementById('farewellAdminPreviewBar');
+
+        if (on) {
+          if (!farewellPreviewActive) {
+            farewellPreviewActive = true;
+            window.closeBlessingModal();
+            if (window.VenueMapApp && typeof window.VenueMapApp.onHide === 'function') {
+              try { window.VenueMapApp.onHide(); } catch (e) {}
+            }
+            document.body.classList.remove('venue-active');
+            document.body.classList.add('farewell-preview-mode');
+            if (previewBar) previewBar.classList.remove('hidden');
+            if (overlay) overlay.classList.remove('hidden');
+          }
+          startDanmakuEngine();
+        } else if (farewellPreviewActive) {
+          farewellPreviewActive = false;
+          document.body.classList.remove('farewell-preview-mode');
+          if (previewBar) previewBar.classList.add('hidden');
+          if (overlay) overlay.classList.add('hidden');
+        }
+      }
+
+      window.exitAdminFarewellPreview = function () {
+        setAdminFarewellPreview(false);
+        if (typeof window.changeDate === 'function' && typeof deriveTodayKey === 'function') {
+          window.changeDate(deriveTodayKey());
+        }
+      };
+
+      /* ---------- 掛鉤管理者日期切換，切換至 1/11 或 1/18 立即生效 ---------- */
+      if (typeof window.changeDate === 'function') {
+        const _origChangeDate = window.changeDate;
+        window.changeDate = function (d) {
+          _origChangeDate(d);
+          if (d === '1/11') deleteBannerDismissed = false;
+          checkLifecycle();
+        };
+      }
+
+      /* ---------- 生命週期定時檢查（跨 1/10 22:00 與 1/18 00:00 自動無縫切換） ---------- */
+      function checkLifecycle() {
+        const phase = getCurrentPhase();
+
+        if (phase === 'farewell_real') {
+          activateFarewellRealMode();
+          return;
+        }
+        if (phase === 'farewell_preview') {
+          updateDeleteNoticeBanner(false);
+          setAdminFarewellPreview(true);
+          return;
+        }
+
+        setAdminFarewellPreview(false);
+
+        if (phase === 'delete_notice') {
+          updateDeleteNoticeBanner(true);
+          startDanmakuEngine();
+        } else {
+          updateDeleteNoticeBanner(false);
+          window.closeBlessingModal();
+          stopDanmakuEngine();
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        checkLifecycle();
+        setInterval(checkLifecycle, 1000);
+      });
+    })();
+  </script>
 </html>
