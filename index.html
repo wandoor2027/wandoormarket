@@ -920,6 +920,151 @@ body.farewell-preview-mode > #halfHourModal {
   display: none !important;
 }  
 
+/* ===== 行前準備：出發前檢查清單與四種慶祝特效 ===== */
+.sd-check-item {
+  transition: background-color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease, transform 0.15s ease;
+}
+.sd-check-item.is-done {
+  opacity: 0.72;
+}
+.sd-check-item.is-done .sd-item-title {
+  text-decoration: line-through;
+}
+
+/* 慶祝特效全螢幕覆蓋層 */
+#sdCelebrateLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* 夜間氛圍幕布（過夜必備完成時顯示） */
+.sd-night-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 25%, rgba(49, 46, 129, 0.58) 0%, rgba(15, 23, 42, 0.76) 70%, rgba(2, 6, 23, 0.85) 100%);
+  opacity: 0;
+  animation: sdNightVeilAnim 3.6s ease-in-out forwards;
+}
+@keyframes sdNightVeilAnim {
+  0%   { opacity: 0; }
+  18%  { opacity: 1; }
+  78%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* 浮出慶祝文字卡 */
+.sd-celebrate-banner {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%) scale(0.82);
+  max-width: min(90vw, 420px);
+  padding: 16px 24px;
+  border-radius: 22px;
+  text-align: center;
+  font-weight: 900;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.32);
+  opacity: 0;
+  z-index: 4;
+  animation: sdBannerPop 3.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@media (min-width: 640px) {
+  .sd-celebrate-banner {
+    font-size: 18px;
+    padding: 18px 28px;
+  }
+}
+@keyframes sdBannerPop {
+  0%   { opacity: 0; transform: translate(-50%, -36%) scale(0.75); }
+  14%  { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
+  22%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  80%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -62%) scale(0.95); }
+}
+
+/* 特效 1：灑花（樂園大門） */
+.sd-confetti {
+  position: absolute;
+  top: -24px;
+  border-radius: 3px;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: sdConfettiFall var(--dur, 2.8s) cubic-bezier(0.22, 0.61, 0.36, 1) var(--delay, 0s) forwards;
+}
+@keyframes sdConfettiFall {
+  0%   { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
+  80%  { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--dx, 40px), 108vh, 0) rotate(var(--rot, 540deg)); }
+}
+
+/* 特效 2：氣球飄出來（建議攜帶） */
+.sd-balloon {
+  position: absolute;
+  bottom: -90px;
+  width: var(--size, 42px);
+  height: calc(var(--size, 42px) * 1.2);
+  border-radius: 50% 50% 48% 48% / 44% 44% 56% 56%;
+  box-shadow: inset -6px -8px 14px rgba(0, 0, 0, 0.16), inset 6px 8px 12px rgba(255, 255, 255, 0.45);
+  will-change: transform, opacity;
+  animation: sdBalloonRise var(--dur, 3.2s) ease-out var(--delay, 0s) forwards;
+}
+.sd-balloon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1.5px;
+  height: 44px;
+  background: rgba(148, 163, 184, 0.75);
+  transform: translateX(-50%);
+}
+@keyframes sdBalloonRise {
+  0%   { opacity: 0; transform: translate3d(0, 0, 0) rotate(-4deg); }
+  12%  { opacity: 0.96; }
+  50%  { transform: translate3d(var(--sway, 24px), -58vh, 0) rotate(5deg); }
+  88%  { opacity: 0.95; }
+  100% { opacity: 0; transform: translate3d(calc(var(--sway, 24px) * -0.6), -122vh, 0) rotate(-4deg); }
+}
+
+/* 特效 3：亮晶晶✨飄出來（三日穿搭第一次勾選） */
+.sd-sparkle {
+  position: absolute;
+  font-size: var(--size, 24px);
+  filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.9));
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: sdSparkleFloat var(--dur, 2.5s) ease-out var(--delay, 0s) forwards;
+}
+@keyframes sdSparkleFloat {
+  0%   { opacity: 0; transform: translate3d(0, 20px, 0) scale(0.3) rotate(0deg); }
+  25%  { opacity: 1; transform: translate3d(calc(var(--dx, 20px) * 0.35), -24px, 0) scale(1.22) rotate(25deg); }
+  65%  { opacity: 0.95; transform: translate3d(calc(var(--dx, 20px) * 0.75), -68px, 0) scale(0.92) rotate(-18deg); }
+  100% { opacity: 0; transform: translate3d(var(--dx, 20px), -110px, 0) scale(0.35) rotate(40deg); }
+}
+
+/* 特效 4：星星＋月亮夜景飄出（過夜必備） */
+.sd-night-icon {
+  position: absolute;
+  font-size: var(--size, 24px);
+  filter: drop-shadow(0 0 10px rgba(253, 224, 71, 0.85));
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: sdNightFloat var(--dur, 3.2s) ease-in-out var(--delay, 0s) forwards;
+}
+@keyframes sdNightFloat {
+  0%   { opacity: 0; transform: translate3d(0, 36px, 0) scale(0.5) rotate(-12deg); }
+  22%  { opacity: 1; transform: translate3d(calc(var(--dx, 18px) * 0.3), -12px, 0) scale(1.12) rotate(8deg); }
+  72%  { opacity: 0.92; transform: translate3d(calc(var(--dx, 18px) * 0.8), -56px, 0) scale(0.96) rotate(-6deg); }
+  100% { opacity: 0; transform: translate3d(var(--dx, 18px), -94px, 0) scale(0.6) rotate(10deg); }
+}
+	  
   </style>
 </head>
 <body class="font-sans antialiased pb-28 select-none text-slate-800" oncontextmenu="return false;">
@@ -1745,8 +1890,8 @@ body.farewell-preview-mode > #halfHourModal {
       </div>
     </section>
 
-       <!-- ===================================================================
-         頁籤：六小門（暖心追星宣導、六扇門開鍋應援週區域合作導流與演唱會前注意事項）
+<!-- ===================================================================
+         頁籤：行前準備（暖心追星公約 + 出發前檢查清單 + 其他行前注意事項 + 林口體育館導航）
          預設隱藏，僅管理員可見並可透過最上方防呆開關切換全域公開
          =================================================================== -->
     <section id="tab-sixdoors" class="tab-content hidden">
@@ -1761,13 +1906,13 @@ body.farewell-preview-mode > #halfHourModal {
               </div>
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="text-xs sm:text-sm font-black text-rose-800">管理員專屬・六小門頁面防呆開關</span>
+                  <span class="text-xs sm:text-sm font-black text-rose-800">管理員專屬・行前準備頁面防呆開關</span>
                   <span id="sixdoorsStatusBadge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
                     <i class="fa-solid fa-eye-slash mr-1"></i>目前：隱藏中（僅管理員可見）
                   </span>
                 </div>
                 <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">
-                  開啟後，<strong>全域訪客與攤主</strong>皆可於導覽列看到「六小門」並瀏覽本頁內容，但<strong>看不到此開關區塊</strong>。切換須經過兩道防呆確認。
+                  開啟後，<strong>全域訪客與攤主</strong>皆可於導覽列看到「行前準備」並瀏覽本頁內容，但<strong>看不到此開關區塊</strong>。切換須經過兩道防呆確認。
                 </p>
               </div>
             </div>
@@ -1778,7 +1923,7 @@ body.farewell-preview-mode > #halfHourModal {
           </div>
         </div>
 
-        <!-- ==================== 第一區塊：精簡反私生暖心宣導（置頂、不佔版面高度） ==================== -->
+        <!-- ==================== 第一區塊：ONEDOOR 暖心追星公約 ==================== -->
         <div class="glass-panel rounded-3xl p-3.5 sm:p-4 border-rose-200 bg-rose-50/45 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-1.5">
             <h2 class="text-xs sm:text-sm font-black text-rose-800 flex items-center">
@@ -1800,197 +1945,148 @@ body.farewell-preview-mode > #halfHourModal {
           </div>
         </div>
 
-<!-- ==================== 第二區塊：六扇門（龜山文化一店）× 離峰開鍋應援（單店獨家合作） ==================== -->
-<div class="glass-panel rounded-3xl p-4 sm:p-6 border-amber-200 space-y-4">
-  <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-amber-200/80">
-    <div>
-      <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
-        <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-500 text-white shadow-2xs">龜山文化一店獨家</span>
-        <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-skyBlue-600 text-white shadow-2xs">離峰時段限定</span>
-        <span class="text-[11px] font-bold text-amber-700">2027/1/8（五）– 1/10（日）共 3 日</span>
-      </div>
-      <h2 class="text-base sm:text-xl font-black text-slate-800 flex items-center">
-        <i class="fa-solid fa-fire-flame-curved text-rose-500 mr-2"></i>六扇門 龜山文化一店 × 離峰開鍋應援・門當戶對！
-      </h2>
-    </div>
-    <span class="text-xs font-black px-3 py-1 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
-      點鍋招待指定火鍋料乙份
-    </span>
-  </div>
+        <!-- ==================== 第二區塊：林口一月演唱會出發前檢查清單（本機快取獨立儲存） ==================== -->
+        <div class="glass-panel rounded-3xl p-4 sm:p-6 border-skyBlue-200 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-slate-200">
+            <div>
+              <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-skyBlue-500 text-white">出發前一天檢查清單</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <i class="fa-solid fa-mobile-screen-button mr-1"></i>本機快取儲存・不影響他人
+                </span>
+              </div>
+              <h2 class="text-base sm:text-lg font-black text-slate-800 flex items-center">
+                <i class="fa-solid fa-list-check text-skyBlue-500 mr-2"></i>樂園出發前檢查清單
+              </h2>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">
+                點擊項目即可勾選並自動記錄於您的手機快取，完成各分類還有隱藏小驚喜喔！
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="sdTotalProgressBadge" class="text-xs font-mono font-black px-2.5 py-1 rounded-xl bg-skyBlue-50 text-skyBlue-700 border border-skyBlue-200 whitespace-nowrap">
+                總進度 0 / 37
+              </span>
+              <button type="button" onclick="resetSixdoorsChecklist()" class="px-2.5 py-1 rounded-xl bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 hover:border-rose-200 font-bold text-[11px] transition whitespace-nowrap">
+                <i class="fa-solid fa-rotate-left mr-1"></i>重置
+              </button>
+            </div>
+          </div>
 
-  <!-- 暖心開鍋主標語 -->
-  <div class="rounded-2xl p-3.5 sm:p-4 bg-gradient-to-r from-rose-500 to-amber-500 text-white shadow-md space-y-1.5">
-    <p class="text-xs sm:text-sm font-black tracking-wide leading-relaxed">
-      「不只今天，演唱會前後來六扇門吃麻辣鍋絕對不會後悔！」
-    </p>
-    <p class="text-[11px] sm:text-xs text-white/95 font-medium leading-relaxed">
-      開演前下午離峰先來暖胃、散場後消夜時段免排長隊直接開鍋！一人追星不孤單，帶朋友一起吃鍋更暖心——一鍋 180 元起，自助吧無限享用，離峰用餐最順暢！
-    </p>
-  </div>
+          <!-- 總進度條 -->
+          <div class="space-y-1">
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div id="sdTotalProgressBar" class="h-full rounded-full bg-gradient-to-r from-skyBlue-500 to-emerald-400 transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
 
-  <!-- 活動公告主文與規則卡 -->
-  <div class="glass-card rounded-2xl p-4 sm:p-5 border-amber-200 bg-white/95 space-y-3.5">
-    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
-      各位灣豆大家好，本次特別與<strong class="text-rose-600">六扇門「桃園龜山文化一店」</strong>推出為期 3 日的單店獨家離峰合作優惠！<br>
-      於 <strong class="text-rose-600 font-mono">2027/1/8（五）– 1/10（日）</strong> 每日<strong>限定離峰時段（14:00–17:30 及 21:00–Last Order）</strong>，至<strong>龜山文化一店</strong>內用點購任一鍋物，點餐結帳時出示演出日期為 <strong class="text-skyBlue-700 font-mono">2027/1/8–1/10</strong> 之<strong>有效實體紙本演唱會票根（不限藝人或場館）</strong>，即可免費招待「<strong class="text-rose-600">指定火鍋料乙份</strong>（具體品項與份量依門市當日備貨與實際提供為準）」。
-    </p>
+          <!-- 四大分頁切換膠囊：樂園大門 / 建議攜帶 / 三日穿搭 / 過夜必備 -->
+          <div id="sdChecklistTabs" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <!-- 由 JS 動態渲染 -->
+          </div>
 
-<!-- 社群打卡與 Google 評論鼓勵區（日夜雙主題適配版） -->
-    <div class="p-3.5 rounded-xl bg-skyBlue-50/80 border border-skyBlue-200/80 space-y-2">
-      <div class="text-xs font-black text-skyBlue-800 flex items-center">
-        <i class="fa-solid fa-bullhorn text-skyBlue-600 mr-1.5"></i>一起把應援氣氛拉滿！打卡＋五星好評鼓勵
-      </div>
-      <p class="text-[11px] sm:text-xs text-slate-700 leading-relaxed">
-        歡迎帶娃、小卡或應援物開鍋吃飯，於 Threads／IG 發文分享認證照時加上專屬標籤
-        <span class="inline-block px-1.5 py-0.5 rounded-md bg-white/80 border border-skyBlue-200/80 text-skyBlue-700 font-black">#六扇門當戶對</span>
-        <span class="inline-block px-1.5 py-0.5 rounded-md bg-white/80 border border-rose-200/80 text-rose-600 font-black">#這個我還不嗑爆</span>，一起創造追星儀式感！
-      </p>
-      <p class="text-[11px] sm:text-xs text-slate-600 leading-relaxed">
-        <i class="fa-solid fa-star text-amber-500 mr-1"></i>用餐滿意的話，也誠摯鼓勵大家順手到 <strong class="text-slate-800">Google 地圖留下評論與用餐心得</strong>，幫友善支持我們的龜山文化一店衝高好評與能見度！（打卡與評論皆為自發性支持，非兌換條件，也請大家維持禮貌、勿造成店家困擾）
-      </p>
-    </div>
+          <!-- 當前分類標題與完成提示 -->
+          <div id="sdChecklistCategoryHeader" class="flex flex-wrap items-center justify-between gap-1.5 px-1 text-xs">
+            <!-- 由 JS 動態渲染 -->
+          </div>
 
-    <!-- 重點規則三小卡 -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-xs">
-      <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200/80">
-        <div class="text-[10px] font-bold text-amber-700 mb-0.5"><i class="fa-regular fa-calendar-check mr-1"></i>獨家合作期間（共 3 日）</div>
-        <div class="font-black text-slate-800 font-mono">2027/1/8 – 1/10</div>
-        <div class="text-[10px] text-slate-500 mt-0.5">鎖定林口體育館演唱會連演 3 天核心檔期</div>
-      </div>
-      <div class="p-3 rounded-xl bg-skyBlue-50/80 border border-skyBlue-200/80">
-        <div class="text-[10px] font-bold text-skyBlue-700 mb-0.5"><i class="fa-solid fa-clock mr-1"></i>嚴格離峰限定時段</div>
-        <div class="font-black text-slate-800 font-mono">14:00–17:30 / 21:00–22:30</div>
-        <div class="text-[10px] text-rose-600 font-bold mt-0.5">晚間至最後點餐時間；午晚餐尖峰不適用</div>
-      </div>
-      <div class="p-3 rounded-xl bg-rose-50/80 border border-rose-200/80">
-        <div class="text-[10px] font-bold text-rose-700 mb-0.5"><i class="fa-solid fa-ticket mr-1"></i>憑證與一秒核銷</div>
-        <div class="font-black text-slate-800">招待指定火鍋料乙份</div>
-        <div class="text-[10px] text-slate-500 mt-0.5">持 1/8–1/10 紙本票根・目視確認不收走・一鍋限換一份</div>
-      </div>
-    </div>
-  </div>
+          <!-- 勾選項目列表 -->
+          <div id="sdChecklistItems" class="space-y-2">
+            <!-- 由 JS 動態渲染 -->
+          </div>
 
-  <!-- 獨家合作門市資訊卡（單店強調版） -->
-  <div class="glass-card rounded-2xl p-4 sm:p-5 border-skyBlue-200 bg-white/95 space-y-3">
-    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
-      <h3 class="text-xs sm:text-sm font-black text-slate-800 flex items-center">
-        <i class="fa-solid fa-store text-rose-500 mr-1.5"></i>獨家合作門市資訊
-      </h3>
-      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
-        單店專屬・場館機捷直達
-      </span>
-    </div>
+          <p class="text-[10.5px] text-slate-400 pt-1 border-t border-slate-200/70 flex items-center gap-1.5">
+            <i class="fa-solid fa-circle-info text-skyBlue-500 flex-shrink-0"></i>
+            <span>提醒：勾選紀錄僅保存在目前裝置與瀏覽器快取中，不需登入、也不會同步或影響其他人的勾選進度。</span>
+          </p>
+        </div>
 
-    <!-- 桃園龜山文化一店專屬卡 -->
-    <div class="p-4 rounded-xl bg-rose-50/75 border border-rose-200 space-y-2.5 text-xs">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <strong class="text-sm sm:text-base font-black text-slate-800">六扇門 桃園龜山文化一店</strong>
-        <span class="text-[10px] font-black px-2 py-0.5 rounded bg-rose-500 text-white whitespace-nowrap">獨家應援據點</span>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] sm:text-xs">
-        <p class="text-slate-700"><i class="fa-solid fa-train-subway text-rose-500 mr-1.5"></i><strong>交通動線：</strong>機捷 A8 長庚醫院站步行約 6 分鐘（距林口體育館僅一站）</p>
-        <p class="text-slate-700"><i class="fa-regular fa-clock text-amber-600 mr-1.5"></i><strong>營業時間：</strong>每日 11:00–23:00（預估 Last Order 22:30）</p>
-      </div>
-      <p class="text-[11px] sm:text-xs font-bold text-rose-600">
-        <i class="fa-solid fa-fire text-rose-500 mr-1.5"></i>離峰優惠適用時段：14:00–17:30、21:00–Last Order
-      </p>
-    </div>
-
-    <!-- 導流與評論大按鈕（滿版） -->
-    <div class="pt-1">
-      <a href="https://www.google.com/maps/search/?api=1&query=%E5%85%AD%E6%89%87%E9%96%80+%E6%A1%83%E5%9C%92%E9%BE%9C%E5%B1%B1%E6%96%87%E5%8C%96%E4%B8%80%E5%BA%97" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-skyBlue-500 to-skyBlue-600 hover:from-skyBlue-600 text-white font-black text-xs sm:text-sm shadow-md shadow-skyBlue-500/25 transition flex items-center justify-center space-x-2">
-        <i class="fa-solid fa-location-dot text-base"></i>
-        <span>Google 地圖導航 / 留下評論</span>
-        <i class="fa-solid fa-arrow-up-right-from-square text-[11px] opacity-85"></i>
-      </a>
-    </div>
-  </div>
-
-  <!-- 貼心小提醒與合規聲明 -->
-  <div class="rounded-2xl p-3 bg-slate-50/90 border border-slate-200 text-[11px] text-slate-500 leading-relaxed space-y-1.5">
-    <p><i class="fa-solid fa-circle-info text-skyBlue-500 mr-1"></i><strong>現場零海報提醒：</strong>本次合作採零物宣設計，龜山文化一店現場<strong>不會懸掛含藝人元素之活動海報或立牌</strong>，於限定離峰時段點餐結帳時直接主動出示 2027/1/8–1/10 有效實體紙本演唱會票根即可兌換。</p>
-    <p><i class="fa-solid fa-clock text-amber-500 mr-1"></i><strong>離峰時段與兌換提醒：</strong>票根優惠僅限每日<strong>下午 14:00–17:30</strong> 及<strong>晚間 21:00 至最後點餐時間（Last Order，預估 22:30）</strong>適用，午晚餐尖峰時段不提供優惠；若當日招待品項庫存兌畢，依門市現場公告為準，也請大家維持用餐禮貌與環境整潔。</p>
-    <p class="text-[10px] text-slate-400">※ 本活動為粉絲社群與門市自發共創之餐飲合作優惠，非藝人、經紀公司、售票平台或演唱會主辦單位之官方聯名活動；本網站不作為門市核銷憑證，打卡與 Google 評論皆為自發鼓勵性質、非兌換條件。指定招待之火鍋料品項依門市當日備貨與實際提供為準，詳細核銷規範請以龜山文化一店現場公告為準。</p>
-  </div>
-</div>
-
-        <!-- ==================== 第三區塊：詳細演唱會行前注意事項 ==================== -->
+        <!-- ==================== 第三區塊：其他行前注意事項 ==================== -->
         <div class="glass-panel rounded-3xl p-4 sm:p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
             <div>
               <h2 class="text-sm sm:text-lg font-black text-slate-800 flex items-center">
-                <i class="fa-solid fa-clipboard-check text-skyBlue-500 mr-2"></i>演唱會行前注意事項（2027/1/8–1/10 林口體育館）
+                <i class="fa-solid fa-clipboard-check text-skyBlue-500 mr-2"></i>其他行前注意事項（2027/1/8–1/10 林口體育館）
               </h2>
               <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">
-                出發前逐項確認，開開心心見六小門、平平安安回家！
+                出發前再確認一次場館規範與交通動線，開開心心見六小門、平平安安回家！
               </p>
             </div>
-            <span class="text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-full bg-skyBlue-50 text-skyBlue-600 border border-skyBlue-200 whitespace-nowrap">
-              <i class="fa-solid fa-list-check mr-1"></i>出發前檢核清單
+            <span class="text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
+              <i class="fa-solid fa-snowflake mr-1"></i>林口冬季提醒
             </span>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs leading-relaxed">
-            <!-- 注意事項 1：紙本票券保管與入場確認 -->
+            <!-- 注意事項 1：紙本票券與演出時間 -->
             <div class="glass-card rounded-2xl p-3.5 sm:p-4 border-skyBlue-100 space-y-1.5">
               <h4 class="font-black text-skyBlue-800 flex items-center text-xs sm:text-sm">
-                <i class="fa-solid fa-ticket text-skyBlue-500 mr-2"></i>1. 紙本票券保管與入場確認
+                <i class="fa-solid fa-ticket text-skyBlue-500 mr-2"></i>1. 紙本票券與開演時間確認
               </h4>
               <p class="text-slate-600">
-                • 本場次<strong>僅採紙本實體票券入場（無實名制）</strong>，出門前務必再三確認紙本票券已放入隨身包，並建議裝入票夾或拉鍊袋，避免折損、淋濕或遺失。<br>
-                • 入場前後請妥善收好<strong>實體紙本票根</strong>，除了留念外，1/4–1/10 期間也可憑 1/8–1/10 有效紙本票根至<strong>指定4家六扇門合作門市</strong>享內用點鍋免費招待指定 30 元餃類一份；若有身障席或主辦規定需查驗之福利資格，再依公告攜帶相關證明文件。<br>
-                • 請提早確認各場開演時間：<strong>1/8（五）19:00、1/9（六）18:00、1/10（日）17:00</strong>，以及搖滾區整隊截止時間。
+                ・本場次<strong>全採實體紙本票券入場（無實名制）</strong>，出發前務必再次確認門票已放進隨身包並妥善保護。<br>
+                ・若主辦有提供 ZONE 卡或其他須核驗身分之福利領取，再記得攜帶<strong>身分證件正本</strong>。<br>
+                ・請提前確認各場開演時間：<strong>1/8（五）19:00、1/9（六）18:00、1/10（日）17:00</strong>，以及搖滾區整隊截止時間。
               </p>
             </div>
 
-            <!-- 注意事項 2：應援物與隨身必備 -->
+            <!-- 注意事項 2：冬季林口保暖與洋蔥式穿搭 -->
             <div class="glass-card rounded-2xl p-3.5 sm:p-4 border-skyBlue-100 space-y-1.5">
               <h4 class="font-black text-skyBlue-800 flex items-center text-xs sm:text-sm">
-                <i class="fa-solid fa-wand-magic-sparkles text-amber-500 mr-2"></i>2. 手燈電池與必備小物
+                <i class="fa-solid fa-snowflake text-skyBlue-500 mr-2"></i>2. 一月林口防風與洋蔥式穿搭
               </h4>
               <p class="text-slate-600">
-                • <strong>官方手燈＋電池：</strong>開演前先在家測試開機與藍牙連線，並多帶一組<strong>全新未開封電池</strong>（切忌新舊電池混裝以免漏液或中途沒電）。<br>
-                • <strong>充飽電的行動電源與充電線：</strong>人潮集中區網路搜尋較耗電，建議隨身備妥行充。<br>
-                • <strong>實用隨身小物：</strong>手燈掛繩（避免甩飛）、手機掛繩、喉糖、護唇膏、衛生紙、蜂蜜蛋糕/麻糬、小型摺疊傘、輕便購物袋（裝周邊及創作者應援物超好用）。
+                ・林口體育館位處高台地，<strong>1 月東北季風強勁、濕冷且日夜溫差大</strong>，室外排周邊、領應援與整隊時風寒非常有感。<br>
+                ・場外寒冷但進場應援後體溫會迅速升高，強烈建議採<strong>洋蔥式穿搭</strong>（發熱衣／薄長袖＋衛衣或針織衫＋防風外套），進場脫下外套塞進輕便購物袋最剛好。
               </p>
             </div>
 
-            <!-- 注意事項 3：冬季林口保暖穿搭 -->
+            <!-- 注意事項 3：交通動線與散場安全 -->
             <div class="glass-card rounded-2xl p-3.5 sm:p-4 border-skyBlue-100 space-y-1.5">
               <h4 class="font-black text-skyBlue-800 flex items-center text-xs sm:text-sm">
-                <i class="fa-solid fa-snowflake text-skyBlue-500 mr-2"></i>3. 一月林口防風保暖穿搭
+                <i class="fa-solid fa-train-subway text-emerald-500 mr-2"></i>3. 交通動線與散場規劃
               </h4>
               <p class="text-slate-600">
-                • 林口體育館位處高台地，<strong>1 月東北季風強勁且體感溫度比台北市區更低</strong>，室外排隊買周邊、領應援及搖滾區整隊時風寒非常有感。<br>
-                • 強烈建議採<strong>洋蔥式穿搭</strong>（發熱衣＋防風保暖外套＋圍巾＋暖暖包），進場後室內溫暖方便穿脫。<br>
-                • 站區與上下階梯步行量大，請優先穿著<strong>好走、防滑、久站不累的運動鞋或平底鞋</strong>。
+                ・搭乘桃園機場捷運至 <strong>A7 體育大學站</strong> 後步行約 10–15 分鐘即可抵達校門（可搭配本站「場館地圖」確認方向）。<br>
+                ・請<strong>提前儲值悠遊卡／一卡通</strong>免去散場排隊加值，跨縣市返家者也請先確認末班機捷、高鐵、客運或接駁車時間。<br>
+                ・散場人潮眾多且夜間視線較暗，行走階梯與馬路請放慢腳步、切勿推擠奔跑。
               </p>
             </div>
 
-            <!-- 注意事項 4：交通動線與散場安全 -->
+            <!-- 注意事項 4：場館安檢、行李與觀演禮儀 -->
             <div class="glass-card rounded-2xl p-3.5 sm:p-4 border-skyBlue-100 space-y-1.5">
               <h4 class="font-black text-skyBlue-800 flex items-center text-xs sm:text-sm">
-                <i class="fa-solid fa-train-subway text-emerald-500 mr-2"></i>4. 交通動線與散場規劃
+                <i class="fa-solid fa-hands-clapping text-rose-500 mr-2"></i>4. 安檢規範、行李與應援禮儀
               </h4>
               <p class="text-slate-600">
-                • 搭乘桃園機場捷運至 <strong>A7 體育大學站</strong> 後步行約 10–15 分鐘即可抵達校門（可搭配本站「場館地圖」確認方向）。<br>
-                • 請<strong>提前儲值悠遊卡／一卡通</strong>，避免散場時排隊加值耗時；跨縣市返家者請預先確認末班機捷、高鐵、客運或接駁車時間。<br>
-                • 散場時人潮眾多且夜間視線較暗，行走階梯與馬路請放慢腳步、切勿推擠奔跑。
-              </p>
-            </div>
-
-            <!-- 注意事項 5：觀演禮儀與場外應援禮貌（橫跨兩欄） -->
-            <div class="glass-card rounded-2xl p-3.5 sm:p-4 border-skyBlue-100 space-y-1.5 md:col-span-2">
-              <h4 class="font-black text-skyBlue-800 flex items-center text-xs sm:text-sm">
-                <i class="fa-solid fa-hands-clapping text-rose-500 mr-2"></i>5. 場內觀演與場外領取應援禮儀
-              </h4>
-              <p class="text-slate-600">
-                • <strong>遵守場館安檢規定：</strong>勿攜帶長柄雨傘、大型應援板、專業攝錄影設備及主辦禁止之違禁品入場；大型行李箱請先寄放於場外行李寄放處或捷運站置物櫃。<br>
-                • <strong>尊重前後左右視線：</strong>應援手幅、扇子與手燈請保持在胸口至肩線高度，<strong>勿高舉超過頭頂</strong>擋住後方觀眾；遵守主辦單位拍攝與飲食規範。<br>
-                • <strong>領取創作者應援物禮儀：</strong>場外創作者皆為用愛發電準備免費應援，領取時請依序排隊、禮貌道謝、不插隊不重複代領，並隨手將垃圾帶走，共同維護校園與場館整潔！
+                ・場館嚴格禁止攜帶<strong>行李箱、長柄直傘、金屬保溫瓶、含糖飲料、加壓噴霧罐及專業攝錄影設備</strong>；過夜行李請先放旅宿或寄放於捷運站／場外寄物處。<br>
+                ・應援手幅、扇子與手燈請保持在胸口至肩線高度，<strong>勿高舉超過頭頂</strong>擋住後方視線。<br>
+                ・領取場外創作者應援物時請依序排隊、禮貌道謝、不插隊不代領，並隨手把垃圾帶走！
               </p>
             </div>
           </div>
+        </div>
+
+        <!-- ==================== 第四區塊：導航至林口體育館 ==================== -->
+        <div class="glass-panel rounded-3xl p-4 sm:p-5 border-skyBlue-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-black text-slate-800 flex items-center">
+                <i class="fa-solid fa-map-location-dot text-rose-500 mr-2"></i>前往會場・林口體育館（國立體育大學綜合體育館）
+              </h3>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">
+                桃園市龜山區文化一路 250 號｜機捷 A7 體育大學站步行約 10–15 分鐘
+              </p>
+            </div>
+            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+              Google 地圖一鍵導航
+            </span>
+          </div>
+
+          <a href="https://maps.app.goo.gl/KBiwCHGCDRg3tosH7" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-skyBlue-500 to-skyBlue-600 hover:from-skyBlue-600 active:scale-[0.99] text-white font-black text-xs sm:text-sm shadow-md shadow-skyBlue-500/25 transition flex items-center justify-center space-x-2">
+            <i class="fa-solid fa-location-arrow text-sm"></i>
+            <span>導航至林口體育館</span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[11px] opacity-85"></i>
+          </a>
         </div>
 
       </div>
@@ -2232,7 +2328,7 @@ body.farewell-preview-mode > #halfHourModal {
 
       <button onclick="selectTab('sixdoors')" id="nav-btn-sixdoors" class="nav-item hidden flex-col items-center text-slate-400 hover:text-slate-600 transition min-w-0 flex-1">
         <i class="fa-solid fa-door-open text-base sm:text-lg mb-0.5"></i>
-        <span class="text-[10px] whitespace-nowrap">六小門</span>
+        <span class="text-[10px] whitespace-nowrap">行前準備</span>
       </button>
 
       <button onclick="selectTab('vendor')" id="nav-btn-vendor" class="nav-item hidden flex-col items-center text-slate-400 hover:text-slate-600 transition min-w-0 flex-1">
@@ -2474,7 +2570,7 @@ body.farewell-preview-mode > #halfHourModal {
     </div>
   </div>
 
-  <!-- 彈窗：管理員「六小門」頁面公開狀態兩道防呆確認 -->
+  <!-- 彈窗：管理員「行前準備」頁面公開狀態兩道防呆確認 -->
   <div id="sixdoorsToggleModal" class="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden">
     <div class="glass-panel w-full max-w-sm rounded-3xl p-5 border-white shadow-2xl">
       <div class="text-[10px] font-black text-rose-600 mb-1" id="sixdoorsToggleStepLabel">第 1 / 2 道防呆確認</div>
@@ -7499,7 +7595,7 @@ body.farewell-preview-mode > #halfHourModal {
       showToast(`${day} 場次已切換為${target ? '地圖版（實體攤位）' : '自由發放版'}`);
     }
 
-    /* ---------- 六小門頁面：權限顯示同步與兩道防呆開關 ---------- */
+    /* ---------- 行前準備頁面：權限顯示同步與兩道防呆開關 ---------- */
     function initSixdoorsMode() {
       try {
         SIXDOORS_PUBLIC = (localStorage.getItem('kk_sixdoors_public') === '1');
@@ -7579,11 +7675,11 @@ body.farewell-preview-mode > #halfHourModal {
       $id('sixdoorsToggleStepLabel').textContent = `第 ${sixdoorsToggleStep} / 2 道防呆確認`;
       if (sixdoorsToggleStep === 1) {
         $id('sixdoorsToggleTitle').textContent = sixdoorsToggleTarget
-          ? '要將「六小門」頁面切換為全域公開嗎？'
-          : '要將「六小門」頁面切換回隱藏狀態嗎？';
+          ? '要將「行前準備」頁面切換為全域公開嗎？'
+          : '要將「行前準備」頁面切換回隱藏狀態嗎？';
         $id('sixdoorsToggleBody').innerHTML = sixdoorsToggleTarget
-          ? '開啟後，<strong>全體訪客與攤主</strong>都會在導覽列（場館地圖右側）看到「六小門」並可瀏覽宣導與六扇門優惠內容；但<strong>僅管理員看得到此防呆開關</strong>，訪客與攤主不會看到開關。'
-          : '關閉後，<strong>訪客與攤主將立即看不到</strong>導覽列上的「六小門」按鈕與該頁面，僅保留管理員檢視與編輯預覽。';
+          ? '開啟後，<strong>全體訪客與攤主</strong>都會在導覽列（場館地圖右側）看到「行前準備」並可瀏覽暖心追星公約、出發前檢查清單與行前注意事項；；但<strong>僅管理員看得到此防呆開關</strong>，訪客與攤主不會看到開關。'
+          : '關閉後，<strong>訪客與攤主將立即看不到</strong>導覽列上的「行前準備」按鈕與該頁面，僅保留管理員檢視與編輯預覽。';
         $id('sixdoorsToggleTypeWrap').classList.add('hidden');
         btn.textContent = '我了解，下一步';
         btn.disabled = false;
@@ -7593,8 +7689,8 @@ body.farewell-preview-mode > #halfHourModal {
           ? '最後防呆確認：確定全域公開？'
           : '最後防呆確認：確定隱藏頁面？';
         $id('sixdoorsToggleBody').textContent = sixdoorsToggleTarget
-          ? '送出後將同步寫入雲端並對全體訪客與攤主開放「六小門」頁面。'
-          : '送出後將同步寫入雲端並對非管理員隱藏「六小門」頁面。';
+          ? '送出後將同步寫入雲端並對全體訪客與攤主開放「行前準備」頁面。'
+          : '送出後將同步寫入雲端並對非管理員隱藏「行前準備」頁面。';
         $id('sixdoorsToggleInputLabel').textContent = `請輸入「${phrase}」四個字後才能送出：`;
         $id('sixdoorsToggleTypeWrap').classList.remove('hidden');
         const inp = $id('sixdoorsToggleInput');
@@ -7632,7 +7728,7 @@ body.farewell-preview-mode > #halfHourModal {
       savePublicLiveCache(PUBLIC_LIVE_MAP);
       closeSixdoorsToggle();
       syncSixdoorsUI();
-      showToast(target ? '已將「六小門」頁面設為全域公開！（訪客與攤主看不到開關）' : '已將「六小門」頁面恢復隱藏（僅管理員可見）');
+      showToast(target ? '已將「行前準備」頁面設為全域公開！（訪客與攤主看不到開關）' : '已將「行前準備」頁面恢復隱藏（僅管理員可見）');
     }
 
     /* ---------- 掛鉤既有函式（不改動原邏輯） ---------- */
@@ -11162,4 +11258,334 @@ body.farewell-preview-mode > #halfHourModal {
       });
     })();
   </script>
+
+<!-- ===================================================================
+       行前準備：出發前檢查清單（localStorage 本機快取儲存 + 四種專屬慶祝特效）
+       =================================================================== -->
+  <script>
+    (function () {
+      const STORAGE_KEY = 'kk_sixdoors_checklist_v1';
+
+      const CATEGORIES = [
+        { key: '樂園大門', icon: 'fa-solid fa-door-open',       desc: '沒帶會影響入場或應援的核心必備' },
+        { key: '建議攜帶', icon: 'fa-solid fa-bag-shopping',    desc: '提升林口一月排隊舒適度＆應援戰力' },
+        { key: '三日穿搭', icon: 'fa-solid fa-shirt',           desc: '依參加場次確認 Dress Code 配色' },
+        { key: '過夜必備', icon: 'fa-solid fa-moon',            desc: '住宿／連看多日適用裝備' }
+      ];
+
+      const CHECKLIST_ITEMS = [
+        // 樂園大門（12 項）
+        { id: 'gate_1',  category: '樂園大門', label: '實體門票',                 sub: '確認票券完整無損，收進票夾或硬卡套' },
+        { id: 'gate_2',  category: '樂園大門', label: '官方會員卡／ZONE 卡',       sub: '實體卡或電子會員畫面，領取會員限定小卡／福利必備' },
+        { id: 'gate_3',  category: '樂園大門', label: '身分證件正本',             sub: '如主辦有給 ZONE 卡需領取時才需要帶' },
+        { id: 'gate_4',  category: '樂園大門', label: '官方手燈',                 sub: '出發前先測試藍牙連線與燈光是否正常' },
+        { id: 'gate_5',  category: '樂園大門', label: '全新鹼性電池（AAA 4號電池）', sub: '建議帶兩組以上，勿用碳鋅電池' },
+        { id: 'gate_6',  category: '樂園大門', label: '手燈收納袋／防撞包',       sub: '散場擠車時保護手燈頭不被壓裂' },
+        { id: 'gate_7',  category: '樂園大門', label: '手機',                     sub: '出發前清出足夠拍照錄影的儲存空間' },
+        { id: 'gate_8',  category: '樂園大門', label: '行動電源',                 sub: '建議 10000mAh 以上' },
+        { id: 'gate_9',  category: '樂園大門', label: '輕便隨身包包',             sub: '林口體育館多數活動限 37 × 25 × 11.5 cm 以內' },
+        { id: 'gate_10', category: '樂園大門', label: '防風保暖外套',             sub: '林口風大，內搭薄長袖方便進場熱了脫' },
+        { id: 'gate_11', category: '樂園大門', label: '好穿的鞋',                 sub: '適合久站與排隊的運動鞋或休閒鞋' },
+        { id: 'gate_12', category: '樂園大門', label: '現金＆悠遊卡／一卡通',     sub: '交通卡先儲值好，散場搭機捷免排隊加值' },
+
+        // 建議攜帶（14 項）
+        { id: 'rec_1',   category: '建議攜帶', label: '暖暖包（手握式／貼式）',   sub: '林口體感溫度低，戶外排隊抗寒必備' },
+        { id: 'rec_2',   category: '建議攜帶', label: '圍巾／毛帽／薄手套',       sub: '防風護頭頸，進場後可收進購物袋' },
+        { id: 'rec_3',   category: '建議攜帶', label: '小型摺疊傘／輕便雨衣',     sub: '林口冬季易飄細雨，場館禁帶長柄直傘' },
+        { id: 'rec_4',   category: '建議攜帶', label: '手燈掛繩',                 sub: '避免甩飛，也能空出雙手拍手或舉手幅' },
+        { id: 'rec_5',   category: '建議攜帶', label: '手機掛繩',                 sub: '舉手燈同時拍照更安心、防滑落' },
+        { id: 'rec_6',   category: '建議攜帶', label: '硬卡套／小卡收納冊',       sub: '保護官方小卡或創作者應援物不折角' },
+        { id: 'rec_7',   category: '建議攜帶', label: '資料夾（A4 或 B5）',       sub: '收納現場發放的紙本手幅、明信片不壓皺' },
+        { id: 'rec_8',   category: '建議攜帶', label: '輕便摺疊購物袋',           sub: '裝周邊、創作者應援物及脫下的厚外套超好用' },
+        { id: 'rec_9',   category: '建議攜帶', label: '蜂蜜蛋糕／麻糬',           sub: '防頻尿神物，記得在進場安檢前吃完' },
+        { id: 'rec_10',  category: '建議攜帶', label: '水',                       sub: '場館多禁帶金屬保溫瓶與含糖飲料' },
+        { id: 'rec_11',  category: '建議攜帶', label: '喉糖',                     sub: '喊應援潤喉救援' },
+        { id: 'rec_12',  category: '建議攜帶', label: '護唇膏＆護手霜',           sub: '一月乾冷防乾裂' },
+        { id: 'rec_13',  category: '建議攜帶', label: '隨身包衛生紙＆濕紙巾',     sub: '場館廁所常缺紙，擦手也方便' },
+        { id: 'rec_14',  category: '建議攜帶', label: '個人常備藥品＆OK 繃',      sub: '止痛藥防吹風頭痛、OK 繃防磨腳' },
+
+        // 三日穿搭（3 項）
+        { id: 'dc_1',    category: '三日穿搭', label: 'DAY 1｜白／天藍',          sub: '確認當日上衣、下身、外套或圍巾／毛帽等配件配色（進場可脫外套建議內搭也符合色系）' },
+        { id: 'dc_2',    category: '三日穿搭', label: 'DAY 2｜黑／白／灰',        sub: '確認當日黑白灰單品與層次搭配（兼顧場外防風保暖與場內活動度）' },
+        { id: 'dc_3',    category: '三日穿搭', label: 'DAY 3｜藍色系',            sub: '確認當日深藍、淺藍、丹寧或藍色系配件搭配' },
+
+        // 過夜必備（8 項）
+        { id: 'stay_1',  category: '過夜必備', label: '隔日換洗衣物',             sub: '同樣建議防風外搭＋好活動內搭' },
+        { id: 'stay_2',  category: '過夜必備', label: '貼身衣物＆襪子',           sub: '可多帶一雙厚襪子提升腳底舒適度' },
+        { id: 'stay_3',  category: '過夜必備', label: '輕便睡衣',                 sub: '部分旅宿不提供睡衣' },
+        { id: 'stay_4',  category: '過夜必備', label: '盥洗卸妝用品',             sub: '旅宿多不再主動提供一次性備品，務必自備' },
+        { id: 'stay_5',  category: '過夜必備', label: '生理用品',                 sub: '預備衛生棉／護墊以防作息改變提早報到' },
+        { id: 'stay_6',  category: '過夜必備', label: '保養化妝包',               sub: '保濕保養品、化妝品、卸妝棉、髮飾' },
+        { id: 'stay_7',  category: '過夜必備', label: '充電線＆充電頭',           sub: '晚上幫手機與行動電源回血' },
+        { id: 'stay_8',  category: '過夜必備', label: '休足時間／痠痛貼布',       sub: '睡前貼小腿與腳底，隔天繼續戰' }
+      ];
+
+      let activeCategory = '樂園大門';
+      let state = { checked: {}, outfitFirstTriggered: false };
+      let celebrateCleanupTimer = null;
+
+      function escHtml(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              state.checked = (parsed.checked && typeof parsed.checked === 'object') ? parsed.checked : {};
+              state.outfitFirstTriggered = Boolean(parsed.outfitFirstTriggered);
+            }
+          }
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function getCategoryItems(catKey) {
+        return CHECKLIST_ITEMS.filter(x => x.category === catKey);
+      }
+
+      function isCategoryAllChecked(catKey) {
+        const list = getCategoryItems(catKey);
+        return list.length > 0 && list.every(x => Boolean(state.checked[x.id]));
+      }
+
+      /* ---------- 四種專屬慶祝小動畫特效 ---------- */
+      function playCelebration(type) {
+        if (celebrateCleanupTimer) {
+          clearTimeout(celebrateCleanupTimer);
+          celebrateCleanupTimer = null;
+        }
+        const prev = document.getElementById('sdCelebrateLayer');
+        if (prev) prev.remove();
+
+        const layer = document.createElement('div');
+        layer.id = 'sdCelebrateLayer';
+        layer.setAttribute('aria-live', 'polite');
+
+        const banner = document.createElement('div');
+        banner.className = 'sd-celebrate-banner';
+
+        if (type === 'gate') {
+          // 樂園大門：灑花慶祝
+          banner.style.background = 'linear-gradient(135deg, #00A0E9, #38bdf8, #f43f5e)';
+          banner.innerHTML = '🎉 樂園大門已經對你開啟啦！ 🎉';
+          const colors = ['#00A0E9', '#38bdf8', '#f43f5e', '#fbbf24', '#34d399', '#a78bfa', '#fb7185', '#fde047'];
+          for (let i = 0; i < 65; i++) {
+            const p = document.createElement('span');
+            p.className = 'sd-confetti';
+            const w = 7 + Math.random() * 7;
+            const h = 10 + Math.random() * 10;
+            p.style.left = (Math.random() * 100).toFixed(1) + 'vw';
+            p.style.width = w.toFixed(1) + 'px';
+            p.style.height = h.toFixed(1) + 'px';
+            p.style.background = colors[i % colors.length];
+            p.style.setProperty('--dx', ((Math.random() - 0.5) * 180).toFixed(0) + 'px');
+            p.style.setProperty('--rot', ((Math.random() > 0.5 ? 1 : -1) * (360 + Math.random() * 540)).toFixed(0) + 'deg');
+            p.style.setProperty('--dur', (2.1 + Math.random() * 1.4).toFixed(2) + 's');
+            p.style.setProperty('--delay', (Math.random() * 0.55).toFixed(2) + 's');
+            layer.appendChild(p);
+          }
+        } else if (type === 'recommend') {
+          // 建議攜帶：氣球飄出來
+          banner.style.background = 'linear-gradient(135deg, #f43f5e, #fb923c, #facc15)';
+          banner.innerHTML = '🎈 樂園行前攻略完成啦！ 🎈';
+          const bColors = ['#38bdf8', '#f43f5e', '#fbbf24', '#34d399', '#a78bfa', '#fb7185', '#60a5fa', '#fb923c'];
+          for (let i = 0; i < 20; i++) {
+            const b = document.createElement('div');
+            b.className = 'sd-balloon';
+            b.style.left = (4 + Math.random() * 90).toFixed(1) + 'vw';
+            b.style.background = bColors[i % bColors.length];
+            b.style.setProperty('--size', (34 + Math.random() * 20).toFixed(0) + 'px');
+            b.style.setProperty('--sway', ((Math.random() - 0.5) * 80).toFixed(0) + 'px');
+            b.style.setProperty('--dur', (2.6 + Math.random() * 1.1).toFixed(2) + 's');
+            b.style.setProperty('--delay', (Math.random() * 0.65).toFixed(2) + 's');
+            layer.appendChild(b);
+          }
+        } else if (type === 'outfit') {
+          // 三日穿搭（僅第一次）：✨亮晶晶飄出來
+          banner.style.background = 'linear-gradient(135deg, #0284c7, #38bdf8, #818cf8)';
+          banner.innerHTML = '✨ 樂園當日你一定是最耀眼的主角！ ✨';
+          const icons = ['✨', '🌟', '💫', '✨', '⭐'];
+          for (let i = 0; i < 34; i++) {
+            const s = document.createElement('span');
+            s.className = 'sd-sparkle';
+            s.textContent = icons[i % icons.length];
+            s.style.left = (6 + Math.random() * 88).toFixed(1) + 'vw';
+            s.style.top = (16 + Math.random() * 68).toFixed(1) + 'vh';
+            s.style.setProperty('--size', (18 + Math.random() * 20).toFixed(0) + 'px');
+            s.style.setProperty('--dx', ((Math.random() - 0.5) * 70).toFixed(0) + 'px');
+            s.style.setProperty('--dur', (1.9 + Math.random() * 1.2).toFixed(2) + 's');
+            s.style.setProperty('--delay', (Math.random() * 0.65).toFixed(2) + 's');
+            layer.appendChild(s);
+          }
+        } else if (type === 'overnight') {
+          // 過夜必備：星星＋月亮＋晚上的氛圍
+          const veil = document.createElement('div');
+          veil.className = 'sd-night-veil';
+          layer.appendChild(veil);
+
+          banner.style.background = 'linear-gradient(135deg, #1e1b4b, #312e81, #4f46e5)';
+          banner.innerHTML = '🌙 祝你在夢裡也會有樂園般的美夢！ ✨';
+          const nightIcons = ['🌙', '⭐', '✨', '🌟', '🌛', '⭐', '✨'];
+          for (let i = 0; i < 30; i++) {
+            const n = document.createElement('span');
+            n.className = 'sd-night-icon';
+            n.textContent = nightIcons[i % nightIcons.length];
+            n.style.left = (5 + Math.random() * 90).toFixed(1) + 'vw';
+            n.style.top = (12 + Math.random() * 74).toFixed(1) + 'vh';
+            n.style.setProperty('--size', (18 + Math.random() * 22).toFixed(0) + 'px');
+            n.style.setProperty('--dx', ((Math.random() - 0.5) * 60).toFixed(0) + 'px');
+            n.style.setProperty('--dur', (2.3 + Math.random() * 1.2).toFixed(2) + 's');
+            n.style.setProperty('--delay', (Math.random() * 0.6).toFixed(2) + 's');
+            layer.appendChild(n);
+          }
+        }
+
+        layer.appendChild(banner);
+        document.body.appendChild(layer);
+
+        celebrateCleanupTimer = setTimeout(() => {
+          layer.remove();
+          celebrateCleanupTimer = null;
+        }, 3900);
+      }
+
+      /* ---------- 畫面渲染 ---------- */
+      function renderChecklist() {
+        const tabsEl = document.getElementById('sdChecklistTabs');
+        const headEl = document.getElementById('sdChecklistCategoryHeader');
+        const listEl = document.getElementById('sdChecklistItems');
+        const totalBadge = document.getElementById('sdTotalProgressBadge');
+        const totalBar = document.getElementById('sdTotalProgressBar');
+        if (!tabsEl || !listEl) return;
+
+        const totalAll = CHECKLIST_ITEMS.length;
+        const doneAll = CHECKLIST_ITEMS.filter(x => Boolean(state.checked[x.id])).length;
+        if (totalBadge) totalBadge.textContent = `總進度 ${doneAll} / ${totalAll}`;
+        if (totalBar) totalBar.style.width = `${Math.round((doneAll / totalAll) * 100)}%`;
+
+        // 渲染四個分類頁籤
+        tabsEl.innerHTML = CATEGORIES.map(cat => {
+          const items = getCategoryItems(cat.key);
+          const done = items.filter(x => Boolean(state.checked[x.id])).length;
+          const isAll = done === items.length && items.length > 0;
+          const isAct = activeCategory === cat.key;
+          const cls = isAct
+            ? 'bg-skyBlue-500 text-white border-skyBlue-500 shadow-sm'
+            : (isAll
+              ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100/70'
+              : 'bg-white/90 text-slate-700 border-slate-200 hover:border-skyBlue-300');
+          return `
+            <button type="button" data-sd-cat="${escHtml(cat.key)}" onclick="switchSixdoorsChecklistTab(this.dataset.sdCat)" class="px-2.5 py-2 rounded-2xl border font-bold text-xs transition flex items-center justify-between gap-1.5">
+              <span class="flex items-center space-x-1.5 truncate">
+                <i class="${cat.icon} text-[11px] flex-shrink-0"></i>
+                <span class="truncate">${escHtml(cat.key)}</span>
+              </span>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded-full flex-shrink-0 ${isAct ? 'bg-white/20 text-white' : (isAll ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-500')}">
+                ${isAll ? '✓' : `${done}/${items.length}`}
+              </span>
+            </button>
+          `;
+        }).join('');
+
+        // 當前分類標題
+        const curCat = CATEGORIES.find(c => c.key === activeCategory) || CATEGORIES[0];
+        const curItems = getCategoryItems(curCat.key);
+        const curDone = curItems.filter(x => Boolean(state.checked[x.id])).length;
+        const curAllDone = curDone === curItems.length && curItems.length > 0;
+
+        if (headEl) {
+          headEl.innerHTML = `
+            <span class="text-slate-500 font-medium">${escHtml(curCat.desc)}</span>
+            <span class="font-mono font-bold ${curAllDone ? 'text-emerald-600' : 'text-skyBlue-600'}">
+              ${curAllDone ? '✨ 本分類已全部完成！' : `已完成 ${curDone} / ${curItems.length} 項`}
+            </span>
+          `;
+        }
+
+        // 渲染當前分類勾選項目
+        listEl.innerHTML = curItems.map(item => {
+          const checked = Boolean(state.checked[item.id]);
+          return `
+            <label class="sd-check-item ${checked ? 'is-done bg-emerald-50/55 border-emerald-200' : 'bg-white/95 border-slate-200 hover:border-skyBlue-300'} flex items-start gap-3 p-3 rounded-2xl border cursor-pointer shadow-2xs">
+              <input type="checkbox" ${checked ? 'checked' : ''} data-item-id="${escHtml(item.id)}" onchange="toggleSixdoorsChecklistItem(this.dataset.itemId)" class="mt-0.5 w-4 h-4 rounded accent-skyBlue-500 flex-shrink-0 cursor-pointer">
+              <div class="min-w-0 flex-1">
+                <div class="sd-item-title text-xs sm:text-sm font-bold text-slate-800 leading-snug">${escHtml(item.label)}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">${escHtml(item.sub)}</div>
+              </div>
+              ${checked ? '<i class="fa-solid fa-circle-check text-emerald-500 text-sm flex-shrink-0 mt-0.5"></i>' : ''}
+            </label>
+          `;
+        }).join('');
+      }
+
+      /* ---------- 公開操作函式 ---------- */
+      window.switchSixdoorsChecklistTab = function (catKey) {
+        if (!CATEGORIES.some(c => c.key === catKey)) return;
+        activeCategory = catKey;
+        renderChecklist();
+      };
+
+      window.toggleSixdoorsChecklistItem = function (itemId) {
+        const item = CHECKLIST_ITEMS.find(x => x.id === itemId);
+        if (!item) return;
+
+        const cat = item.category;
+        const wasAllChecked = isCategoryAllChecked(cat);
+        const wasChecked = Boolean(state.checked[itemId]);
+        const nextChecked = !wasChecked;
+
+        if (nextChecked) {
+          state.checked[itemId] = true;
+        } else {
+          delete state.checked[itemId];
+        }
+
+        let effectToPlay = null;
+        if (nextChecked) {
+          if (cat === '三日穿搭') {
+            // 僅在第一次勾選任一穿搭項目時觸發
+            if (!state.outfitFirstTriggered) {
+              state.outfitFirstTriggered = true;
+              effectToPlay = 'outfit';
+            }
+          } else if (!wasAllChecked && isCategoryAllChecked(cat)) {
+            if (cat === '樂園大門') effectToPlay = 'gate';
+            else if (cat === '建議攜帶') effectToPlay = 'recommend';
+            else if (cat === '過夜必備') effectToPlay = 'overnight';
+          }
+        }
+
+        saveState();
+        renderChecklist();
+
+        if (effectToPlay) {
+          playCelebration(effectToPlay);
+        }
+      };
+
+      window.resetSixdoorsChecklist = function () {
+        if (!confirm('確定要清除您本機上的所有檢查清單勾選紀錄嗎？')) return;
+        state = { checked: {}, outfitFirstTriggered: false };
+        saveState();
+        renderChecklist();
+        if (typeof showToast === 'function') {
+          showToast('已重置您的出發前檢查清單！');
+        }
+      };
+
+      document.addEventListener('DOMContentLoaded', () => {
+        loadState();
+        renderChecklist();
+      });
+    })();
+  </script>	
+	
 </html>
