@@ -918,7 +918,7 @@ body.farewell-preview-mode > #tab-venue,
 body.farewell-preview-mode > #fiveMinAlertBar,
 body.farewell-preview-mode > #halfHourModal {
   display: none !important;
-}  
+}
 
 /* ===== 行前準備：出發前檢查清單與四種慶祝特效 ===== */
 .sd-check-item {
@@ -1064,7 +1064,7 @@ body.farewell-preview-mode > #halfHourModal {
   72%  { opacity: 0.92; transform: translate3d(calc(var(--dx, 18px) * 0.8), -56px, 0) scale(0.96) rotate(-6deg); }
   100% { opacity: 0; transform: translate3d(var(--dx, 18px), -94px, 0) scale(0.6) rotate(10deg); }
 }
-	  
+
   </style>
 </head>
 <body class="font-sans antialiased pb-28 select-none text-slate-800" oncontextmenu="return false;">
@@ -1211,7 +1211,7 @@ body.farewell-preview-mode > #halfHourModal {
 
     <!-- 頂部主要 Header -->
     <header class="sticky top-1.5 z-30 mb-3 mt-1.5">
-	<!-- 2027/01/10 22:00 ~ 01/17 23:59 自動顯示：刪除倒數置頂公告 ＋ 送出祝福彈窗按鈕 -->
+      <!-- 2027/01/10 22:00 ~ 01/17 23:59 自動顯示：刪除倒數置頂公告 ＋ 送出祝福彈窗按鈕 -->
       <div id="deleteNoticeBanner" class="hidden mb-2" role="alert">
         <div id="deleteNoticeInner" class="rounded-2xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-[13px] leading-relaxed">
           <div class="flex items-start gap-2 min-w-0 flex-1">
@@ -1260,7 +1260,7 @@ body.farewell-preview-mode > #halfHourModal {
               <option value="1/9">1/9 (六) 18:00場</option>
               <option value="1/10">1/10 (日) 17:00場</option>
               <option value="1/11">1/11 (非演唱會日)</option>
-			　<option value="1/18">1/18 (網站謝幕祝福日)</option>
+              <option value="1/18">1/18 (網站謝幕祝福日)</option>
             </select>
           </div>
 
@@ -1308,7 +1308,7 @@ body.farewell-preview-mode > #halfHourModal {
               點擊卡片右上角愛心加入最愛，將於擺攤前推播通知
             </p>
           </div>
-<div class="flex flex-wrap items-center gap-1.5">
+          <div class="flex flex-wrap items-center gap-1.5">
             <button onclick="openSupportTeamIG()" id="btnSupportTeamIG" class="px-2.5 py-1 rounded-lg bg-white hover:bg-skyBlue-50 border border-skyBlue-200 text-skyBlue-600 font-bold text-xs shadow-2xs transition flex items-center space-x-1 whitespace-nowrap" title="前往應援團隊 Instagram">
               <i class="fa-brands fa-instagram"></i>
               <span>應援團隊IG</span>
@@ -1562,7 +1562,7 @@ body.farewell-preview-mode > #halfHourModal {
                 <option value="1/9">1/9 (六) 18:00場</option>
                 <option value="1/10">1/10 (日) 17:00場</option>
                 <option value="1/11">1/11 (非演唱會日)</option>
-				<option value="1/18">1/18 (網站謝幕祝福日)</option>
+                <option value="1/18">1/18 (網站謝幕祝福日)</option>
               </select>
             </div>
             <button onclick="exportAuditLogCSV()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center space-x-1 shadow-sm whitespace-nowrap">
@@ -1645,7 +1645,7 @@ body.farewell-preview-mode > #halfHourModal {
           </div>
         </div>
 
-<!-- 管理者控台子頁籤切換列：創作者審核 / 票務巡邏 -->
+        <!-- 管理者控台子頁籤切換列：創作者審核 / 票務巡邏 -->
         <div class="flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200 text-xs font-bold">
           <button type="button" id="adminSubTabBtn-vendors" onclick="switchAdminSubTab('vendors')" class="flex-1 py-2 px-3 rounded-xl bg-white text-skyBlue-600 shadow-sm transition flex items-center justify-center gap-1.5 whitespace-nowrap">
             <i class="fa-solid fa-users-viewfinder"></i>
@@ -1751,13 +1751,13 @@ body.farewell-preview-mode > #halfHourModal {
               <input type="text" id="adminBanReason" placeholder="封鎖原因（如：加價售票）" class="w-44 bg-white rounded-xl px-2.5 py-1.5 border border-slate-200 text-xs">
               <button type="button" onclick="adminAddManualBlacklist()" class="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs whitespace-nowrap">加入黑名單</button>
             </div>
-			<div id="adminBlacklistTags" class="flex flex-wrap gap-1.5"></div>
+            <div id="adminBlacklistTags" class="flex flex-wrap gap-1.5"></div>
           </div>
         </div>
       </div>
     </section>
 
-　　<!-- ===================================================================
+    <!-- ===================================================================
          頁籤：票務專區（原價換讓收票・每 6 小時依志願序媒合・三階段隱私保護）
          =================================================================== -->
     <section id="tab-tickets" class="tab-content hidden">
@@ -1886,7 +1886,7 @@ body.farewell-preview-mode > #halfHourModal {
       </div>
     </section>
 
-<!-- ===================================================================
+    <!-- ===================================================================
          頁籤：行前準備（暖心追星公約 + 出發前檢查清單 + 其他行前注意事項 + 林口體育館導航）
          預設隱藏，僅管理員可見並可透過最上方防呆開關切換全域公開
          =================================================================== -->
@@ -1917,7 +1917,7 @@ body.farewell-preview-mode > #halfHourModal {
             </button>
           </div>
         </div>
-<!-- ==================== 第一區塊：ONEDOOR 暖心追星公約（海龜式追星 × 拒絕私生） ==================== -->
+        <!-- ==================== 第一區塊：ONEDOOR 暖心追星公約（海龜式追星 × 拒絕私生） ==================== -->
         <div class="glass-panel rounded-3xl p-4 sm:p-5 border-rose-200 bg-rose-50/45 space-y-3.5">
           <!-- 標題與標語 -->
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-rose-200/70">
@@ -2018,7 +2018,7 @@ body.farewell-preview-mode > #halfHourModal {
             </div>
             <div class="flex items-center gap-2">
               <span id="sdTotalProgressBadge" class="text-xs font-mono font-black px-2.5 py-1 rounded-xl bg-skyBlue-50 text-skyBlue-700 border border-skyBlue-200 whitespace-nowrap">
-                總進度 0 / 37
+                總進度 0 / 38
               </span>
               <button type="button" onclick="resetSixdoorsChecklist()" class="px-2.5 py-1 rounded-xl bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 hover:border-rose-200 font-bold text-[11px] transition whitespace-nowrap">
                 <i class="fa-solid fa-rotate-left mr-1"></i>重置
@@ -2154,7 +2154,6 @@ body.farewell-preview-mode > #halfHourModal {
     </footer>
 
   </div>
-
   <!-- ===================================================================
        頁籤：場館地圖（林口體育館 3D 互動完整畫面 | 目前為示意圖，僅供參考）
        From @onedoor_boice_0820
@@ -2419,14 +2418,14 @@ body.farewell-preview-mode > #halfHourModal {
 
         <div>
           <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
-         <label class="block font-bold text-slate-700">
-           所在發放位置說明 <span class="text-rose-500">*</span> <span class="text-[10px] font-normal text-slate-400">(請描述地標或穿搭特徵)</span>
-         </label>
-         <button type="button" onclick="openVenueMapPreview()" class="text-[11px] font-bold text-skyBlue-600 hover:text-skyBlue-700 flex items-center space-x-1 whitespace-nowrap">
-           <i class="fa-solid fa-map-location-dot"></i>
-           <span>場館參考地圖</span>
-         </button>
-       </div>
+            <label class="block font-bold text-slate-700">
+              所在發放位置說明 <span class="text-rose-500">*</span> <span class="text-[10px] font-normal text-slate-400">(請描述地標或穿搭特徵)</span>
+            </label>
+            <button type="button" onclick="openVenueMapPreview()" class="text-[11px] font-bold text-skyBlue-600 hover:text-skyBlue-700 flex items-center space-x-1 whitespace-nowrap">
+              <i class="fa-solid fa-map-location-dot"></i>
+              <span>場館參考地圖</span>
+            </button>
+          </div>
           <textarea id="arriveLocationText" rows="2" maxlength="80" placeholder="例如：Gate 2 階梯下方靠近花圃，穿白色外套、背藍色痛包" class="w-full bg-white rounded-xl p-2.5 border border-slate-200 text-slate-800 focus:outline-none focus:border-skyBlue-400 resize-none"></textarea>
         </div>
 
@@ -2657,7 +2656,7 @@ body.farewell-preview-mode > #halfHourModal {
     </div>
   </div>
 
-<!-- 彈窗 1：票務投稿（強制原價、志願序 5 選、免密碼本機記憶） -->
+  <!-- 彈窗 1：票務投稿（強制原價、志願序 5 選、免密碼本機記憶） -->
   <div id="ticketSubmitModal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-sm hidden opacity-0 transition-opacity duration-200">
     <div class="glass-panel w-full max-w-2xl rounded-3xl p-4 sm:p-5 border-white shadow-2xl relative max-h-[92vh] overflow-y-auto">
       <button type="button" onclick="closeTicketSubmitModal()" class="sticky float-right top-0 z-10 w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 text-xs">
@@ -2817,14 +2816,14 @@ body.farewell-preview-mode > #halfHourModal {
           <div class="flex flex-wrap gap-1.5">
             <button type="button" onclick="appendTicketRemark('南部面交')" class="px-2 py-0.5 rounded-full bg-skyBlue-50 hover:bg-skyBlue-100 text-skyBlue-700 border border-skyBlue-200 text-[10px] font-bold">+ 南部面交</button>
             <button type="button" onclick="appendTicketRemark('當天場外面交')" class="px-2 py-0.5 rounded-full bg-skyBlue-50 hover:bg-skyBlue-100 text-skyBlue-700 border border-skyBlue-200 text-[10px] font-bold">+ 當天場外面交</button>
-			<button type="button" onclick="appendTicketRemark('自搶無風險')" class="px-2 py-0.5 rounded-full bg-skyBlue-50 hover:bg-skyBlue-100 text-skyBlue-700 border border-skyBlue-200 text-[10px] font-bold">+ 自搶無風險</button>
+            <button type="button" onclick="appendTicketRemark('自搶無風險')" class="px-2 py-0.5 rounded-full bg-skyBlue-50 hover:bg-skyBlue-100 text-skyBlue-700 border border-skyBlue-200 text-[10px] font-bold">+ 自搶無風險</button>
             <button type="button" onclick="appendTicketRemark('取票後雙北面交')" class="px-2 py-0.5 rounded-full bg-skyBlue-50 hover:bg-skyBlue-100 text-skyBlue-700 border border-skyBlue-200 text-[10px] font-bold">+ 取票後雙北面交</button>
             <button type="button" onclick="appendTicketRemark('匯款後序號自取')" class="px-2 py-0.5 rounded-full bg-skyBlue-50 hover:bg-skyBlue-100 text-skyBlue-700 border border-skyBlue-200 text-[10px] font-bold">+ 匯款後序號自取</button>
           </div>
           <input type="text" id="tkRemark" maxlength="60" placeholder="例如：雙北面交、自搶無風險、場外面交、匯款後序號自取" class="w-full bg-slate-50/70 rounded-xl p-2.5 border border-slate-200 text-slate-800 focus:bg-white focus:outline-none focus:border-skyBlue-400">
         </div>
 
-　　　<!-- 聯絡資訊區（第三階段雙方同意後才解鎖） -->
+        <!-- 聯絡資訊區（第三階段雙方同意後才解鎖） -->
         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-1.5 pb-2 border-b border-slate-200/80">
             <span class="font-black text-slate-800 flex items-center">
@@ -2850,14 +2849,12 @@ body.farewell-preview-mode > #halfHourModal {
             </div>
           </div>
         </div>
-	　　
-		<!-- 同意聲明 -->
-		<label class="flex items-start gap-2.5 p-3 rounded-2xl bg-amber-50 border border-amber-300 hover:border-skyBlue-300 transition-colors cursor-pointer text-[11px] text-amber-900 leading-relaxed">
-  		　<input type="checkbox" id="tkAgreeRules" class="mt-0.5 w-3.5 h-3.5 rounded accent-amber-500 flex-shrink-0 cursor-pointer">
-		  <span>我保證本人為真人且<strong class="font-bold text-amber-900 underline decoration-amber-400/80 underline-offset-2">完全依官方票面原價換讓，絕無加價</strong>；了解本網站僅供媒合不負交易責任、本票單憑證<strong class="font-bold text-amber-900 underline decoration-amber-400/80 underline-offset-2">僅存在同一裝置請勿跨裝置</strong>、滿 7 天自動下架；若違規加價願受<strong class="font-bold text-amber-900 underline decoration-amber-400/80 underline-offset-2">永久黑名單</strong>處分。</span>
-		</label>
 
-
+        <!-- 同意聲明 -->
+        <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-amber-50 border border-amber-300 hover:border-skyBlue-300 transition-colors cursor-pointer text-[11px] text-amber-900 leading-relaxed">
+          <input type="checkbox" id="tkAgreeRules" class="mt-0.5 w-3.5 h-3.5 rounded accent-amber-500 flex-shrink-0 cursor-pointer">
+          <span>我保證本人為真人且<strong class="font-bold text-amber-900 underline decoration-amber-400/80 underline-offset-2">完全依官方票面原價換讓，絕無加價</strong>；了解本網站僅供媒合不負交易責任、本票單憑證<strong class="font-bold text-amber-900 underline decoration-amber-400/80 underline-offset-2">僅存在同一裝置請勿跨裝置</strong>、滿 7 天自動下架；若違規加價願受<strong class="font-bold text-amber-900 underline decoration-amber-400/80 underline-offset-2">永久黑名單</strong>處分。</span>
+        </label>
 
         <!-- 送出按鈕 -->
         <button type="button" onclick="submitTicketListing()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-skyBlue-500 to-skyBlue-600 hover:from-skyBlue-600 text-white font-black text-xs sm:text-sm shadow-md transition">
@@ -2913,9 +2910,9 @@ body.farewell-preview-mode > #halfHourModal {
         <button data-faq-tab="common" onclick="switchFaqTab('common')" class="flex-1 py-1.5 rounded-lg font-bold bg-white text-skyBlue-600 shadow-sm">通用</button>
         <button data-faq-tab="guest" onclick="switchFaqTab('guest')" class="flex-1 py-1.5 rounded-lg font-medium text-slate-500">訪客</button>
         <button data-faq-tab="vendor" onclick="switchFaqTab('vendor')" class="flex-1 py-1.5 rounded-lg font-medium text-slate-500">攤主</button>
-	<button data-faq-tab="tickets" onclick="switchFaqTab('tickets')" class="flex-1 py-1.5 rounded-lg font-medium text-slate-500">票務</button>
+        <button data-faq-tab="tickets" onclick="switchFaqTab('tickets')" class="flex-1 py-1.5 rounded-lg font-medium text-slate-500">票務</button>
       </div>
-     <div data-faq-panel="common" class="space-y-2 ">
+      <div data-faq-panel="common" class="space-y-2 ">
         <details class="group bg-white/90 rounded-xl border border-slate-200 p-2.5 text-xs">
           <summary class="cursor-pointer font-bold text-slate-800 list-none flex items-start"><span class="text-skyBlue-500 mr-1.5 flex-shrink-0">Q1</span><span>如果活動當日沒有網路或訊號不好怎麼辦？</span></summary>
           <p class="mt-1.5 pl-6 text-slate-600 leading-relaxed"><span class="font-bold text-rose-500">A1：</span>本網站支援離線快取，若短暫斷網畫面會顯示離線提示，建議可提前截圖或等訊號恢復後點擊畫面左上角的「同步」按鈕更新最新時序。</p>
@@ -2996,7 +2993,7 @@ body.farewell-preview-mode > #halfHourModal {
           <summary class="cursor-pointer font-bold text-slate-800 list-none flex items-start"><span class="text-skyBlue-500 mr-1.5 flex-shrink-0">Q12</span><span>我申請好幾天了，但都沒收到核准通知？</span></summary>
           <p class="mt-1.5 pl-6 text-slate-600 leading-relaxed"><span class="font-bold text-rose-500">A12：</span>有可能被陌生訊息擋住了，請確認陌生訊息；仍無的話請私訊 @onedoor_boice_0820 做確認。</p>
         </details></div>
-　　　<div data-faq-panel="tickets" class="space-y-2 hidden">
+      <div data-faq-panel="tickets" class="space-y-2 hidden">
         <details class="group bg-white/90 rounded-xl border border-slate-200 p-2.5 text-xs">
           <summary class="cursor-pointer font-bold text-slate-800 list-none flex items-start"><span class="text-skyBlue-500 mr-1.5 flex-shrink-0">Q1</span><span>票務專區開放申請到什麼時候？資料會保留多久？</span></summary>
           <p class="mt-1.5 pl-6 text-slate-600 leading-relaxed"><span class="font-bold text-rose-500">A1：</span>開放投稿申請至 <strong>2027/01/06 23:59</strong> 截止；所有票務與聯絡資訊將與全站資料同步於 <strong>2027/01/17</strong> 全數刪除。</p>
@@ -3079,8 +3076,7 @@ body.farewell-preview-mode > #halfHourModal {
     </div>
   </div>
 
-  <!-- Firebase 10+ 官方模組化 SDK -->
-　<!-- ===================================================================
+  <!-- ===================================================================
        全域背景祝福彈幕層（1/10 22:00 起至 1/30 皆共用此背景層，位於卡片後方不擋操作）
        =================================================================== -->
   <div id="danmakuLayer" class="hidden" aria-hidden="true"></div>
@@ -3103,7 +3099,7 @@ body.farewell-preview-mode > #halfHourModal {
         </p>
       </div>
 
-	　<div class="p-4 rounded-2xl bg-skyBlue-50/80 border border-skyBlue-200/80 space-y-3">
+      <div class="p-4 rounded-2xl bg-skyBlue-50/80 border border-skyBlue-200/80 space-y-3">
         <label for="blessingModalSelect" class="block text-sm font-black text-skyBlue-800">
           想說的話：
         </label>
@@ -3132,7 +3128,7 @@ body.farewell-preview-mode > #halfHourModal {
     </div>
   </div>
 
-<!-- ===================================================================
+  <!-- ===================================================================
        2027/01/18 00:00 自動啟動：全畫面網站謝幕祝福頁（含完整後段感言）
        =================================================================== -->
   <div id="farewellOverlay" class="hidden" role="dialog" aria-modal="true">
@@ -3201,6 +3197,8 @@ body.farewell-preview-mode > #halfHourModal {
       </div>
     </main>
   </div>
+
+  <!-- Firebase 10+ 官方模組化 SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
@@ -3233,7 +3231,6 @@ body.farewell-preview-mode > #halfHourModal {
       signOut
     };
   </script>
-
   <script>
     /* ---------- 統一標準時間（以網站伺服器時間校正手機時間） ---------- */
     const _realNow = Date.now.bind(Date);
@@ -3450,8 +3447,7 @@ body.farewell-preview-mode > #halfHourModal {
     }
     const msOf = v => (v && typeof v.toMillis === 'function') ? v.toMillis() : (typeof v === 'number' ? v : 0);
 
-    /* ---------- 1/1 改版集中設定區（場館地圖、官方時程表連結、每日演出與搖滾區整隊結束時間） ---------- */
-/* ---------- 1/1 改版集中設定區（場館地圖、官方時程表連結、應援團隊IG、每日演出與搖滾區整隊結束時間） ---------- */
+    /* ---------- 1/1 改版集中設定區（場館地圖、官方時程表連結、應援團隊IG、每日演出與搖滾區整隊結束時間） ---------- */
     // 【1/1 改版填寫區 1】填入做好的場館地圖圖片路徑（例如 './venue_map.jpg'），未完成前留空字串 ''
     const VENUE_MAP_IMAGE_URL = './venue_map.jpg';
 
@@ -3526,15 +3522,15 @@ body.farewell-preview-mode > #halfHourModal {
 
     /* ---------- 檢查是否已進入「開唱前半小時」管制時段 ---------- */
     function isWithinHalfHourBeforeShow() {
-  const sch = SCHEDULE_CONFIG[currentSimDate];
-  if (!sch || sch.cutoffHour === null) return false;
-  const realToday = deriveTodayKey();
-  if (realToday && realToday !== currentSimDate) return false;
+      const sch = SCHEDULE_CONFIG[currentSimDate];
+      if (!sch || sch.cutoffHour === null) return false;
+      const realToday = deriveTodayKey();
+      if (realToday && realToday !== currentSimDate) return false;
 
-  const { totalMin } = getTaipeiHM();
-  const cutoffTotal = sch.cutoffHour * 60 + sch.cutoffMin;
-  return totalMin >= cutoffTotal; // 超過停止報位時間後，當日全天鎖定不再解鎖
-}
+      const { totalMin } = getTaipeiHM();
+      const cutoffTotal = sch.cutoffHour * 60 + sch.cutoffMin;
+      return totalMin >= cutoffTotal; // 超過停止報位時間後，當日全天鎖定不再解鎖
+    }
 
     function checkHalfHourShowtimeAlert() {
       const inCutoff = (currentRole !== 'admin') && isWithinHalfHourBeforeShow();
@@ -4659,8 +4655,7 @@ body.farewell-preview-mode > #halfHourModal {
 
       consumePendingJump();
     }
-
-    /* ---------- 雲端初始化與錯誤訊息 ---------- */
+/* ---------- 雲端初始化與錯誤訊息 ---------- */
     function backendErrMsg(e) {
       const m = (e && e.message) ? String(e.message) : '';
       return (m && !/^internal$/i.test(m)) ? m : '操作失敗，請稍後再試';
@@ -4903,7 +4898,14 @@ body.farewell-preview-mode > #halfHourModal {
         savePublicLiveCache(vendorsMap);
         applyPublicLiveMapToUI(vendorsMap, Date.now());
       } catch (e) {
-        lastPublicFetchMs = now;
+        // 初次同步失敗時 3 秒後自動重試，避免鎖定 2~3 分鐘導致「行前準備」等設定未即時出現
+        if (lastPublicFetchMs === 0) {
+          setTimeout(() => {
+            if (!DEMO_MODE && backendReady && navigator.onLine) fetchPublicMarketLive(true);
+          }, 3000);
+        } else {
+          lastPublicFetchMs = now - currentPollMs() + 15000;
+        }
         if (!navigator.onLine) {
           setOfflineState(true);
         } else {
@@ -5311,6 +5313,10 @@ body.farewell-preview-mode > #halfHourModal {
           updateVendorUI();
         } else if (tab === 'timeline') {
           renderTimeline();
+        } else if (tab === 'sixdoors') {
+          if (typeof window.renderSixdoorsChecklist === 'function') {
+            window.renderSixdoorsChecklist();
+          }
         }
       }
 
@@ -5825,8 +5831,7 @@ body.farewell-preview-mode > #halfHourModal {
       showToast('事前申請已送出！');
       renderAdminVendorTable();
     }
-
-    /* ---------- 管理者控台：事前真人審核名冊 ---------- */
+/* ---------- 管理者控台：事前真人審核名冊 ---------- */
     function renderAdminVendorTable() {
       const tbody = document.getElementById('adminVendorTableBody');
       if (!tbody) return;
@@ -5863,7 +5868,7 @@ body.farewell-preview-mode > #halfHourModal {
         pendingBadge.classList.toggle('hidden', pendingCount === 0);
       }
 
-	const subVendorBadge = document.getElementById('adminSubBadge-vendors');
+      const subVendorBadge = document.getElementById('adminSubBadge-vendors');
       if (subVendorBadge) {
         if (pendingCount > 0) {
           subVendorBadge.innerText = `待審 ${pendingCount}`;
@@ -5872,8 +5877,8 @@ body.farewell-preview-mode > #halfHourModal {
           subVendorBadge.innerText = `${VENDORS_LIST.length} 位`;
           subVendorBadge.className = 'px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-mono';
         }
-      }		
-		
+      }
+
       const sortHint = document.getElementById('adminSortHint');
       if (sortHint) {
         sortHint.innerText = isConcertView
@@ -7016,7 +7021,6 @@ body.farewell-preview-mode > #halfHourModal {
       toastTimer = setTimeout(() => t.classList.add('opacity-0', '-translate-y-2'), 2600);
     }
 
-    /* 六角雪花動畫 */
     /* 六角雪花動畫（日版高顯色度增量版） */
     function initSnow() {
       const c = document.getElementById('snowCanvas');
@@ -7197,8 +7201,10 @@ body.farewell-preview-mode > #halfHourModal {
           window.VenueMapApp.applyConfig(VENUE_MAP_CONFIG);
         }
       }
-      SIXDOORS_PUBLIC = Boolean(d && d.sixdoorsPublic === true);
-      try { localStorage.setItem('kk_sixdoors_public', SIXDOORS_PUBLIC ? '1' : '0'); } catch (e) {}
+      if (d && typeof d.sixdoorsPublic === 'boolean') {
+        SIXDOORS_PUBLIC = d.sixdoorsPublic;
+        try { localStorage.setItem('kk_sixdoors_public', SIXDOORS_PUBLIC ? '1' : '0'); } catch (e) {}
+      }
       try { localStorage.setItem('kk_map_days', JSON.stringify(MAP_DAYS)); } catch (e) {}
       renderMapDayRows(); syncMapMode(); syncSixdoorsUI();
     }
@@ -7732,7 +7738,7 @@ body.farewell-preview-mode > #halfHourModal {
           ? '要將「行前準備」頁面切換為全域公開嗎？'
           : '要將「行前準備」頁面切換回隱藏狀態嗎？';
         $id('sixdoorsToggleBody').innerHTML = sixdoorsToggleTarget
-          ? '開啟後，<strong>全體訪客與攤主</strong>都會在導覽列（場館地圖右側）看到「行前準備」並可瀏覽暖心追星公約、出發前檢查清單與行前注意事項；；但<strong>僅管理員看得到此防呆開關</strong>，訪客與攤主不會看到開關。'
+          ? '開啟後，<strong>全體訪客與攤主</strong>都會在導覽列（場館地圖右側）看到「行前準備」並可瀏覽暖心追星公約、出發前檢查清單與行前注意事項；但<strong>僅管理員看得到此防呆開關</strong>，訪客與攤主不會看到開關。'
           : '關閉後，<strong>訪客與攤主將立即看不到</strong>導覽列上的「行前準備」按鈕與該頁面，僅保留管理員檢視與編輯預覽。';
         $id('sixdoorsToggleTypeWrap').classList.add('hidden');
         btn.textContent = '我了解，下一步';
@@ -7819,9 +7825,9 @@ body.farewell-preview-mode > #halfHourModal {
       updateNotifPermButtonUI();
       initServiceWorkerForPush();
       syncDateSelect();
-      initFirebaseLive();
       initMapMode();
       initSixdoorsMode();
+      initFirebaseLive();
       setAppRole('guest');
       renderTimeline();
       updateVendorUI();
@@ -7886,7 +7892,6 @@ body.farewell-preview-mode > #halfHourModal {
       setInterval(syncServerTime, 120 * 1000);
     });
   </script>
-
 <!-- =====================================================================
        票務專區模組（44區座位圖、志願序5選、6小時媒合、免密碼同裝置、7天自動下架、三階段警語與招呼語複製）
        ===================================================================== -->
@@ -7896,11 +7901,12 @@ body.farewell-preview-mode > #halfHourModal {
       const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
       const MY_TICKET_STORAGE_KEY = 'kk_my_ticket_device_v2';
       const MY_TICKET_COOKIE_NAME = 'kk_my_ticket_dev_v2';
+      const TICKETS_LIVE_CACHE_KEY = 'kk_tickets_live_cache_v1';
       const DEMO_TICKETS_KEY = 'kk_demo_tickets_v2';
       const DEMO_MATCHES_KEY = 'kk_demo_matches_v2';
       const DEMO_BLACKLIST_KEY = 'kk_demo_blacklist_v2';
 
-// 林口體育館座位圖（VIP 依序號分為 6 區 + 看台 38 區，共 44 區）
+      // 林口體育館座位圖（VIP 依序號分為 6 區 + 看台 38 區，共 44 區）
       const SEAT_ZONES = [
         // VIP A (6980) — 依序號前／中／後切分
         { id: 'VIP A 500前',  group: 'VIP', prices: [6980], rangeHint: '1~500號',   fill: '#38bdf8', shape: 'polygon', pts: '232,78 268,78 268,108 250,126 280,156 232,156', lx: 250, ly: 93,  bx: 246, by: 140, labelLines: ['VIP A', '500前'] },
@@ -7959,7 +7965,7 @@ body.farewell-preview-mode > #halfHourModal {
       const ZONE_BY_ID = Object.fromEntries(SEAT_ZONES.map(z => [z.id, z]));
 
       // 大類／票價區志願選項（搭配 44 區共可選 5 個志願序）
-	  const MACRO_WISH_OPTIONS = [
+      const MACRO_WISH_OPTIONS = [
         { id: '不限區域', label: '不限區域' },
         { id: 'VIP全區', label: 'VIP全區' },
         { id: 'VIP A全區', label: 'VIP A全區' },
@@ -7994,7 +8000,12 @@ body.farewell-preview-mode > #halfHourModal {
           </a>
         </div>`;
 
-	　let TICKETS_PUBLIC = [];
+      let TICKETS_PUBLIC = [];
+      let ticketsHasLoadedOnce = false;
+      let ticketsIsLoading = false;
+      let ticketsLoadError = false;
+      let ticketsFetchInFlight = null;
+      let ticketsRetryTimer = null;
       let TICKETS_PRIVATE_ADMIN = {};
       let TICKET_BLACKLIST = [];
       let TICKET_MATCHES_ADMIN = [];
@@ -8293,22 +8304,98 @@ body.farewell-preview-mode > #halfHourModal {
         el.value = cur ? `${cur}、${txt}` : txt;
       };
 
-      // ---------- 資料讀取（第一階段公開池 ／ 個人收件匣） ----------
-      async function fetchPublicTickets() {
-        if (DEMO_MODE || !backendReady) {
+      // ---------- 資料讀取（第一階段公開池 ／ 本機快取 ／ Firebase 等待與重試 ／ 個人收件匣） ----------
+      function loadPublicTicketsFromCache() {
+        try {
+          const raw = localStorage.getItem(TICKETS_LIVE_CACHE_KEY);
+          if (!raw) return false;
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.items)) {
+            TICKETS_PUBLIC = parsed.items;
+            return parsed.items.length > 0;
+          }
+        } catch (e) {}
+        return false;
+      }
+
+      function savePublicTicketsToCache(list) {
+        try {
+          localStorage.setItem(TICKETS_LIVE_CACHE_KEY, JSON.stringify({
+            ts: Date.now(),
+            items: Array.isArray(list) ? list : []
+          }));
+        } catch (e) {}
+      }
+
+      async function fetchPublicTickets(retryCount = 0) {
+        if (ticketsRetryTimer) {
+          clearTimeout(ticketsRetryTimer);
+          ticketsRetryTimer = null;
+        }
+
+        if (DEMO_MODE) {
           try {
             TICKETS_PUBLIC = JSON.parse(localStorage.getItem(DEMO_TICKETS_KEY) || '[]');
             TICKET_BLACKLIST = JSON.parse(localStorage.getItem(DEMO_BLACKLIST_KEY) || '[]');
           } catch (e) {}
+          ticketsHasLoadedOnce = true;
+          ticketsIsLoading = false;
+          ticketsLoadError = false;
           renderTicketsZone();
           return;
         }
-        try {
-          const snap = await FB().getDoc(FB().doc(firestoreDb, 'market_public', 'tickets_live'));
-          TICKETS_PUBLIC = (snap.exists() && snap.data() && snap.data().items) ? Object.values(snap.data().items) : [];
-        } catch (e) {}
-        renderTicketsZone();
+
+        // Firebase 尚未初始化完成時顯示載入中並自動等待重試，避免誤判成「尚無票單」
+        if (!backendReady || !firestoreDb || !window.FirebaseSDK) {
+          ticketsIsLoading = true;
+          ticketsLoadError = false;
+          renderTicketsZone();
+          if (retryCount < 15) {
+            ticketsRetryTimer = setTimeout(() => fetchPublicTickets(retryCount + 1), 400);
+          } else {
+            ticketsIsLoading = false;
+            ticketsLoadError = true;
+            renderTicketsZone();
+          }
+          return;
+        }
+
+        if (ticketsFetchInFlight) return ticketsFetchInFlight;
+
+        ticketsIsLoading = true;
+        ticketsLoadError = false;
+        if (!ticketsHasLoadedOnce && TICKETS_PUBLIC.length === 0) {
+          renderTicketsZone();
+        }
+
+        ticketsFetchInFlight = (async () => {
+          try {
+            const snap = await FB().getDoc(FB().doc(firestoreDb, 'market_public', 'tickets_live'));
+            const items = (snap.exists() && snap.data() && snap.data().items)
+              ? Object.values(snap.data().items)
+              : [];
+            TICKETS_PUBLIC = items;
+            ticketsHasLoadedOnce = true;
+            ticketsLoadError = false;
+            savePublicTicketsToCache(items);
+          } catch (e) {
+            ticketsLoadError = true;
+            if (retryCount < 3) {
+              ticketsRetryTimer = setTimeout(() => fetchPublicTickets(retryCount + 1), 2500 * (retryCount + 1));
+            }
+          } finally {
+            ticketsIsLoading = false;
+            ticketsFetchInFlight = null;
+            renderTicketsZone();
+          }
+        })();
+
+        return ticketsFetchInFlight;
       }
+
+      window.retryFetchPublicTickets = function () {
+        fetchPublicTickets(0);
+      };
 
       async function fetchMyTicketAndMatches(autoPopup = false) {
         if (!myTicketSession || !myTicketSession.ticketId) {
@@ -8464,6 +8551,25 @@ body.farewell-preview-mode > #halfHourModal {
         }).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
         if (filtered.length === 0) {
+          if (ticketsIsLoading && !ticketsHasLoadedOnce && TICKETS_PUBLIC.length === 0) {
+            container.innerHTML = `
+              <div class="col-span-full rounded-2xl p-8 bg-white/75 border border-slate-200 text-center text-skyBlue-600 text-xs space-y-2">
+                <i class="fa-solid fa-spinner fa-spin text-2xl"></i>
+                <p class="font-bold">正在載入最新票務資料，請稍候...</p>
+              </div>`;
+            return;
+          }
+          if (ticketsLoadError && !ticketsHasLoadedOnce && TICKETS_PUBLIC.length === 0) {
+            container.innerHTML = `
+              <div class="col-span-full rounded-2xl p-8 bg-white/75 border border-rose-200 text-center text-slate-500 text-xs space-y-2.5">
+                <i class="fa-solid fa-wifi text-2xl text-rose-400"></i>
+                <p class="font-bold text-rose-600">票務資料暫時連線失敗，尚未取得最新清單</p>
+                <button type="button" onclick="retryFetchPublicTickets()" class="px-4 py-2 rounded-xl bg-skyBlue-500 hover:bg-skyBlue-600 text-white font-bold text-xs shadow-xs transition">
+                  <i class="fa-solid fa-arrows-rotate mr-1"></i>點此重新載入
+                </button>
+              </div>`;
+            return;
+          }
           container.innerHTML = `
             <div class="col-span-full rounded-2xl p-8 bg-white/75 border border-slate-200 text-center text-slate-400 text-xs space-y-1">
               <i class="fa-solid fa-ticket text-2xl text-slate-300 mb-1"></i>
@@ -8586,7 +8692,7 @@ body.farewell-preview-mode > #halfHourModal {
         const remark = (document.getElementById('tkRemark').value || '').trim();
         const igHandle = normalizeIg(document.getElementById('tkIgHandle').value);
         const email = (document.getElementById('tkEmail').value || '').trim().toLowerCase();
-	const snsEl = document.getElementById('tkSnsPostUrl');
+        const snsEl = document.getElementById('tkSnsPostUrl');
         const pubEl = document.getElementById('tkIsPostPublic');
         const snsRaw = snsEl ? (snsEl.value || '').trim() : '';
         const isPostPublic = pubEl ? pubEl.checked : false;
@@ -8688,7 +8794,7 @@ body.farewell-preview-mode > #halfHourModal {
         saveMyTicketSession({ ticketId, email, deviceKeyHash, nickname });
         closeTicketSubmitModal();
         showToast('✅ 已投稿並記住此裝置！將於下個 6 小時節點（03/09/15/21）自動依志願序媒合。');
-        await fetchPublicTickets();
+        await fetchPublicTickets(0);
         await fetchMyTicketAndMatches(false);
       };
 
@@ -8784,7 +8890,7 @@ body.farewell-preview-mode > #halfHourModal {
         updateMatchNotificationBadges();
         closeMyTicketModal();
         showToast('已手動下架您的票單！');
-        await fetchPublicTickets();
+        await fetchPublicTickets(0);
       };
 
       // ---------- 第三階段：自動生成預設招呼訊息 ----------
@@ -8892,7 +8998,8 @@ body.farewell-preview-mode > #halfHourModal {
               ${REPORT_BTNS_HTML}
             </div>
           </div>` : '';
-	// 第二階段卡片（最多擇 3 筆同意）
+
+        // 第二階段卡片（最多擇 3 筆同意）
         const stage2Html = stage2List.length > 0 ? `
           <div class="space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-1">
@@ -9022,7 +9129,7 @@ body.farewell-preview-mode > #halfHourModal {
         if (stillHas) openTicketMatchModal(); else closeTicketMatchModal();
       };
 
-     // ---------- 管理者控台：子頁籤切換（創作者審核 / 票務巡邏） ----------
+      // ---------- 管理者控台：子頁籤切換（創作者審核 / 票務巡邏） ----------
       window.switchAdminSubTab = function (sub) {
         adminSubTab = sub === 'tickets' ? 'tickets' : 'vendors';
         const pVendors = document.getElementById('adminSubPanel-vendors');
@@ -9306,7 +9413,7 @@ body.farewell-preview-mode > #halfHourModal {
           localStorage.setItem(DEMO_TICKETS_KEY, JSON.stringify(list));
         }
         showToast(banUser ? '已列入黑名單並下架該票單！' : '已下架該票單！');
-        await fetchPublicTickets();
+        await fetchPublicTickets(0);
         renderAdminTicketsPanel();
       };
 
@@ -9340,21 +9447,21 @@ body.farewell-preview-mode > #halfHourModal {
         const wRes = await callTicketWorker('/tickets/admin-action', { action: 'run_match_now' }, idToken);
         if (wRes && wRes.ok && wRes.data.ok) {
           showToast(`雲端媒合執行完成：新媒合 ${wRes.data.matchedCount || 0} 筆、解鎖 ${wRes.data.revealedCount || 0} 筆！`);
-          await fetchPublicTickets();
-    renderAdminTicketsPanel();
-    return;
-  }
-  console.error('[adminRunTicketMatchNow failed]', wRes);
-  const errDetail = (wRes && wRes.data && wRes.data.error) || (wRes && wRes.error) || (wRes && `HTTP ${wRes.status}`) || '無回應 / CORS 被擋';
-  showToast(`執行失敗：${errDetail}`);
-};
+          await fetchPublicTickets(0);
+          renderAdminTicketsPanel();
+          return;
+        }
+        console.error('[adminRunTicketMatchNow failed]', wRes);
+        const errDetail = (wRes && wRes.data && wRes.data.error) || (wRes && wRes.error) || (wRes && `HTTP ${wRes.status}`) || '無回應 / CORS 被擋';
+        showToast(`執行失敗：${errDetail}`);
+      };
 
       // ---------- 掛鉤既有生命週期（先投稿後開推播自動補綁 FCM Token） ----------
       const _origSelectTab = window.selectTab;
       window.selectTab = function (tab) {
         _origSelectTab(tab);
         if (tab === 'tickets') {
-          fetchPublicTickets();
+          fetchPublicTickets(0);
           fetchMyTicketAndMatches(true);
         } else if (tab === 'admin' && currentRole === 'admin') {
           renderAdminTicketsPanel();
@@ -9385,19 +9492,31 @@ body.farewell-preview-mode > #halfHourModal {
         if (cd) cd.innerText = formatHMSLeft(info.nextMs - Date.now());
       }
 
-      document.addEventListener('DOMContentLoaded', function () {
+      function initTicketsModule() {
         loadMyTicketSession();
+        loadPublicTicketsFromCache();
         updateCycleCountdownUI();
+        renderTicketsZone();
         setInterval(updateCycleCountdownUI, 1000);
-        setTimeout(() => {
-          fetchPublicTickets();
-          fetchMyTicketAndMatches(true);
-        }, 1200);
-      });
+        fetchPublicTickets(0);
+        fetchMyTicketAndMatches(true);
+
+        window.addEventListener('online', () => fetchPublicTickets(0));
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden && activeTab === 'tickets') {
+            fetchPublicTickets(0);
+          }
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initTicketsModule);
+      } else {
+        initTicketsModule();
+      }
     })();
   </script>
-
-  <!-- 林口體育館 3D 場外互動地圖模組（校門、噴水池圓環車道與體育館大門／東側／北側入口 | From @onedoor_boice_0820） -->
+<!-- 林口體育館 3D 場外互動地圖模組（校門、噴水池圓環車道與體育館大門／東側／北側入口 | From @onedoor_boice_0820） -->
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -10539,8 +10658,6 @@ body.farewell-preview-mode > #halfHourModal {
         y: 1.15, w: 16, h: 5.5, badgeText: '入', badgeBg: '#facc15', badgeColor: '#1e293b'
       });
 
-
-
       // 9. 校園行道樹
       const trunkGeo = new THREE.CylinderGeometry(0.6, 0.85, 3.4, 7);
       const trunkMat = new THREE.MeshStandardMaterial({ color: 0x7c4a21, roughness: 0.9 });
@@ -10883,7 +11000,6 @@ body.farewell-preview-mode > #halfHourModal {
       onShow();
     }
   </script>
-</body>
 <!-- ===================================================================
        1/10 22:00 刪除倒數公告＋祝福彈窗 & 1/18 00:00 全站謝幕接管＋雲端彈幕模組
        測試方式：
@@ -11306,14 +11422,20 @@ body.farewell-preview-mode > #halfHourModal {
         }
       }
 
-      document.addEventListener('DOMContentLoaded', () => {
+      function initFarewellLifecycle() {
         checkLifecycle();
         setInterval(checkLifecycle, 1000);
-      });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initFarewellLifecycle);
+      } else {
+        initFarewellLifecycle();
+      }
     })();
   </script>
 
-<!-- ===================================================================
+  <!-- ===================================================================
        行前準備：出發前檢查清單（localStorage 本機快取儲存 + 四種專屬慶祝特效）
        =================================================================== -->
   <script>
@@ -11321,58 +11443,58 @@ body.farewell-preview-mode > #halfHourModal {
       const STORAGE_KEY = 'kk_sixdoors_checklist_v1';
 
       const CATEGORIES = [
-        { key: '樂園大門', icon: 'fa-solid fa-door-open',       desc: '沒帶會影響入場或應援的核心必備' },
-        { key: '建議攜帶', icon: 'fa-solid fa-bag-shopping',    desc: '提升林口一月排隊舒適度＆應援戰力' },
-        { key: '三日穿搭', icon: 'fa-solid fa-shirt',           desc: '依參加場次確認 Dress Code 配色' },
-        { key: '過夜必備', icon: 'fa-solid fa-moon',            desc: '住宿／連看多日適用裝備' }
+        { key: '樂園大門', icon: 'fa-solid fa-door-open',    desc: '沒帶會影響入場或應援的核心必備' },
+        { key: '建議攜帶', icon: 'fa-solid fa-bag-shopping', desc: '提升林口一月排隊舒適度＆應援戰力' },
+        { key: '三日穿搭', icon: 'fa-solid fa-shirt',        desc: '依參加場次確認 Dress Code 配色' },
+        { key: '過夜必備', icon: 'fa-solid fa-moon',         desc: '住宿／連看多日適用裝備' }
       ];
 
       const CHECKLIST_ITEMS = [
         // 樂園大門（12 項）
-        { id: 'gate_1',  category: '樂園大門', label: '實體門票',                 sub: '確認票券完整無損，收進票夾或硬卡套' },
-        { id: 'gate_2',  category: '樂園大門', label: '官方會員卡',       sub: '如主辦公告有 ZONE 卡需領取時才需要' },
-        { id: 'gate_3',  category: '樂園大門', label: '身分證件正本',             sub: '如主辦公告有 ZONE 卡需領取時才需要' },
-        { id: 'gate_4',  category: '樂園大門', label: '官方手燈',                 sub: '出發前先測試藍牙連線與燈光是否正常' },
+        { id: 'gate_1',  category: '樂園大門', label: '實體門票',                    sub: '確認票券完整無損，收進票夾或硬卡套' },
+        { id: 'gate_2',  category: '樂園大門', label: '官方會員卡',                  sub: '如主辦公告有 ZONE 卡需領取時才需要' },
+        { id: 'gate_3',  category: '樂園大門', label: '身分證件正本',                sub: '如主辦公告有 ZONE 卡需領取時才需要' },
+        { id: 'gate_4',  category: '樂園大門', label: '官方手燈',                    sub: '出發前先測試藍牙連線與燈光是否正常' },
         { id: 'gate_5',  category: '樂園大門', label: '全新鹼性電池（AAA 4號電池）', sub: '建議帶兩組以上，勿用碳鋅電池' },
-        { id: 'gate_6',  category: '樂園大門', label: '手燈收納袋／防撞包',       sub: '散場擠車時保護手燈頭不被壓裂' },
-        { id: 'gate_7',  category: '樂園大門', label: '手機',                     sub: '出發前清出足夠拍照錄影的儲存空間' },
-        { id: 'gate_8',  category: '樂園大門', label: '行動電源',                 sub: '建議 10000mAh 以上' },
-        { id: 'gate_9',  category: '樂園大門', label: '輕便隨身包包',             sub: '林口體育館多數活動限 37 × 25 × 11.5 cm 以內' },
-        { id: 'gate_10', category: '樂園大門', label: '防風保暖外套',             sub: '林口風大，內搭薄長袖方便進場熱了脫' },
-        { id: 'gate_11', category: '樂園大門', label: '好穿的鞋',                 sub: '適合久站與排隊的運動鞋或休閒鞋' },
-        { id: 'gate_12', category: '樂園大門', label: '現金＆悠遊卡／一卡通',     sub: '交通卡先儲值好，散場搭機捷免排隊加值' },
+        { id: 'gate_6',  category: '樂園大門', label: '手燈收納袋／防撞包',          sub: '散場擠車時保護手燈頭不被壓裂' },
+        { id: 'gate_7',  category: '樂園大門', label: '手機',                        sub: '出發前清出足夠拍照錄影的儲存空間' },
+        { id: 'gate_8',  category: '樂園大門', label: '行動電源',                    sub: '建議 10000mAh 以上' },
+        { id: 'gate_9',  category: '樂園大門', label: '輕便隨身包包',                sub: '林口體育館多數活動限 37 × 25 × 11.5 cm 以內' },
+        { id: 'gate_10', category: '樂園大門', label: '防風保暖外套',                sub: '林口風大，內搭薄長袖方便進場熱了脫' },
+        { id: 'gate_11', category: '樂園大門', label: '好穿的鞋',                    sub: '適合久站與排隊的運動鞋或休閒鞋' },
+        { id: 'gate_12', category: '樂園大門', label: '現金＆悠遊卡／一卡通',        sub: '交通卡先儲值好，散場搭機捷免排隊加值' },
 
         // 建議攜帶（15 項）
-        { id: 'rec_1',   category: '建議攜帶', label: '暖暖包（手握式／貼式）',   sub: '林口體感溫度低，戶外排隊抗寒必備' },
-        { id: 'rec_2',   category: '建議攜帶', label: '圍巾／毛帽／薄手套',       sub: '防風護頭頸，進場後可收進購物袋' },
-        { id: 'rec_3',   category: '建議攜帶', label: '小型摺疊傘／輕便雨衣',     sub: '林口冬季易飄細雨，場館禁帶長柄直傘' },
-        { id: 'rec_4',   category: '建議攜帶', label: '手燈掛繩',                 sub: '避免甩飛，也能空出雙手拍手或舉手幅' },
-        { id: 'rec_5',   category: '建議攜帶', label: '手機掛繩',                 sub: '舉手燈同時拍照更安心、防滑落' },
-        { id: 'rec_6',   category: '建議攜帶', label: '硬卡套／卡膜',       sub: '保護ZONE小卡或創作者應援物不折角' },
-        { id: 'rec_7',   category: '建議攜帶', label: '資料夾（A4 或 B5）',       sub: '收納現場發放的紙本手幅、明信片不壓皺' },
-        { id: 'rec_8',   category: '建議攜帶', label: '輕便摺疊購物袋',           sub: '裝周邊、創作者應援物及脫下的厚外套超好用' },
-        { id: 'rec_9',   category: '建議攜帶', label: '蜂蜜蛋糕／麻糬',           sub: '防頻尿神物，記得在進場安檢前吃完' },
-        { id: 'rec_10',  category: '建議攜帶', label: '水',                       sub: '場館多禁帶金屬保溫瓶與含糖飲料' },
-        { id: 'rec_11',  category: '建議攜帶', label: '喉糖',                     sub: '喊應援潤喉救援' },
-        { id: 'rec_12',  category: '建議攜帶', label: '護唇膏＆護手霜',           sub: '一月乾冷防乾裂' },
-        { id: 'rec_13',  category: '建議攜帶', label: '隨身包衛生紙＆濕紙巾',     sub: '場館廁所常缺紙，擦手也方便' },
-        { id: 'rec_14',  category: '建議攜帶', label: '個人常備藥品＆OK 繃',      sub: '止痛藥防吹風頭痛、OK 繃防磨腳' },
-		{ id: 'rec_15',  category: '建議攜帶', label: '小卡/娃娃/手幅/大扇',      sub: '場內外拍照必備好物' },
+        { id: 'rec_1',   category: '建議攜帶', label: '小卡/娃娃/手幅/大扇',      sub: '場內外拍照必備好物林口體感溫度低，戶外排隊抗寒必備' },
+        { id: 'rec_2',   category: '建議攜帶', label: '圍巾／毛帽／薄手套',          sub: '防風護頭頸，進場後可收進購物袋' },
+        { id: 'rec_3',   category: '建議攜帶', label: '小型摺疊傘／輕便雨衣',        sub: '林口冬季易飄細雨，場館禁帶長柄直傘' },
+        { id: 'rec_4',   category: '建議攜帶', label: '手燈掛繩',                    sub: '避免甩飛，也能空出雙手拍手或舉手幅' },
+        { id: 'rec_5',   category: '建議攜帶', label: '手機掛繩',                    sub: '舉手燈同時拍照更安心、防滑落' },
+        { id: 'rec_6',   category: '建議攜帶', label: '硬卡套／卡膜',                sub: '保護ZONE小卡或創作者應援物不折角' },
+        { id: 'rec_7',   category: '建議攜帶', label: '資料夾（A4 或 B5）',          sub: '收納現場發放的紙本手幅、明信片不壓皺' },
+        { id: 'rec_8',   category: '建議攜帶', label: '輕便摺疊購物袋',              sub: '裝周邊、創作者應援物及脫下的厚外套超好用' },
+        { id: 'rec_9',   category: '建議攜帶', label: '蜂蜜蛋糕／麻糬',              sub: '防頻尿神物，記得在進場安檢前吃完' },
+        { id: 'rec_10',  category: '建議攜帶', label: '水',                          sub: '場館多禁帶金屬保溫瓶與含糖飲料' },
+        { id: 'rec_11',  category: '建議攜帶', label: '喉糖',                        sub: '喊應援潤喉救援' },
+        { id: 'rec_12',  category: '建議攜帶', label: '護唇膏＆護手霜',              sub: '一月乾冷防乾裂' },
+        { id: 'rec_13',  category: '建議攜帶', label: '隨身包衛生紙＆濕紙巾',        sub: '場館廁所常缺紙，擦手也方便' },
+        { id: 'rec_14',  category: '建議攜帶', label: '個人常備藥品＆OK 繃',         sub: '止痛藥防吹風頭痛、OK 繃防磨腳' },
+        { id: 'rec_15',  category: '建議攜帶', label: '暖暖包（手握式／貼式）',         sub: '林口體感溫度低，戶外排隊抗寒必備' },
 
         // 三日穿搭（3 項）
-        { id: 'dc_1',    category: '三日穿搭', label: 'DAY 1｜白／天藍',          sub: '確認當日上衣、下身、外套或圍巾／毛帽等配件配色（進場可脫外套建議內搭也符合色系）' },
-        { id: 'dc_2',    category: '三日穿搭', label: 'DAY 2｜黑／白／灰',        sub: '確認當日黑白灰單品與層次搭配（兼顧場外防風保暖與場內活動度）' },
-        { id: 'dc_3',    category: '三日穿搭', label: 'DAY 3｜藍色系',            sub: '確認當日深藍、淺藍、丹寧或藍色系配件搭配' },
+        { id: 'dc_1',    category: '三日穿搭', label: 'DAY 1｜白／天藍',             sub: '確認當日上衣、下身、外套或圍巾／毛帽等配件配色（進場可脫外套建議內搭也符合色系）' },
+        { id: 'dc_2',    category: '三日穿搭', label: 'DAY 2｜黑／白／灰',           sub: '確認當日黑白灰單品與層次搭配（兼顧場外防風保暖與場內活動度）' },
+        { id: 'dc_3',    category: '三日穿搭', label: 'DAY 3｜藍色系',               sub: '確認當日深藍、淺藍、丹寧或藍色系配件搭配' },
 
         // 過夜必備（8 項）
-        { id: 'stay_1',  category: '過夜必備', label: '隔日換洗衣物',             sub: '同樣建議防風外搭＋好活動內搭' },
-        { id: 'stay_2',  category: '過夜必備', label: '貼身衣物＆襪子',           sub: '可多帶一雙厚襪子提升腳底舒適度' },
-        { id: 'stay_3',  category: '過夜必備', label: '輕便睡衣',                 sub: '部分旅宿不提供睡衣' },
-        { id: 'stay_4',  category: '過夜必備', label: '盥洗卸妝用品',             sub: '旅宿多不再主動提供一次性備品，務必自備' },
-        { id: 'stay_5',  category: '過夜必備', label: '生理用品',                 sub: '預備衛生棉／護墊以防作息改變提早報到' },
-        { id: 'stay_6',  category: '過夜必備', label: '保養化妝包',               sub: '保濕保養品、化妝品、卸妝棉、髮飾' },
-        { id: 'stay_7',  category: '過夜必備', label: '充電線＆充電頭',           sub: '晚上幫手機與行動電源回血' },
-        { id: 'stay_8',  category: '過夜必備', label: '休足時間／痠痛貼布',       sub: '睡前貼小腿與腳底，隔天繼續戰' }
+        { id: 'stay_1',  category: '過夜必備', label: '隔日換洗衣物',                sub: '同樣建議防風外搭＋好活動內搭' },
+        { id: 'stay_2',  category: '過夜必備', label: '貼身衣物＆襪子',              sub: '可多帶一雙厚襪子提升腳底舒適度' },
+        { id: 'stay_3',  category: '過夜必備', label: '輕便睡衣',                    sub: '部分旅宿不提供睡衣' },
+        { id: 'stay_4',  category: '過夜必備', label: '盥洗卸妝用品',                sub: '旅宿多不再主動提供一次性備品，務必自備' },
+        { id: 'stay_5',  category: '過夜必備', label: '生理用品',                    sub: '預備衛生棉／護墊以防作息改變提早報到' },
+        { id: 'stay_6',  category: '過夜必備', label: '保養化妝包',                  sub: '保濕保養品、化妝品、卸妝棉、髮飾' },
+        { id: 'stay_7',  category: '過夜必備', label: '充電線＆充電頭',              sub: '晚上幫手機與行動電源回血' },
+        { id: 'stay_8',  category: '過夜必備', label: '休足時間／痠痛貼布',          sub: '睡前貼小腿與腳底，隔天繼續戰' }
       ];
 
       let activeCategory = '樂園大門';
@@ -11538,7 +11660,7 @@ body.farewell-preview-mode > #halfHourModal {
               ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100/70'
               : 'bg-white/90 text-slate-700 border-slate-200 hover:border-skyBlue-300');
           return `
-            <button type="button" data-sd-cat="${escHtml(cat.key)}" onclick="switchSixdoorsChecklistTab(this.dataset.sdCat)" class="px-2.5 py-2 rounded-2xl border font-bold text-xs transition flex items-center justify-between gap-1.5">
+            <button type="button" data-sd-cat="${escHtml(cat.key)}" onclick="switchSixdoorsChecklistTab(this.dataset.sdCat)" class="${cls} px-2.5 py-2 rounded-2xl border font-bold text-xs transition flex items-center justify-between gap-1.5">
               <span class="flex items-center space-x-1.5 truncate">
                 <i class="${cat.icon} text-[11px] flex-shrink-0"></i>
                 <span class="truncate">${escHtml(cat.key)}</span>
@@ -11636,11 +11758,18 @@ body.farewell-preview-mode > #halfHourModal {
         }
       };
 
-      document.addEventListener('DOMContentLoaded', () => {
+      function initSixdoorsChecklist() {
         loadState();
         renderChecklist();
-      });
+      }
+      window.renderSixdoorsChecklist = initSixdoorsChecklist;
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initSixdoorsChecklist);
+      } else {
+        initSixdoorsChecklist();
+      }
     })();
-  </script>	
-	
+  </script>
+</body>
 </html>
