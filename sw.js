@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kk-market-pwa-v3';
+const CACHE_NAME = 'kk-market-pwa-v4.1-with-tickets';
 const APP_SHELL = [
   './',
   './index.html',
