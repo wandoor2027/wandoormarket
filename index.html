@@ -7842,32 +7842,50 @@ body.farewell-preview-mode > #halfHourModal {
         }
       });
 
-      // SW → 頁面：通知被點擊 或 前景收到 FCM 推播（顯示橫幅與去重，不額外拉取 Firestore）
+      // SW → 頁面：通知被點擊 或 前景收到 FCM 推播（同時支援攤主提醒與票務媒合通知）
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.addEventListener('message', (ev) => {
           if (!ev.data) return;
-          if (ev.data.type === 'notif-click' && ev.data.uid) {
-            pendingJump = { uid: ev.data.uid, alertType: ev.data.alertType };
-          } else if (ev.data.type === 'fcm-push-received' && ev.data.uid) {
-            const { uid, alertType, dayKey, body } = ev.data;
-            const dKey = dayKey || currentSimDate;
-            if (alertType === 'ended') notifiedSessions[`${dKey}_ended_${uid}`] = true;
-            else if (alertType === 'preparing' || alertType === 'started') notifiedSessions[`${dKey}_start_${uid}`] = true;
-            const v = VENDORS_LIST.find(x => x.uid === uid);
-            if (v && !document.hidden) {
-              const copy = { ...v };
-              if (alertType === 'location_update' && body) {
-                const m = String(body).match(/最新位置：(.+)/);
-                if (m) copy.locationText = m[1].trim();
+          if (ev.data.type === 'notif-click') {
+            if (ev.data.isTicket || ev.data.tab === 'tickets') {
+              selectTab('tickets');
+            } else if (ev.data.uid) {
+              pendingJump = { uid: ev.data.uid, alertType: ev.data.alertType };
+            }
+          } else if (ev.data.type === 'fcm-push-received') {
+            if (ev.data.isTicket || ev.data.tab === 'tickets') {
+              if (!document.hidden) {
+                showToast(ev.data.title || '🎫 您有新的票務媒合通知！');
+                if (activeTab === 'tickets') selectTab('tickets');
               }
-              triggerFiveMinAlert(copy, alertType || 'preparing', true);
+              return;
+            }
+            if (ev.data.uid) {
+              const { uid, alertType, dayKey, body } = ev.data;
+              const dKey = dayKey || currentSimDate;
+              if (alertType === 'ended') notifiedSessions[`${dKey}_ended_${uid}`] = true;
+              else if (alertType === 'preparing' || alertType === 'started') notifiedSessions[`${dKey}_start_${uid}`] = true;
+              const v = VENDORS_LIST.find(x => x.uid === uid);
+              if (v && !document.hidden) {
+                const copy = { ...v };
+                if (alertType === 'location_update' && body) {
+                  const m = String(body).match(/最新位置：(.+)/);
+                  if (m) copy.locationText = m[1].trim();
+                }
+                triggerFiveMinAlert(copy, alertType || 'preparing', true);
+              }
             }
           }
         });
       }
 
-      // 冷啟動：從 #jump=uid&t=type 進來
+      // 冷啟動：從 #tab=tickets 或 #jump=uid&t=type 進來
       (function readJumpHash() {
+        if (location.hash === '#tab=tickets') {
+          history.replaceState(null, '', location.pathname + location.search);
+          setTimeout(() => selectTab('tickets'), 150);
+          return;
+        }
         const m = location.hash.match(/^#jump=([^&]+)&t=(\w*)/);
         if (m) {
           pendingJump = { uid: decodeURIComponent(m[1]), alertType: m[2] || 'preparing' };
