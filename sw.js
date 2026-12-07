@@ -11,7 +11,9 @@ const APP_SHELL = [
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => Promise.allSettled(APP_SHELL.map((u) => cache.add(u))))
+      .then((cache) => Promise.allSettled(
+        APP_SHELL.map((u) => cache.add(new Request(u, { cache: 'reload' })))
+      ))
       .then(() => self.skipWaiting())
   );
 });
@@ -33,10 +35,10 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return;
   if (url.searchParams.has('t')) return;
 
-  // 頁面導覽：網路優先，斷網時回退至快取的 index.html
+  // 頁面導覽：網路優先並向伺服器驗證最新版本，斷網時回退至快取的 index.html
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req)
+      fetch(req.url, { cache: 'no-cache' })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
@@ -52,7 +54,7 @@ self.addEventListener('fetch', (e) => {
   // manifest.json：網路優先，確保名稱或圖示更新後立刻生效
   if (/manifest\.json$/i.test(url.pathname)) {
     e.respondWith(
-      fetch(req)
+      fetch(req.url, { cache: 'no-cache' })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
@@ -82,7 +84,7 @@ self.addEventListener('fetch', (e) => {
   }
 });
 
-// 背景推播接收（支援 FCM HTTP v1 data-only 與 notification payload，即使關掉網頁仍會彈出系統通知）
+// 背景推播接收（支援攤主通知＋票務媒合推播，支援 FCM HTTP v1 data-only 與 notification payload）
 self.addEventListener('push', (e) => {
   if (!e.data) return;
   let payload = {};
@@ -93,12 +95,33 @@ self.addEventListener('push', (e) => {
   }
   const n = payload.notification || {};
   const d = payload.data || {};
-  const title = d.title || n.title || '🏠 最愛攤主狀態更新';
-  const body = d.body || n.body || '您關注的攤主已更新發放狀態，點擊查看位置！';
+  const title = d.title || n.title || '🏠 小門應援市集通知';
+  const body = d.body || n.body || '您有新的狀態更新，點擊查看！';
   const uid = d.uid || d.vendorId || '';
-  const alertType = d.alertType || 'preparing';
+  const alertType = d.alertType || d.type || 'preparing';
   const dayKey = d.dayKey || '';
-  const tag = d.tag || (uid ? `kk-fav-${dayKey}-${uid}-${alertType}` : 'kk-market-push');
+
+  // 自動判斷是否為票務媒合／解鎖推播
+  const isTicket =
+    d.tab === 'tickets' ||
+    d.category === 'ticket' ||
+    Boolean(d.ticketId || d.matchId) ||
+    /ticket|match|reveal/i.test(String(d.type || d.alertType || d.tag || '')) ||
+    /媒合|票務|解鎖/.test(`${title} ${body}`);
+
+  const tag = d.tag || (isTicket
+    ? `kk-ticket-${d.matchId || d.ticketId || 'match'}`
+    : (uid ? `kk-fav-${dayKey}-${uid}-${alertType}` : 'kk-market-push'));
+
+  const notifData = {
+    uid,
+    alertType,
+    dayKey,
+    isTicket,
+    tab: isTicket ? 'tickets' : (d.tab || ''),
+    ticketId: d.ticketId || '',
+    matchId: d.matchId || ''
+  };
 
   e.waitUntil((async () => {
     // 務必呼叫 showNotification（iOS 16.4+ Safari PWA 強制規定每次 push 皆須顯示通知）
@@ -109,14 +132,14 @@ self.addEventListener('push', (e) => {
       tag,
       renotify: true,
       vibrate: [200, 100, 200],
-      data: { uid, alertType, dayKey }
+      data: notifData
     });
 
-    // 若前景已有開啟本頁，同步告知頁面顯示置頂橫幅並避免重複本地通知（不觸發額外 Firestore 讀取）
+    // 若前景已有開啟本頁，同步告知頁面更新或顯示提示（不觸發額外 Firestore 讀取）
     const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of list) {
       if (c.url.startsWith(self.registration.scope)) {
-        c.postMessage({ type: 'fcm-push-received', uid, alertType, dayKey, title, body });
+        c.postMessage({ type: 'fcm-push-received', ...notifData, title, body });
       }
     }
   })());
@@ -125,6 +148,8 @@ self.addEventListener('push', (e) => {
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   const data = e.notification.data || {};
+  const isTicket = Boolean(data.isTicket || data.tab === 'tickets');
+
   e.waitUntil((async () => {
     const scope = self.registration.scope;
     const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
@@ -133,7 +158,20 @@ self.addEventListener('notificationclick', (e) => {
 
     if (target) {
       await target.focus();
-      target.postMessage({ type: 'notif-click', uid: data.uid, alertType: data.alertType });
+      target.postMessage({
+        type: 'notif-click',
+        uid: data.uid || '',
+        alertType: data.alertType || '',
+        isTicket,
+        tab: isTicket ? 'tickets' : (data.tab || ''),
+        ticketId: data.ticketId || '',
+        matchId: data.matchId || ''
+      });
+      return;
+    }
+
+    if (isTicket) {
+      await self.clients.openWindow(scope + '#tab=tickets');
       return;
     }
     const q = data.uid ? `#jump=${encodeURIComponent(data.uid)}&t=${data.alertType || ''}` : '';
