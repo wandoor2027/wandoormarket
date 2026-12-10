@@ -2,7 +2,7 @@
 <!-- =========================================================================
      Project: KNOCK！KNOCK！ 小門應援市集
      Author: From @onedoor_boice_0820
-     Version: V2026.12.07
+     Version: V2026.12.10
      Notice: 該網站由 @onedoor_boice_0820 維護，非官方正式應援團隊維護。
      ========================================================================= -->
 <html lang="zh-TW" data-author="From @onedoor_boice_0820">
@@ -1888,35 +1888,9 @@ body.farewell-preview-mode > #halfHourModal {
 
     <!-- ===================================================================
          頁籤：行前準備（暖心追星公約 + 出發前檢查清單 + 其他行前注意事項 + 林口體育館導航）
-         預設隱藏，僅管理員可見並可透過最上方防呆開關切換全域公開
          =================================================================== -->
     <section id="tab-sixdoors" class="tab-content hidden">
       <div class="space-y-4 mb-4">
-        <!-- 管理員專屬：全域公開防呆開關（僅管理員可見；全域公開後訪客與攤主亦不會看到此開關） -->
-        <div id="sixdoorsAdminBar" class="hidden glass-panel rounded-3xl p-3.5 sm:p-4 border-rose-200 bg-rose-50/70 shadow-sm">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-start space-x-2.5 min-w-0">
-              <div class="w-9 h-9 rounded-xl bg-rose-100 border border-rose-200 text-rose-600 flex items-center justify-center flex-shrink-0 mt-0.5">
-                <i class="fa-solid fa-shield-halved text-sm"></i>
-              </div>
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="text-xs sm:text-sm font-black text-rose-800">管理員專屬・行前準備頁面防呆開關</span>
-                  <span id="sixdoorsStatusBadge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
-                    <i class="fa-solid fa-eye-slash mr-1"></i>目前：隱藏中（僅管理員可見）
-                  </span>
-                </div>
-                <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">
-                  開啟後，<strong>全域訪客與攤主</strong>皆可於導覽列看到「行前準備」並瀏覽本頁內容，但<strong>看不到此開關區塊</strong>。切換須經過兩道防呆確認。
-                </p>
-              </div>
-            </div>
-            <button type="button" id="btnToggleSixdoors" onclick="openSixdoorsToggle()" class="px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs shadow-sm transition inline-flex items-center justify-center space-x-1.5 whitespace-nowrap flex-shrink-0">
-              <i id="sixdoorsToggleBtnIcon" class="fa-solid fa-toggle-off text-sm"></i>
-              <span id="sixdoorsToggleBtnText">切換為全域公開</span>
-            </button>
-          </div>
-        </div>
         <!-- ==================== 第一區塊：ONEDOOR 暖心追星公約（海龜式追星 × 拒絕私生） ==================== -->
         <div class="glass-panel rounded-3xl p-4 sm:p-5 border-rose-200 bg-rose-50/45 space-y-3.5">
           <!-- 標題與標語 -->
@@ -2379,7 +2353,7 @@ body.farewell-preview-mode > #halfHourModal {
         <span class="text-[10px] whitespace-nowrap">票務專區</span>
       </button>
 
-      <button onclick="selectTab('sixdoors')" id="nav-btn-sixdoors" class="nav-item hidden flex-col items-center text-slate-400 hover:text-slate-600 transition min-w-0 flex-1">
+      <button onclick="selectTab('sixdoors')" id="nav-btn-sixdoors" class="nav-item flex flex-col items-center text-slate-400 hover:text-slate-600 transition min-w-0 flex-1">
         <i class="fa-solid fa-door-open text-base sm:text-lg mb-0.5"></i>
         <span class="text-[10px] whitespace-nowrap">行前準備</span>
       </button>
@@ -2619,39 +2593,6 @@ body.farewell-preview-mode > #halfHourModal {
 
       <div class="mt-4 pt-2.5 border-t border-slate-200/80 text-center text-[10px] text-slate-400">
         該網站由 @onedoor_boice_0820 維護，非官方正式應援團隊維護。
-      </div>
-    </div>
-  </div>
-
-  <!-- 彈窗：管理員「行前準備」頁面公開狀態兩道防呆確認 -->
-  <div id="sixdoorsToggleModal" class="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden">
-    <div class="glass-panel w-full max-w-sm rounded-3xl p-5 border-white shadow-2xl">
-      <div class="text-[10px] font-black text-rose-600 mb-1" id="sixdoorsToggleStepLabel">第 1 / 2 道防呆確認</div>
-      <h3 class="text-base font-black text-slate-800 mb-2" id="sixdoorsToggleTitle"></h3>
-      <p class="text-xs text-slate-600 leading-relaxed mb-3" id="sixdoorsToggleBody"></p>
-      <div id="sixdoorsToggleTypeWrap" class="hidden mb-3">
-        <label class="block text-[11px] font-bold text-slate-700 mb-1" id="sixdoorsToggleInputLabel">請輸入確認字樣後才能送出：</label>
-        <input id="sixdoorsToggleInput" oninput="sixdoorsToggleCheckInput()" class="w-full bg-white rounded-xl p-2.5 border border-rose-200 text-xs text-slate-800 focus:outline-none focus:border-rose-400" autocomplete="off">
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="closeSixdoorsToggle()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">取消</button>
-        <button type="button" id="sixdoorsToggleNextBtn" onclick="sixdoorsToggleNext()" class="py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold transition">我了解，下一步</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="mapToggleModal" class="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm hidden">
-    <div class="glass-panel w-full max-w-sm rounded-3xl p-5 border-white shadow-2xl">
-      <div class="text-[10px] font-black text-rose-600 mb-1" id="mapToggleStepLabel">第 1 / 2 道確認</div>
-      <h3 class="text-base font-black text-slate-800 mb-2" id="mapToggleTitle"></h3>
-      <p class="text-xs text-slate-600 leading-relaxed mb-3" id="mapToggleBody"></p>
-      <div id="mapToggleTypeWrap" class="hidden mb-3">
-        <label class="block text-[11px] font-bold text-slate-700 mb-1">請輸入「確認切換」四個字後才能送出：</label>
-        <input id="mapToggleInput" oninput="mapToggleCheckInput()" class="w-full bg-white rounded-xl p-2.5 border border-rose-200 text-xs" autocomplete="off">
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <button onclick="closeMapToggle()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">取消</button>
-        <button id="mapToggleNextBtn" onclick="mapToggleNext()" class="py-2.5 rounded-xl bg-rose-500 text-white text-xs font-bold">我了解，下一步</button>
       </div>
     </div>
   </div>
@@ -3503,19 +3444,13 @@ body.farewell-preview-mode > #halfHourModal {
     };
 
     const ROLE_PERMISSIONS = {
-      guest: ['timeline', 'map', 'venue'],
-      vendor: ['timeline', 'map', 'venue', 'vendor'],
-      admin: ['timeline', 'map', 'venue', 'vendor', 'admin']
+      guest: ['timeline', 'map', 'venue', 'sixdoors'],
+      vendor: ['timeline', 'map', 'venue', 'sixdoors', 'vendor'],
+      admin: ['timeline', 'map', 'venue', 'sixdoors', 'vendor', 'admin']
     };
 
-    let SIXDOORS_PUBLIC = false;
-    function canAccessSixdoors(role = currentRole) {
-      return role === 'admin' || SIXDOORS_PUBLIC === true;
-    }
     function getAllowedTabs(role = currentRole) {
-      const base = [...(ROLE_PERMISSIONS[role] || ['timeline'])];
-      if (canAccessSixdoors(role) && !base.includes('sixdoors')) base.push('sixdoors');
-      return base;
+      return [...(ROLE_PERMISSIONS[role] || ['timeline'])];
     }
 
     let activeTab = 'timeline';
@@ -4860,8 +4795,7 @@ body.farewell-preview-mode > #halfHourModal {
           mapDays: MAP_DAYS,
           timeoutMode: TIMEOUT_MODE,
           stallCtl: STALL_CTL,
-          venueMapConfig: VENUE_MAP_CONFIG,
-          sixdoorsPublic: SIXDOORS_PUBLIC
+          venueMapConfig: VENUE_MAP_CONFIG
         }));
       } catch (e) {}
     }
@@ -5252,9 +5186,6 @@ body.farewell-preview-mode > #halfHourModal {
       if (window.VenueMapApp && typeof window.VenueMapApp.syncRole === 'function') {
         window.VenueMapApp.syncRole();
       }
-      if (typeof syncSixdoorsUI === 'function') {
-        syncSixdoorsUI();
-      }
       const allowedTabs = getAllowedTabs(role);
       if (!allowedTabs.includes(activeTab)) {
         selectTab('timeline');
@@ -5271,10 +5202,6 @@ body.farewell-preview-mode > #halfHourModal {
       }
       if (tab === 'map' && !MAP_MODE) {
         showToast('目前為無攤位自由發放模式，未開啟攤位地圖');
-        tab = 'timeline';
-      }
-      if (tab === 'sixdoors' && !canAccessSixdoors()) {
-        showToast('此頁面目前為隱藏狀態，僅限管理員檢視');
         tab = 'timeline';
       }
       const allowedTabs = getAllowedTabs(currentRole);
@@ -7201,12 +7128,8 @@ body.farewell-preview-mode > #halfHourModal {
           window.VenueMapApp.applyConfig(VENUE_MAP_CONFIG);
         }
       }
-      if (d && typeof d.sixdoorsPublic === 'boolean') {
-        SIXDOORS_PUBLIC = d.sixdoorsPublic;
-        try { localStorage.setItem('kk_sixdoors_public', SIXDOORS_PUBLIC ? '1' : '0'); } catch (e) {}
-      }
       try { localStorage.setItem('kk_map_days', JSON.stringify(MAP_DAYS)); } catch (e) {}
-      renderMapDayRows(); syncMapMode(); syncSixdoorsUI();
+      renderMapDayRows(); syncMapMode();
     }
     function renderMapDayRows() {
       const box = $id('mapDayRows'); if (!box) return;
@@ -7653,142 +7576,6 @@ body.farewell-preview-mode > #halfHourModal {
       updateVendorUI();
       if (currentRole === 'admin') renderAdminVendorTable();
       showToast(`${day} 場次已切換為${target ? '地圖版（實體攤位）' : '自由發放版'}`);
-    }
-
-    /* ---------- 行前準備頁面：權限顯示同步與兩道防呆開關 ---------- */
-    function initSixdoorsMode() {
-      try {
-        SIXDOORS_PUBLIC = (localStorage.getItem('kk_sixdoors_public') === '1');
-      } catch (e) {
-        SIXDOORS_PUBLIC = false;
-      }
-      syncSixdoorsUI();
-    }
-
-    function syncSixdoorsUI() {
-      const navBtn = $id('nav-btn-sixdoors');
-      const adminBar = $id('sixdoorsAdminBar');
-      const statusBadge = $id('sixdoorsStatusBadge');
-      const toggleText = $id('sixdoorsToggleBtnText');
-      const toggleIcon = $id('sixdoorsToggleBtnIcon');
-      const toggleBtn = $id('btnToggleSixdoors');
-
-      const isAdmin = (currentRole === 'admin');
-      const showNav = isAdmin || SIXDOORS_PUBLIC === true;
-
-      if (navBtn) {
-        navBtn.classList.toggle('hidden', !showNav);
-        navBtn.classList.toggle('flex', showNav);
-      }
-      if (adminBar) {
-        adminBar.classList.toggle('hidden', !isAdmin);
-      }
-      if (statusBadge) {
-        if (SIXDOORS_PUBLIC) {
-          statusBadge.className = 'text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap';
-          statusBadge.innerHTML = '<i class="fa-solid fa-earth-asia mr-1"></i>目前：全域公開中（全體可見）';
-        } else {
-          statusBadge.className = 'text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap';
-          statusBadge.innerHTML = '<i class="fa-solid fa-eye-slash mr-1"></i>目前：隱藏中（僅管理員可見）';
-        }
-      }
-      if (toggleText) {
-        toggleText.textContent = SIXDOORS_PUBLIC ? '切換為隱藏（僅管理員）' : '切換為全域公開';
-      }
-      if (toggleIcon) {
-        toggleIcon.className = SIXDOORS_PUBLIC ? 'fa-solid fa-toggle-on text-sm' : 'fa-solid fa-toggle-off text-sm';
-      }
-      if (toggleBtn) {
-        toggleBtn.className = SIXDOORS_PUBLIC
-          ? 'px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-xs shadow-sm transition inline-flex items-center justify-center space-x-1.5 whitespace-nowrap flex-shrink-0'
-          : 'px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs shadow-sm transition inline-flex items-center justify-center space-x-1.5 whitespace-nowrap flex-shrink-0';
-      }
-
-      if (!showNav && activeTab === 'sixdoors') {
-        selectTab('timeline');
-      }
-    }
-
-    let sixdoorsToggleStep = 0, sixdoorsToggleTarget = false;
-    function getSixdoorsConfirmPhrase(target) {
-      return target ? '確認公開' : '確認隱藏';
-    }
-    function openSixdoorsToggle() {
-      if (currentRole !== 'admin') {
-        showToast('僅管理者可操作此開關');
-        return;
-      }
-      sixdoorsToggleTarget = !SIXDOORS_PUBLIC;
-      sixdoorsToggleStep = 1;
-      renderSixdoorsToggleStep();
-      const modal = $id('sixdoorsToggleModal');
-      if (modal) modal.classList.remove('hidden');
-    }
-    function closeSixdoorsToggle() {
-      sixdoorsToggleStep = 0;
-      const modal = $id('sixdoorsToggleModal');
-      if (modal) modal.classList.add('hidden');
-    }
-    function renderSixdoorsToggleStep() {
-      const btn = $id('sixdoorsToggleNextBtn');
-      const phrase = getSixdoorsConfirmPhrase(sixdoorsToggleTarget);
-      $id('sixdoorsToggleStepLabel').textContent = `第 ${sixdoorsToggleStep} / 2 道防呆確認`;
-      if (sixdoorsToggleStep === 1) {
-        $id('sixdoorsToggleTitle').textContent = sixdoorsToggleTarget
-          ? '要將「行前準備」頁面切換為全域公開嗎？'
-          : '要將「行前準備」頁面切換回隱藏狀態嗎？';
-        $id('sixdoorsToggleBody').innerHTML = sixdoorsToggleTarget
-          ? '開啟後，<strong>全體訪客與攤主</strong>都會在導覽列（場館地圖右側）看到「行前準備」並可瀏覽暖心追星公約、出發前檢查清單與行前注意事項；但<strong>僅管理員看得到此防呆開關</strong>，訪客與攤主不會看到開關。'
-          : '關閉後，<strong>訪客與攤主將立即看不到</strong>導覽列上的「行前準備」按鈕與該頁面，僅保留管理員檢視與編輯預覽。';
-        $id('sixdoorsToggleTypeWrap').classList.add('hidden');
-        btn.textContent = '我了解，下一步';
-        btn.disabled = false;
-        btn.className = 'py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold transition';
-      } else {
-        $id('sixdoorsToggleTitle').textContent = sixdoorsToggleTarget
-          ? '最後防呆確認：確定全域公開？'
-          : '最後防呆確認：確定隱藏頁面？';
-        $id('sixdoorsToggleBody').textContent = sixdoorsToggleTarget
-          ? '送出後將同步寫入雲端並對全體訪客與攤主開放「行前準備」頁面。'
-          : '送出後將同步寫入雲端並對非管理員隱藏「行前準備」頁面。';
-        $id('sixdoorsToggleInputLabel').textContent = `請輸入「${phrase}」四個字後才能送出：`;
-        $id('sixdoorsToggleTypeWrap').classList.remove('hidden');
-        const inp = $id('sixdoorsToggleInput');
-        if (inp) { inp.value = ''; inp.placeholder = `請輸入：${phrase}`; }
-        btn.textContent = sixdoorsToggleTarget ? '確認全域公開' : '確認隱藏頁面';
-        sixdoorsToggleCheckInput();
-      }
-    }
-    function sixdoorsToggleCheckInput() {
-      const phrase = getSixdoorsConfirmPhrase(sixdoorsToggleTarget);
-      const ok = ($id('sixdoorsToggleInput').value || '').trim() === phrase;
-      const btn = $id('sixdoorsToggleNextBtn');
-      btn.disabled = !ok;
-      btn.className = 'py-2.5 rounded-xl bg-rose-500 text-white text-xs font-bold transition' + (ok ? ' hover:bg-rose-600' : ' opacity-40 cursor-not-allowed');
-    }
-    async function sixdoorsToggleNext() {
-      if (sixdoorsToggleStep === 1) {
-        sixdoorsToggleStep = 2;
-        renderSixdoorsToggleStep();
-        return;
-      }
-      const phrase = getSixdoorsConfirmPhrase(sixdoorsToggleTarget);
-      if (sixdoorsToggleStep !== 2 || currentRole !== 'admin' || ($id('sixdoorsToggleInput').value || '').trim() !== phrase) return;
-      const target = sixdoorsToggleTarget;
-      if (!DEMO_MODE && backendReady) {
-        try {
-          await FB().setDoc(FB().doc(firestoreDb, 'market_public', 'live'), { sixdoorsPublic: target }, { merge: true });
-        } catch (e) {
-          showToast('切換失敗：' + backendErrMsg(e));
-          return;
-        }
-      }
-      SIXDOORS_PUBLIC = target;
-      try { localStorage.setItem('kk_sixdoors_public', target ? '1' : '0'); } catch (e) {}
-      savePublicLiveCache(PUBLIC_LIVE_MAP);
-      closeSixdoorsToggle();
-      syncSixdoorsUI();
-      showToast(target ? '已將「行前準備」頁面設為全域公開！（訪客與攤主看不到開關）' : '已將「行前準備」頁面恢復隱藏（僅管理員可見）');
     }
 
     /* ---------- 掛鉤既有函式（不改動原邏輯） ---------- */
