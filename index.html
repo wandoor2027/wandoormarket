@@ -2459,12 +2459,12 @@ body.farewell-preview-mode > #halfHourModal {
           <i class="fa-solid fa-restroom text-rose-500 mr-2"></i>場內外廁所路線說明
         </h3>
         <div class="space-y-2 text-slate-600">
-          <p>• <strong class="text-slate-800">方向基準</strong>：「左手邊」與「右手邊」皆以<strong>背對門口、面向 1F 外圍走廊</strong>為準。</p>
+          <p>• <strong class="text-slate-800">方向基準</strong>：1F 看台出門以「<strong>背對門口、面向外牆</strong>」為準；2F 看台下樓梯以「<strong>走完樓梯、面向場內</strong>」為準。<br><span class="text-amber-700 font-bold">※ 左右手邊僅供參考（因為我本人左右不分），請依實際門標示為準。</span></p>
           <p>• <strong class="text-slate-800">三層結構</strong>：最內圈為 B1 特區（VIP），中圈為 1F 看台與 1F 環狀走廊，外圈為樓上 2F 看台（直接下樓即接 1F 走廊）。</p>
           <p>• <strong class="text-slate-800">身障席</strong>：位於橙2B 與 橙2A 之間，緊鄰 VIP B 主入口，可平層使用無障礙洗手間。</p>
           <p>• <strong class="text-amber-700">帶票根出場</strong>：前往場外流動廁所請務必攜帶票根，現場動線僅供參考。</p>
           <p class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 font-black text-rose-600">
-            <i class="fa-solid fa-triangle-exclamation mr-1"></i>安全提醒：場外 VIP A／黃區出入口外左手邊疑似有廁所、右手邊進教學樓處有廁所，皆屬偏僻廁所，請盡量結伴同行！
+            <i class="fa-solid fa-triangle-exclamation mr-1"></i>安全提醒：場外 VIP A／黃區出入口外左手邊疑似有廁所、右手邊近教學樓處有廁所，皆屬偏僻廁所，請盡量結伴同行！
           </p>
         </div>
         <button type="button" onclick="closeIndoorHelpModal()" class="w-full py-2.5 rounded-xl bg-skyBlue-500 hover:bg-skyBlue-600 text-white font-bold text-xs transition">
@@ -12050,7 +12050,17 @@ body.farewell-preview-mode > #halfHourModal {
       const is2F = (z.floor === '2F');
       const start = is2F ? '下樓至 1F' : '出看台門';
 
-      const R = (target, mode, dirTag, steps, note = '') => ({ target, mode, dirTag, steps, note });
+      const flipLR = (txt) => {
+        if (!is2F || !txt || txt.includes('教學樓')) return txt;
+        return txt.replace(/左|右/g, ch => (ch === '左' ? '右' : '左'));
+      };
+      const R = (target, mode, dirTag, steps, note = '') => ({
+        target,
+        mode,
+        dirTag: flipLR(dirTag),
+        steps: steps.map(flipLR),
+        note: flipLR(note)
+      });
 
       // 1. B1 特區
       if (zoneId === 'VIP A') {
@@ -12553,6 +12563,10 @@ body.farewell-preview-mode > #halfHourModal {
             <p class="text-[11px] font-black text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-2.5 py-1.5 leading-snug">
               <i class="fa-solid fa-triangle-exclamation mr-1"></i>${REMOTE_WARN}
             </p>` : ''}
+
+          <p class="text-[10.5px] text-slate-500 text-center pt-0.5">
+            ※ 左右手邊僅供參考（因為我本人左右不分），請依實際門標示為準。
+          </p>
         </div>
       `;
     }
