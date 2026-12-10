@@ -2459,7 +2459,7 @@ body.farewell-preview-mode > #halfHourModal {
           <i class="fa-solid fa-restroom text-rose-500 mr-2"></i>場內外廁所路線說明
         </h3>
         <div class="space-y-2 text-slate-600">
-          <p>• <strong class="text-slate-800">方向基準</strong>：「往左（逆時針）」與「往右（順時針）」皆以<strong>背對門口、面向 1F 外圍走廊</strong>為準。</p>
+          <p>• <strong class="text-slate-800">方向基準</strong>：「左手邊」與「右手邊」皆以<strong>背對門口、面向 1F 外圍走廊</strong>為準。</p>
           <p>• <strong class="text-slate-800">三層結構</strong>：最內圈為 B1 特區（VIP），中圈為 1F 看台與 1F 環狀走廊，外圈為樓上 2F 看台（直接下樓即接 1F 走廊）。</p>
           <p>• <strong class="text-slate-800">身障席</strong>：位於橙2B 與 橙2A 之間，緊鄰 VIP B 主入口，可平層使用無障礙洗手間。</p>
           <p>• <strong class="text-amber-700">帶票根出場</strong>：前往場外流動廁所請務必攜帶票根，現場動線僅供參考。</p>
@@ -11934,21 +11934,22 @@ body.farewell-preview-mode > #halfHourModal {
     const raycaster = new THREE.Raycaster();
     const pointerNdc = new THREE.Vector2();
 
-    // 3D 世界尺寸（將座位圖 640x436 放大為寬敞的 3D 碗狀場館）
+    // 3D 場館座標系（包含左右兩側場外區：X 軸範圍約 -114 ~ +114）
     const S = 0.30;
     const toWorld = (sx, sy) => [+( (sx - 320) * S ).toFixed(2), +( (sy - 205) * S ).toFixed(2)];
 
     const RING_RX = 64, RING_RY = 57;   // 1F 環狀走廊（夾在 1F 看台與 2F 看台之間）
     const B1_RX = 34, B1_RY = 30;       // B1 通道
     const Y_B1 = 1.6, Y_1F = 5.4, Y_2F = 11.4;
-    const A_PUSH = 11.5;                // 2F 往外推開並抬高，清楚區分樓層且不遮擋 1F 走廊
+    const A_PUSH = 11.5;                // 2F 往外推開並抬高
+    const EXT_X = 102;                  // 左右場外廁所區中心 X 座標
 
     function ringXZ(deg, rx = RING_RX, ry = RING_RY) {
       const r = (deg * Math.PI) / 180;
       return [+(rx * Math.cos(r)).toFixed(2), +(ry * Math.sin(r)).toFixed(2)];
     }
 
-    // 場館 1F 環狀角度（順時針：VIP B 348° -> 藍三 90° -> 黃四 166° -> VIP A 196° -> 舞台 270° -> 橙三 326°）
+    // 所有廁所節點（僅在點選區域後顯示對應的 2 個目標）
     const TOILETS = {
       // 女廁
       F_O24:   { gender: 'female', deg: 6,   y: Y_1F, label: '1F 橙二～橙四 女廁', short: '橙二～四 女廁' },
@@ -11956,20 +11957,22 @@ body.farewell-preview-mode > #halfHourModal {
       F_Y13:   { gender: 'female', deg: 215, y: Y_1F, label: '1F 黃一～黃三 女廁', short: '黃一～三 女廁' },
       F_G1O3:  { gender: 'female', deg: 314, y: Y_1F, label: '1F 綠一～橙三 女廁', short: '綠一～橙三 女廁' },
       F_B1_B:  { gender: 'female', b1: true, pos: [26, Y_B1, -6], label: 'B1 VIP B 兩側固定女廁', short: 'B1 固定女廁' },
-      F_EXT_B: { gender: 'female', deg: 348, ext: 'right', pos: [112, Y_1F, -14], label: '場外 VIP B 主入口流動廁所', short: '場外流動廁所' },
+      F_EXT_B: { gender: 'female', deg: 348, ext: 'right', pos: [EXT_X, Y_1F, -12], label: '場外 VIP B 主入口流動廁所', short: '場外流動廁所' },
+      F_EXT_A: { gender: 'female', deg: 196, ext: 'left', remote: true, pos: [-EXT_X, Y_1F, -12], label: '場外 VIP A 出入口外廁所', short: '場外偏僻廁所（請結伴）' },
       // 男廁
       M_O4B1:  { gender: 'male', deg: 23,  y: Y_1F, label: '1F 橙四～藍一 男廁', short: '橙四～藍一 男廁' },
       M_Y42:   { gender: 'male', deg: 176, y: Y_1F, label: '1F 黃四～黃二 男廁', short: '黃四～二 男廁' },
       M_Y3G5:  { gender: 'male', deg: 234, y: Y_1F, label: '1F 黃三～綠五 男廁', short: '黃三～綠五 男廁' },
       M_O31:   { gender: 'male', deg: 333, y: Y_1F, label: '1F 橙三～橙一 男廁', short: '橙三～一 男廁' },
       M_B1_B:  { gender: 'male', b1: true, pos: [26, Y_B1, -6], label: 'B1 VIP B 兩側固定男廁', short: 'B1 固定男廁' },
-      M_EXT_B: { gender: 'male', deg: 348, ext: 'right', pos: [112, Y_1F, -14], label: '場外 VIP B 主入口流動廁所', short: '場外流動廁所' }
+      M_EXT_B: { gender: 'male', deg: 348, ext: 'right', pos: [EXT_X, Y_1F, -12], label: '場外 VIP B 主入口流動廁所', short: '場外流動廁所' },
+      M_EXT_A: { gender: 'male', deg: 196, ext: 'left', remote: true, pos: [-EXT_X, Y_1F, -12], label: '場外 VIP A 出入口外廁所', short: '場外偏僻廁所（請結伴）' }
     };
 
     // 40 區座位幾何（對齊林口體育館官方座位圖）
     const RAW_ZONES = [
-      { id: 'VIP A', floor: 'B1', deg: 170, fill: '#0ea5e9', pts: [[232,78],[268,78],[268,108],[250,126],[308,184],[308,244],[232,244]], lx: 266, ly: 194 },
-      { id: 'VIP B', floor: 'B1', deg: 350, fill: '#0ea5e9', pts: [[372,78],[408,78],[408,244],[332,244],[332,184],[390,126],[372,108]], lx: 374, ly: 194 },
+      { id: 'VIP A', floor: 'B1', deg: 176, fill: '#0ea5e9', pts: [[232,78],[268,78],[268,108],[250,126],[308,184],[308,244],[232,244]], lx: 266, ly: 194 },
+      { id: 'VIP B', floor: 'B1', deg: 348, fill: '#0ea5e9', pts: [[372,78],[408,78],[408,244],[332,244],[332,184],[390,126],[372,108]], lx: 374, ly: 194 },
       // 黃區 1F
       { id: '黃1B-1', floor: '1F', deg: 206, fill: '#94a3d8', rect: [146,78,68,32],  lx: 180, ly: 94 },
       { id: '黃2B-2', floor: '1F', deg: 190, fill: '#94a3d8', rect: [146,116,68,32], lx: 180, ly: 132 },
@@ -12016,7 +12019,6 @@ body.farewell-preview-mode > #halfHourModal {
       { id: '藍1A-1', floor: '2F', deg: 29,  fill: '#574a96', pts: [[484,290],[500,262],[560,282],[536,318]], lx: 520, ly: 288 }
     ];
 
-    // 轉換為 3D 座標，2F 往外推開並抬高
     const ZONES = RAW_ZONES.map(z => {
       const rawPts = z.rect
         ? [[z.rect[0], z.rect[1]], [z.rect[0]+z.rect[2], z.rect[1]], [z.rect[0]+z.rect[2], z.rect[1]+z.rect[3]], [z.rect[0], z.rect[1]+z.rect[3]]]
@@ -12038,9 +12040,9 @@ body.farewell-preview-mode > #halfHourModal {
       return { ...z, cx, cz, topY, worldPts };
     });
 
-    const REMOTE_WARN = '場外 VIP A／黃區出入口外（左手邊疑似廁所、右手邊進教學樓處）皆屬偏僻廁所，請盡量結伴同行！';
+    const REMOTE_WARN = '場外 VIP A／黃區出入口外（左手邊疑似有廁所、右手邊進教學樓處有廁所）皆屬偏僻廁所，請盡量結伴同行！';
 
-    // 最短、最簡化路線指引（2F 直接下樓至 1F 走廊，不繞道多走 1F 門號）
+    // 最近、最簡化 2 條路線（統一使用「左手邊／右手邊」，絕不出現順時針／逆時針）
     function getRoutesForZone(zoneId, gender) {
       const z = ZONES.find(x => x.id === zoneId);
       if (!z) return [];
@@ -12048,144 +12050,157 @@ body.farewell-preview-mode > #halfHourModal {
       const is2F = (z.floor === '2F');
       const start = is2F ? '下樓至 1F' : '出看台門';
 
-      const R = (target, dir, dirTag, steps, note = '') => ({ target, dir, dirTag, steps, note });
+      const R = (target, mode, dirTag, steps, note = '') => ({ target, mode, dirTag, steps, note });
 
       // 1. B1 特區
       if (zoneId === 'VIP A') {
         return isF ? [
-          R('F_B1_B', 'b1_ccw', 'B1 逆時針', ['下 B1 通道', '逆時針繞藍區下方', 'VIP B 兩側女廁']),
-          R('F_B5Y4', 'ccw', '上 1F 走廊', ['上 1F 走廊', '往左至藍黃轉角', '藍五～黃四女廁'])
+          R('F_B5Y4', 'ring', '上 1F 往左手邊', ['上樓至 1F 走廊', '往左手邊', '藍五～黃四女廁']),
+          R('F_Y13', 'ring', '上 1F 往右手邊', ['上樓至 1F 走廊', '往右手邊', '黃一～黃三女廁'], '人潮較少')
         ] : [
-          R('M_B1_B', 'b1_ccw', 'B1 逆時針', ['下 B1 通道', '逆時針繞藍區下方', 'VIP B 兩側男廁']),
-          R('M_Y42', 'cw', '上 1F 走廊', ['上 1F 走廊', '黃四～黃二男廁'])
+          R('M_Y42', 'ring', '上 1F 即達', ['上樓至 1F 走廊', '黃四～黃二男廁']),
+          R('M_B1_B', 'b1_ccw', 'B1 往左手邊', ['沿 B1 往左手邊（藍區下方）', 'VIP B 兩側固定男廁'])
         ];
       }
       if (zoneId === 'VIP B') {
         return isF ? [
-          R('F_B1_B', 'b1_here', 'B1 出入口旁', ['出 VIP B 門', '兩側即達 B1 女廁']),
-          R('F_EXT_B', 'cw', '帶票根出場', ['上 1F 出主入口', '場外流動廁所'])
+          R('F_B1_B', 'b1_here', 'B1 出入口旁', ['走出 VIP B 門', '兩側即達 B1 女廁']),
+          R('F_EXT_B', 'direct_ext_b', '直線出場', ['直線走出 VIP B 主入口', '場外流動廁所'], '需帶票根出場')
         ] : [
-          R('M_B1_B', 'b1_here', 'B1 出入口旁', ['出 VIP B 門', '兩側即達 B1 男廁']),
-          R('M_EXT_B', 'cw', '帶票根出場', ['上 1F 出主入口', '場外流動廁所'])
+          R('M_B1_B', 'b1_here', 'B1 出入口旁', ['走出 VIP B 門', '兩側即達 B1 男廁']),
+          R('M_EXT_B', 'direct_ext_b', '直線出場', ['直線走出 VIP B 主入口', '場外流動廁所'], '需帶票根出場')
         ];
       }
 
-      // 2. 黃區
+      // 2. 黃區（靠近 VIP A 出入口：黃1B-1、黃2A-2、黃2B-2、黃2B-1、黃2A-1）
       if (zoneId === '黃1B-1' || zoneId === '黃2A-2') {
         return isF ? [
-          R('F_Y13', 'cw', '往右（順時針）', [start, '往右直走', '黃一～黃三女廁'], '人潮較少'),
-          R('F_B5Y4', 'ccw', '往左（逆時針）', [start, '往左走', '藍五～黃四女廁'])
+          R('F_Y13', 'ring', '往右手邊', [start, '往右手邊', '黃一～黃三女廁'], '人潮較少'),
+          R('F_EXT_A', 'ring', '往左手邊出場', [start, '往左手邊出 VIP A 出入口', '左手邊疑似／右手邊教學樓廁所'], '需帶票根出場')
         ] : [
-          R('M_Y3G5', 'cw', '往右（順時針）', [start, '往右走', '黃三～綠五男廁'], '若管制封閉請改走 ②'),
-          R('M_Y42', 'ccw', '往左（逆時針）', [start, '往左走', '黃四～黃二男廁'])
+          R('M_Y3G5', 'ring', '往右手邊', [start, '往右手邊', '黃三～綠五男廁'], '若管制封閉請改往左手邊走'),
+          R('M_EXT_A', 'ring', '往左手邊出場', [start, '往左手邊出 VIP A 出入口', '左手邊疑似／右手邊教學樓廁所'], '需帶票根出場')
         ];
       }
-      if (zoneId === '黃2B-2') {
+      if (zoneId === '黃2B-2' || zoneId === '黃2B-1' || zoneId === '黃2A-1') {
         return isF ? [
-          R('F_Y13', 'cw', '往右（順時針）', [start, '往右走', '黃一～黃三女廁'], '人潮較少'),
-          R('F_B5Y4', 'ccw', '往左（逆時針）', [start, '往左走', '藍五～黃四女廁'])
+          R('F_Y13', 'ring', '往右手邊', [start, '往右手邊', '黃一～黃三女廁'], '人潮較少'),
+          R('F_EXT_A', 'ring', '往右手邊出場', [start, '往右手邊出 VIP A 出入口', '左手邊疑似／右手邊教學樓廁所'], '需帶票根出場')
         ] : [
-          R('M_Y42', 'ccw', '往左即達', [start, '左手邊即達', '黃四～黃二男廁']),
-          R('M_Y3G5', 'cw', '往右（順時針）', [start, '往右走', '黃三～綠五男廁'], '若管制封閉請走 ①')
-        ];
-      }
-      if (zoneId === '黃2B-1' || zoneId === '黃2A-1') {
-        return isF ? [
-          R('F_B5Y4', 'ccw', '往左（逆時針）', [start, '往左走', '藍五～黃四女廁']),
-          R('F_Y13', 'cw', '往右（順時針）', [start, '往右走', '黃一～黃三女廁'], '人潮較少')
-        ] : [
-          R('M_Y42', 'ccw', '往左即達', [start, '往左即達', '黃四～黃二男廁']),
-          R('M_Y3G5', 'cw', '往右（順時針）', [start, '往右走', '黃三～綠五男廁'], '若管制封閉請走 ①')
+          R('M_Y42', 'ring', '左手邊即達', [start, '左手邊即達', '黃四～黃二男廁']),
+          R('M_EXT_A', 'ring', '往右手邊出場', [start, '往右手邊出 VIP A 出入口', '左手邊疑似／右手邊教學樓廁所'], '需帶票根出場')
         ];
       }
       if (['黃4B-2', '黃4B-1', '黃4A-2', '黃4A-1'].includes(zoneId)) {
         return isF ? [
-          R('F_B5Y4', 'ccw', '往左即達', [start, '左手邊即達', '藍五～黃四女廁']),
-          R('F_B1_B', 'b1_ccw', '下 B1 逆時針', ['下至 B1 通道', '往 VIP B 方向', 'B1 固定女廁'], '1F 排隊多時可分流')
+          R('F_B5Y4', 'ring', '左手邊即達', [start, '左手邊即達', '藍五～黃四女廁']),
+          R('F_Y13', 'ring', '往右手邊', [start, '往右手邊', '黃一～黃三女廁'], '人潮較少')
         ] : [
-          R('M_Y42', 'cw', '往右即達', [start, '右手邊即達', '黃四～黃二男廁']),
-          R('M_B1_B', 'b1_ccw', '下 B1 逆時針', ['下至 B1 通道', '往 VIP B 方向', 'B1 固定男廁'], '1F 排隊多時可分流')
+          R('M_Y42', 'ring', '右手邊即達', [start, '右手邊即達', '黃四～黃二男廁']),
+          R('M_EXT_A', 'ring', '往右手邊出場', [start, '往右手邊出 VIP A 出入口', '左手邊疑似／右手邊教學樓廁所'], '需帶票根出場')
         ];
       }
 
       // 3. 藍區
-      if (['藍5B-2', '藍5B-1', '藍4B-2', '藍5A-3', '藍5A-2', '藍5A-1', '藍4A-2'].includes(zoneId)) {
+      if (['藍5B-2', '藍5B-1', '藍5A-3', '藍5A-2'].includes(zoneId)) {
         return isF ? [
-          R('F_B5Y4', 'cw', '往右（順時針）', [start, '往右走', '藍五～黃四女廁']),
-          R('F_B1_B', 'b1_ccw', '下 B1 逆時針', ['由藍五／黃四樓梯下 B1', '往 VIP B 方向', 'B1 固定女廁'])
+          R('F_B5Y4', 'ring', '往右手邊', [start, '往右手邊', '藍五～黃四女廁']),
+          R('F_Y13', 'ring', '往右手邊', [start, '往右手邊繼續走', '黃一～黃三女廁'], '1F 轉角排隊多時可分流')
         ] : [
-          R('M_Y42', 'cw', '往右（順時針）', [start, '往右走', '黃四～黃二男廁']),
-          R('M_B1_B', 'b1_ccw', '下 B1 逆時針', ['由藍五／黃四樓梯下 B1', '往 VIP B 方向', 'B1 固定男廁'])
+          R('M_Y42', 'ring', '往右手邊', [start, '往右手邊', '黃四～黃二男廁']),
+          R('M_Y3G5', 'ring', '往右手邊', [start, '往右手邊繼續走', '黃三～綠五男廁'], '若管制封閉請改往左手邊走')
+        ];
+      }
+      if (['藍5A-1', '藍4B-2', '藍4A-2'].includes(zoneId)) {
+        return isF ? [
+          R('F_B5Y4', 'ring', '往右手邊', [start, '往右手邊', '藍五～黃四女廁']),
+          R('F_Y13', 'ring', '往右手邊', [start, '往右手邊繼續走', '黃一～黃三女廁'], '人潮較少')
+        ] : [
+          R('M_Y42', 'ring', '往右手邊', [start, '往右手邊', '黃四～黃二男廁']),
+          R('M_O4B1', 'ring', '往左手邊', [start, '往左手邊', '橙四～藍一男廁'])
         ];
       }
       if (['藍4B-1', '藍4A-1', '藍3B-2'].includes(zoneId)) {
         return isF ? [
-          R('F_B5Y4', 'cw', '往右（順時針）', [start, '往右走', '藍五～黃四女廁']),
-          R('F_O24', 'ccw', '往左（逆時針）', [start, '往左走', '橙二～橙四女廁'])
+          R('F_B5Y4', 'ring', '往右手邊', [start, '往右手邊', '藍五～黃四女廁']),
+          R('F_O24', 'ring', '往左手邊', [start, '往左手邊', '橙二～橙四女廁'])
         ] : [
-          R('M_Y42', 'cw', '往右（順時針）', [start, '往右走', '黃四～黃二男廁']),
-          R('M_O4B1', 'ccw', '往左（逆時針）', [start, '往左走', '橙四～藍一男廁'])
+          R('M_Y42', 'ring', '往右手邊', [start, '往右手邊', '黃四～黃二男廁']),
+          R('M_O4B1', 'ring', '往左手邊', [start, '往左手邊', '橙四～藍一男廁'])
         ];
       }
       if (zoneId === '藍3B-1' || zoneId === '藍3A-1') {
         return isF ? [
-          R('F_O24', 'ccw', '往左（逆時針）', [start, '往左走', '橙二～橙四女廁']),
-          R('F_B5Y4', 'cw', '往右（順時針）', [start, '往右走', '藍五～黃四女廁'])
+          R('F_O24', 'ring', '往左手邊', [start, '往左手邊', '橙二～橙四女廁']),
+          R('F_B5Y4', 'ring', '往右手邊', [start, '往右手邊', '藍五～黃四女廁'])
         ] : [
-          R('M_O4B1', 'ccw', '往左（逆時針）', [start, '往左走', '橙四～藍一男廁']),
-          R('M_Y42', 'cw', '往右（順時針）', [start, '往右走', '黃四～黃二男廁'])
+          R('M_O4B1', 'ring', '往左手邊', [start, '往左手邊', '橙四～藍一男廁']),
+          R('M_Y42', 'ring', '往右手邊', [start, '往右手邊', '黃四～黃二男廁'])
         ];
       }
       if (['藍2B-2', '藍2B-1', '藍1B-2', '藍1B-1', '藍2A-2', '藍2A-1', '藍1A-2', '藍1A-1'].includes(zoneId)) {
         return isF ? [
-          R('F_O24', 'ccw', '往左（逆時針）', [start, '往左走', '橙二～橙四女廁']),
-          R('F_EXT_B', 'ccw', '帶票根出場', [start, '往左出 VIP B 主入口', '場外流動廁所'], '中場通常較快')
+          R('F_O24', 'ring', '往左手邊', [start, '往左手邊', '橙二～橙四女廁']),
+          R('F_EXT_B', 'ring', '往左手邊出場', [start, '往左手邊出 VIP B 主入口', '場外流動廁所'], '需帶票根出場')
         ] : [
-          R('M_O4B1', 'ccw', '往左（逆時針）', [start, '往左走', '橙四～藍一男廁']),
-          R('M_EXT_B', 'ccw', '帶票根出場', [start, '往左出 VIP B 主入口', '場外流動廁所'])
+          R('M_O4B1', 'ring', '往左手邊', [start, '往左手邊', '橙四～藍一男廁']),
+          R('M_EXT_B', 'ring', '往左手邊出場', [start, '往左手邊出 VIP B 主入口', '場外流動廁所'], '需帶票根出場')
         ];
       }
 
-      // 4. 橙區（含 2F 橙2A-1 最簡路線）
+      // 4. 橙區
       if (zoneId === '橙1B-2' || zoneId === '橙2A-1') {
         return isF ? [
-          R('F_G1O3', 'ccw', '往左（逆時針）', [start, '往左直走', '綠一～橙三女廁'], '若管制封閉請直接改走 ②'),
-          R('F_EXT_B', 'cw', '帶票根出場', [start, '往右出 VIP B 主入口', '場外流動廁所'])
+          R('F_G1O3', 'ring', '往左手邊', [start, '往左手邊', '綠一～橙三女廁'], '若管制封閉請改走 ②'),
+          R('F_EXT_B', 'ring', '往右手邊出場', [start, '往右手邊出 VIP B 主入口', '場外流動廁所'], '需帶票根出場')
         ] : [
-          R('M_O31', 'cw', is2F ? '往左（逆時針）' : '往右即達', [start, '橙三～橙一男廁']),
-          R('M_EXT_B', 'cw', '帶票根出場', [start, '往右出 VIP B 主入口', '場外流動廁所'])
+          R('M_O31', 'ring', is2F ? '左手邊即達' : '右手邊即達', [start, is2F ? '左手邊即達' : '右手邊即達', '橙三～橙一男廁']),
+          R('M_EXT_B', 'ring', '往右手邊出場', [start, '往右手邊出 VIP B 主入口', '場外流動廁所'], '需帶票根出場')
         ];
       }
       if (zoneId === '橙2B-1') {
         return isF ? [
-          R('F_EXT_B', 'cw', '帶票根出場', [start, '往右出 VIP B 主入口', '場外流動廁所'], '最近最快'),
-          R('F_G1O3', 'ccw', '往左（逆時針）', [start, '往左走', '綠一～橙三女廁'], '若管制封閉改往右至橙二～四女廁')
+          R('F_EXT_B', 'ring', '往右手邊出場', [start, '往右手邊出 VIP B 主入口', '場外流動廁所'], '需帶票根出場・最近最快'),
+          R('F_G1O3', 'ring', '往左手邊', [start, '往左手邊', '綠一～橙三女廁'], '若管制封閉改往右手邊至橙二～四女廁')
         ] : [
-          R('M_O31', 'ccw', '往左即達', [start, '往左走', '橙三～橙一男廁']),
-          R('M_EXT_B', 'cw', '帶票根出場', [start, '往右出 VIP B 主入口', '場外流動廁所'])
+          R('M_O31', 'ring', '左手邊即達', [start, '往左手邊', '橙三～橙一男廁']),
+          R('M_EXT_B', 'ring', '往右手邊出場', [start, '往右手邊出 VIP B 主入口', '場外流動廁所'], '需帶票根出場')
         ];
       }
       if (zoneId === '橙2B-2' || zoneId === '橙2A-2') {
         return isF ? [
-          R('F_EXT_B', 'ccw', '帶票根出場', [start, '往左出 VIP B 主入口', '場外流動廁所'], '緊鄰主入口最快'),
-          R('F_O24', 'cw', '往右（順時針）', [start, '往右走', '橙二～橙四女廁'])
+          R('F_EXT_B', 'ring', '往左手邊出場', [start, '往左手邊出 VIP B 主入口', '場外流動廁所'], '需帶票根出場・最快'),
+          R('F_O24', 'ring', '往右手邊', [start, '往右手邊', '橙二～橙四女廁'])
         ] : [
-          R('M_EXT_B', 'ccw', '帶票根出場', [start, '往左出 VIP B 主入口', '場外流動廁所']),
-          R('M_O4B1', 'cw', '往右（順時針）', [start, '往右走', '橙四～藍一男廁'])
+          R('M_EXT_B', 'ring', '往左手邊出場', [start, '往左手邊出 VIP B 主入口', '場外流動廁所'], '需帶票根出場'),
+          R('M_O4B1', 'ring', '往右手邊', [start, '往右手邊', '橙四～藍一男廁'])
         ];
       }
       // 橙4B-1, 橙4B-2, 橙4A-2, 橙4A-1
       return isF ? [
-        R('F_O24', 'ccw', '往左即達', [start, '往左即達', '橙二～橙四女廁']),
-        R('F_EXT_B', 'ccw', '帶票根出場', [start, '往左出 VIP B 主入口', '場外流動廁所'])
+        R('F_O24', 'ring', '左手邊即達', [start, '左手邊即達', '橙二～橙四女廁']),
+        R('F_EXT_B', 'ring', '往左手邊出場', [start, '往左手邊出 VIP B 主入口', '場外流動廁所'], '需帶票根出場')
       ] : [
-        R('M_O4B1', 'cw', '往右即達', [start, '往右即達', '橙四～藍一男廁']),
-        R('M_EXT_B', 'ccw', '帶票根出場', [start, '往左出 VIP B 主入口', '場外流動廁所'])
+        R('M_O4B1', 'ring', '右手邊即達', [start, '右手邊即達', '橙四～藍一男廁']),
+        R('M_EXT_B', 'ring', '往左手邊出場', [start, '往左手邊出 VIP B 主入口', '場外流動廁所'], '需帶票根出場')
       ];
     }
 
-    const VIEW_3D = { pos: new THREE.Vector3(0, 170, 148), target: new THREE.Vector3(0, 4, 6) };
-    const VIEW_2D = { pos: new THREE.Vector3(0, 245, 6.1), target: new THREE.Vector3(0, 4, 6) };
+    // 依螢幕比例自動計算全域鏡頭距離，確保手機與電腦預設都能完整看到整座場館與左右兩側場外區
+    function getFittedView(topMode) {
+      const aspect = Math.max(0.42, window.innerWidth / Math.max(1, window.innerHeight));
+      const halfFovRad = THREE.MathUtils.degToRad(44 * 0.5);
+      const tanV = Math.tan(halfFovRad);
+      const tanH = tanV * aspect;
+      const needH = 122 / tanH; // 完整包住左右場外區 (-114 ~ +114)
+      const needV = 104 / tanV; // 完整包住上下舞台與看台
+      const dist = Math.max(needH, needV, 215);
+      const target = new THREE.Vector3(0, 4, 4);
+      if (topMode) {
+        return { pos: new THREE.Vector3(0, dist * 1.02, 4.1), target };
+      }
+      return { pos: new THREE.Vector3(0, dist * 0.78, dist * 0.62), target };
+    }
 
     function flyTo(pos, target, duration = 550) {
       camAnim = {
@@ -12201,29 +12216,28 @@ body.farewell-preview-mode > #halfHourModal {
     function syncTheme() {
       if (!initialized || !scene) return;
       const isNight = document.body.classList.contains('night');
-      const bg = isNight ? 0x16121a : 0xe8f5fd;
-      scene.background.setHex(bg);
+      scene.background.setHex(isNight ? 0x16121a : 0xe8f5fd);
       if (hemiLight) hemiLight.intensity = isNight ? 1.05 : 1.25;
     }
 
     function makeTextPlane(text, w, h, opts = {}) {
-      const { fontSize = 54, color = '#ffffff', stroke = '#0f172a', bg = null } = opts;
+      const { fontSize = 52, color = '#ffffff', stroke = '#0f172a', bg = null } = opts;
       const c = document.createElement('canvas');
-      c.width = 256; c.height = 110;
+      c.width = 300; c.height = 110;
       const ctx = c.getContext('2d');
       if (bg) {
         ctx.fillStyle = bg;
-        ctx.beginPath(); ctx.roundRect(8, 8, 240, 94, 18); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(8, 8, 284, 94, 18); ctx.fill();
       }
       ctx.font = `900 ${fontSize}px "Noto Sans TC", Outfit, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       if (stroke) {
         ctx.lineWidth = 10; ctx.lineJoin = 'round'; ctx.strokeStyle = stroke;
-        ctx.strokeText(text, 128, 56);
+        ctx.strokeText(text, 150, 56);
       }
       ctx.fillStyle = color;
-      ctx.fillText(text, 128, 56);
+      ctx.fillText(text, 150, 56);
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       const m = new THREE.Mesh(
@@ -12253,18 +12267,18 @@ body.farewell-preview-mode > #halfHourModal {
     function buildArenaGeometry() {
       // B1 地板圓盤
       const floor = new THREE.Mesh(
-        new THREE.CylinderGeometry(102, 104, 1, 64),
+        new THREE.CylinderGeometry(94, 96, 1, 64),
         new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85 })
       );
       floor.position.set(0, -0.5, 4);
       floor.receiveShadow = true;
       scene.add(floor);
 
-      // 1F 環狀走廊圓環（清楚呈現 1F 動線帶）
+      // 1F 環狀走廊圓環
       const ringShape = new THREE.Shape();
-      ringShape.absellipse(0, 0, RING_RX + 6.2, RING_RY + 6.2, 0, Math.PI * 2, false, 0);
+      ringShape.absellipse(0, 0, RING_RX + 6.0, RING_RY + 6.0, 0, Math.PI * 2, false, 0);
       const hole = new THREE.Path();
-      hole.absellipse(0, 0, RING_RX - 6.2, RING_RY - 6.2, 0, Math.PI * 2, true, 0);
+      hole.absellipse(0, 0, RING_RX - 6.0, RING_RY - 6.0, 0, Math.PI * 2, true, 0);
       ringShape.holes.push(hole);
       const ringGeo = new THREE.ExtrudeGeometry(ringShape, { depth: 0.6, bevelEnabled: false, curveSegments: 64 });
       const ringMesh = new THREE.Mesh(ringGeo, new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.78 }));
@@ -12273,7 +12287,6 @@ body.farewell-preview-mode > #halfHourModal {
       ringMesh.receiveShadow = true;
       scene.add(ringMesh);
 
-      // 1F 走廊中線
       const linePts = [];
       for (let a = 0; a <= 360; a += 5) {
         const [x, z] = ringXZ(a);
@@ -12284,26 +12297,31 @@ body.farewell-preview-mode > #halfHourModal {
         new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.55 })
       ));
 
-      // 右側場外廣場（VIP B 主入口外流動廁所）
+      // 右側場外廣場（VIP B／橙區主入口外）
       const extRight = new THREE.Mesh(
-        new THREE.BoxGeometry(28, 0.8, 30),
+        new THREE.BoxGeometry(24, 0.8, 30),
         new THREE.MeshStandardMaterial({ color: 0x065f46, roughness: 0.75 })
       );
-      extRight.position.set(112, Y_1F - 0.8, -14);
+      extRight.position.set(EXT_X, Y_1F - 0.8, -12);
       scene.add(extRight);
+      const extRightLbl = makeTextPlane('VIP B 場外', 22, 8, { fontSize: 44, color: '#a7f3d0' });
+      extRightLbl.position.set(EXT_X, Y_1F + 0.1, -12);
+      scene.add(extRightLbl);
 
-      // 左側場外偏僻區（VIP A 出入口外）
+      // 左側場外區（VIP A／黃區出入口外）
       const extLeft = new THREE.Mesh(
-        new THREE.BoxGeometry(28, 0.8, 34),
-        new THREE.MeshStandardMaterial({ color: 0x881337, roughness: 0.78 })
+        new THREE.BoxGeometry(24, 0.8, 30),
+        new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.78 })
       );
-      extLeft.position.set(-112, Y_1F - 0.8, -14);
+      extLeft.position.set(-EXT_X, Y_1F - 0.8, -12);
       scene.add(extLeft);
+      const extLeftLbl = makeTextPlane('VIP A 場外', 22, 8, { fontSize: 44, color: '#e2e8f0' });
+      extLeftLbl.position.set(-EXT_X, Y_1F + 0.1, -12);
+      scene.add(extLeftLbl);
 
       // 舞台 STAGE
       const stagePts = [[245,10],[395,10],[395,38],[330,38],[330,84],[366,122],[320,168],[274,122],[310,84],[310,38],[245,38]].map(([x,y]) => toWorld(x,y));
-      const stageMesh = buildShapeMesh(stagePts, 2.8, '#1e293b');
-      scene.add(stageMesh);
+      scene.add(buildShapeMesh(stagePts, 2.8, '#1e293b'));
       const stageLbl = makeTextPlane('STAGE', 22, 8.5, { fontSize: 58, color: '#e2e8f0' });
       stageLbl.position.set(0, 3.1, toWorld(320, 24)[1]);
       scene.add(stageLbl);
@@ -12353,10 +12371,21 @@ body.farewell-preview-mode > #halfHourModal {
       if (!t) return [];
       const startPt = new THREE.Vector3(zone.cx, zone.topY + 0.9, zone.cz);
 
-      if (route.dir === 'b1_here') {
+      // VIP B 直接走到 B1 出入口兩側固定廁所
+      if (route.mode === 'b1_here') {
         return [startPt, new THREE.Vector3(t.pos[0], Y_B1 + 1.1, t.pos[2])];
       }
-      if (route.dir === 'b1_ccw') {
+      // VIP B 直接直線走出主入口至場外流動廁所（不繞圈！）
+      if (route.mode === 'direct_ext_b') {
+        const [gx, gz] = ringXZ(348);
+        return [
+          startPt,
+          new THREE.Vector3(gx, Y_1F + 0.9, gz),
+          new THREE.Vector3(t.pos[0], Y_1F + 0.9, t.pos[2])
+        ];
+      }
+      // VIP A 沿 B1 藍區下方走到 VIP B 兩側固定廁所
+      if (route.mode === 'b1_ccw') {
         const pts = [startPt];
         const from = zone.deg;
         const diff = -((from - 355 + 360) % 360);
@@ -12369,19 +12398,20 @@ body.farewell-preview-mode > #halfHourModal {
         return pts;
       }
 
-      // 1F 環狀走廊路線（2F 直接下樓接到最近角度的 1F 走廊）
+      // 1F 環狀走廊最短弧線（永遠走較短那一側，絕不繞 350° 大圈）
       const from = zone.deg;
       const to = t.deg;
-      const diff = route.dir === 'cw'
-        ? ((to - from + 360) % 360)
-        : -((from - to + 360) % 360);
+      const cw = (to - from + 360) % 360;
+      const ccw = (from - to + 360) % 360;
+      const diff = cw <= ccw ? cw : -ccw;
+
       const pts = [startPt];
-      const steps = Math.max(6, Math.ceil(Math.abs(diff) / 8));
+      const steps = Math.max(4, Math.ceil(Math.abs(diff) / 8));
       for (let i = 0; i <= steps; i++) {
         const [x, z] = ringXZ(from + (diff * i) / steps, RING_RX, RING_RY);
         pts.push(new THREE.Vector3(x, Y_1F + 0.9, z));
       }
-      if (t.ext === 'right') {
+      if (t.ext) {
         pts.push(new THREE.Vector3(t.pos[0], Y_1F + 0.9, t.pos[2]));
       }
       return pts;
@@ -12399,10 +12429,8 @@ body.farewell-preview-mode > #halfHourModal {
 
       const selZone = ZONES.find(z => z.id === selectedZoneId) || null;
       const routes = selZone ? getRoutesForZone(selZone.id, indoorGender) : [];
-      const rankMap = {};
-      routes.forEach((r, idx) => { rankMap[r.target] = idx + 1; });
 
-      // 更新座位塊高亮
+      // 更新座位塊選取高亮
       zoneMeshMap.forEach(({ mesh, lbl, zone }) => {
         const isSel = zone.id === selectedZoneId;
         mesh.material.color.set(isSel ? '#fde047' : zone.fill);
@@ -12411,72 +12439,55 @@ body.farewell-preview-mode > #halfHourModal {
         lbl.position.y = zone.topY + (isSel ? 1.45 : 0.35);
       });
 
-      // 繪製廁所 3D 節點與簡潔標籤（只顯示當前性別）
-      Object.entries(TOILETS)
-        .filter(([, t]) => t.gender === indoorGender)
-        .forEach(([key, t]) => {
-          const rank = rankMap[key] || 0;
-          const [px, py, pz] = t.pos || (() => { const [x, z] = ringXZ(t.deg); return [x, t.y, z]; })();
-          const col = rank === 1 ? 0x10b981 : (rank === 2 ? 0xf59e0b : (t.ext ? 0x10b981 : (indoorGender === 'female' ? 0xf43f5e : 0x0284c7)));
-
-          const marker = new THREE.Mesh(
-            new THREE.CylinderGeometry(rank ? 3.2 : 2.1, rank ? 3.2 : 2.1, rank ? 1.6 : 1.0, 20),
-            new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: rank ? 0.45 : 0.15 })
-          );
-          marker.position.set(px, py + 0.6, pz);
-          pinGroup.add(marker);
-
-          if (labelsEl) {
-            const el = document.createElement('div');
-            let cls = 'ir-pin ';
-            if (rank === 1) cls += 'pin-rank1';
-            else if (rank === 2) cls += 'pin-rank2';
-            else {
-              cls += (t.ext ? 'pin-outdoor' : (indoorGender === 'female' ? 'pin-female' : 'pin-male'));
-              if (selZone) cls += ' pin-dim';
-            }
-            el.className = cls;
-            el.innerHTML = rank
-              ? `<span>${rank === 1 ? '①' : '②'} ${esc(t.short)}</span>`
-              : `<span>${esc(t.short)}</span>`;
-            labelsEl.appendChild(el);
-            pinRecords.push({ el, anchor: new THREE.Vector3(px, py + 3.2, pz) });
-          }
-        });
-
-      // 左側場外偏僻廁所常駐紅字標註
-      if (labelsEl) {
-        const remEl = document.createElement('div');
-        remEl.className = 'ir-pin pin-remote';
-        remEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i><span>偏僻廁所（請結伴）</span>`;
-        labelsEl.appendChild(remEl);
-        pinRecords.push({ el: remEl, anchor: new THREE.Vector3(-112, Y_1F + 3.2, -14) });
-      }
-
-      // 繪製 ①② 3D 發光路線管與流動方向球
+      // 預設不顯示任何廁所位置；僅在點選所在區域後，才顯示對應的 2 個目標廁所與動態路線
       if (selZone && routes.length > 0) {
         [1, 0].forEach(idx => {
           const r = routes[idx];
           if (!r) return;
-          const pts = buildCurvePoints(selZone, r);
-          if (pts.length < 2) return;
-          const curve = new THREE.CatmullRomCurve3(pts);
-          const col = idx === 0 ? 0x10b981 : 0xf59e0b;
-          const radius = idx === 0 ? 1.15 : 0.8;
-          const tube = new THREE.Mesh(
-            new THREE.TubeGeometry(curve, 48, radius, 10, false),
-            new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.45, roughness: 0.3 })
-          );
-          routeGroup.add(tube);
+          const t = TOILETS[r.target];
+          if (!t) return;
 
-          // 3 顆沿路線流動的指示光球，讓前進方向一目了然
-          for (let b = 0; b < 3; b++) {
-            const bead = new THREE.Mesh(
-              new THREE.SphereGeometry(idx === 0 ? 1.9 : 1.45, 12, 12),
-              new THREE.MeshBasicMaterial({ color: 0xffffff })
+          const isFirst = (idx === 0);
+          const isRemote = !!t.remote;
+          const col = isRemote ? 0xe11d48 : (isFirst ? 0x10b981 : 0xf59e0b);
+
+          // 路線管與方向光球
+          const pts = buildCurvePoints(selZone, r);
+          if (pts.length >= 2) {
+            const curve = new THREE.CatmullRomCurve3(pts);
+            const tube = new THREE.Mesh(
+              new THREE.TubeGeometry(curve, 44, isFirst ? 1.25 : 0.9, 10, false),
+              new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.45, roughness: 0.3 })
             );
-            routeGroup.add(bead);
-            animBeads.push({ mesh: bead, curve, phase: b / 3, speed: idx === 0 ? 0.38 : 0.28 });
+            routeGroup.add(tube);
+
+            for (let b = 0; b < 3; b++) {
+              const bead = new THREE.Mesh(
+                new THREE.SphereGeometry(isFirst ? 2.0 : 1.55, 12, 12),
+                new THREE.MeshBasicMaterial({ color: 0xffffff })
+              );
+              routeGroup.add(bead);
+              animBeads.push({ mesh: bead, curve, phase: b / 3, speed: isFirst ? 0.38 : 0.28 });
+            }
+          }
+
+          // 終點廁所 3D 標記與漂浮標籤
+          const [px, py, pz] = t.pos || (() => { const [x, z] = ringXZ(t.deg); return [x, t.y, z]; })();
+          const marker = new THREE.Mesh(
+            new THREE.CylinderGeometry(3.4, 3.4, 1.8, 22),
+            new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.5 })
+          );
+          marker.position.set(px, py + 0.7, pz);
+          pinGroup.add(marker);
+
+          if (labelsEl) {
+            const el = document.createElement('div');
+            el.className = 'ir-pin ' + (isRemote ? 'pin-remote' : (isFirst ? 'pin-rank1' : 'pin-rank2'));
+            el.innerHTML = isRemote
+              ? `<i class="fa-solid fa-triangle-exclamation"></i><span>${isFirst ? '①' : '②'} ${esc(t.short)}</span>`
+              : `<span>${isFirst ? '①' : '②'} ${esc(t.short)}</span>`;
+            labelsEl.appendChild(el);
+            pinRecords.push({ el, anchor: new THREE.Vector3(px, py + 3.8, pz) });
           }
         });
       }
@@ -12500,7 +12511,8 @@ body.farewell-preview-mode > #halfHourModal {
 
       const genderLabel = indoorGender === 'female' ? '女廁' : '男廁';
       const floorText = selZone.floor === '2F' ? '2F 看台' : (selZone.floor === 'B1' ? 'B1 特區' : '1F 看台');
-      const showRemoteWarn = (selZone.id === 'VIP A' || selZone.id.startsWith('黃'));
+      // 只有方案實際包含場外偏僻廁所時，才顯示紅字結伴警語
+      const hasRemoteRoute = routes.some(r => TOILETS[r.target] && TOILETS[r.target].remote);
 
       sheet.innerHTML = `
         <div class="space-y-2">
@@ -12516,8 +12528,9 @@ body.farewell-preview-mode > #halfHourModal {
             ${routes.map((r, idx) => {
               const t = TOILETS[r.target];
               const isFirst = idx === 0;
-              const numCls = isFirst ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white';
-              const boxCls = isFirst ? 'border-emerald-300 bg-emerald-50/45' : 'border-amber-300 bg-amber-50/45';
+              const isRemote = !!(t && t.remote);
+              const numCls = isRemote ? 'bg-rose-600 text-white' : (isFirst ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white');
+              const boxCls = isRemote ? 'border-rose-300 bg-rose-50/55' : (isFirst ? 'border-emerald-300 bg-emerald-50/45' : 'border-amber-300 bg-amber-50/45');
               const stepsHtml = r.steps.map((s, si) =>
                 `<span class="font-bold text-slate-700">${esc(s)}</span>${si < r.steps.length - 1 ? '<span class="text-slate-400 mx-0.5">→</span>' : ''}`
               ).join('');
@@ -12526,7 +12539,7 @@ body.farewell-preview-mode > #halfHourModal {
                   <div class="flex items-center justify-between gap-1.5">
                     <div class="flex items-center gap-1.5 min-w-0">
                       <span class="w-4 h-4 rounded-full ${numCls} text-[10px] font-black flex items-center justify-center flex-shrink-0">${idx + 1}</span>
-                      <span class="text-xs font-black text-slate-800 truncate">${esc(t ? t.label : '')}</span>
+                      <span class="text-xs font-black ${isRemote ? 'text-rose-700' : 'text-slate-800'} truncate">${esc(t ? t.label : '')}</span>
                     </div>
                     <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 whitespace-nowrap flex-shrink-0">${esc(r.dirTag)}</span>
                   </div>
@@ -12536,7 +12549,7 @@ body.farewell-preview-mode > #halfHourModal {
             }).join('')}
           </div>
 
-          ${showRemoteWarn ? `
+          ${hasRemoteRoute ? `
             <p class="text-[11px] font-black text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-2.5 py-1.5 leading-snug">
               <i class="fa-solid fa-triangle-exclamation mr-1"></i>${REMOTE_WARN}
             </p>` : ''}
@@ -12558,15 +12571,17 @@ body.farewell-preview-mode > #halfHourModal {
       scene = new THREE.Scene();
       scene.background = new THREE.Color(0xe8f5fd);
 
-      camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 1, 1200);
+      camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 1, 1800);
       controls = new OrbitControls(camera, canvas);
       controls.enableDamping = true;
       controls.dampingFactor = 0.08;
       controls.maxPolarAngle = Math.PI * 0.45;
       controls.minDistance = 65;
-      controls.maxDistance = 340;
-      camera.position.copy(VIEW_3D.pos);
-      controls.target.copy(VIEW_3D.target);
+      controls.maxDistance = 900;
+
+      const initView = getFittedView(false);
+      camera.position.copy(initView.pos);
+      controls.target.copy(initView.target);
       controls.addEventListener('start', () => { camAnim = null; });
 
       hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.25);
@@ -12581,7 +12596,7 @@ body.farewell-preview-mode > #halfHourModal {
       pinGroup = new THREE.Group();
       scene.add(routeGroup, pinGroup);
 
-      // 點擊座位塊選取（區分滑動與點擊）
+      // 點擊座位塊選取
       let downX = 0, downY = 0;
       canvas.addEventListener('pointerdown', (e) => { downX = e.clientX; downY = e.clientY; });
       canvas.addEventListener('pointerup', (e) => {
@@ -12597,7 +12612,6 @@ body.farewell-preview-mode > #halfHourModal {
         }
       });
 
-      // 右側按鈕：2D/3D、重置、說明
       const btnTop = document.getElementById('ir-btnTop');
       if (btnTop) {
         btnTop.addEventListener('click', () => {
@@ -12605,8 +12619,8 @@ body.farewell-preview-mode > #halfHourModal {
           btnTop.classList.toggle('on', isTopView);
           controls.enableRotate = !isTopView;
           controls.touches.ONE = isTopView ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
-          const p = isTopView ? VIEW_2D : VIEW_3D;
-          flyTo(p.pos, p.target, 550);
+          const v = getFittedView(isTopView);
+          flyTo(v.pos, v.target, 550);
         });
       }
       const btnReset = document.getElementById('ir-btnReset');
@@ -12618,7 +12632,8 @@ body.farewell-preview-mode > #halfHourModal {
           controls.touches.ONE = THREE.TOUCH.ROTATE;
           selectedZoneId = '';
           rebuildVisuals();
-          flyTo(VIEW_3D.pos, VIEW_3D.target, 550);
+          const v = getFittedView(false);
+          flyTo(v.pos, v.target, 550);
         });
       }
       const btnHelp = document.getElementById('ir-btnHelp');
@@ -12737,7 +12752,6 @@ body.farewell-preview-mode > #halfHourModal {
       }
     };
 
-    // 監聽日夜主題與頁籤顯示切換，離開場館地圖時自動暫停動畫省電
     new MutationObserver(() => syncTheme()).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     const venueSec = document.getElementById('tab-venue');
     if (venueSec) {
