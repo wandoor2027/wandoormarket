@@ -2464,7 +2464,7 @@ body.farewell-preview-mode > #halfHourModal {
           <p>• <strong class="text-slate-800">身障席</strong>：位於橙2B 與 橙2A 之間，緊鄰 VIP B 主入口，可平層使用無障礙洗手間。</p>
           <p>• <strong class="text-amber-700">帶票根出場</strong>：前往場外流動廁所請務必攜帶票根，現場動線僅供參考。</p>
           <p class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 font-black text-rose-600">
-            <i class="fa-solid fa-triangle-exclamation mr-1"></i>安全提醒：場外 VIP A／黃區出入口外左手邊疑似有廁所、右手邊近教學樓處有廁所，皆屬偏僻廁所，請盡量結伴同行！
+            <i class="fa-solid fa-triangle-exclamation mr-1"></i>安全提醒：場外 VIP A／黃區出入口外左手邊疑似有廁所、右手邊近射箭場處有廁所，皆屬偏僻廁所，請盡量結伴同行！
           </p>
         </div>
         <button type="button" onclick="closeIndoorHelpModal()" class="w-full py-2.5 rounded-xl bg-skyBlue-500 hover:bg-skyBlue-600 text-white font-bold text-xs transition">
@@ -12040,7 +12040,7 @@ body.farewell-preview-mode > #halfHourModal {
       return { ...z, cx, cz, topY, worldPts };
     });
 
-    const REMOTE_WARN = '場外 VIP A／黃區出入口外（左手邊疑似有廁所、右手邊近教學樓處有廁所）皆屬偏僻廁所，請盡量結伴同行！';
+    const REMOTE_WARN = '場外 VIP A／黃區出入口外（左手邊疑似有廁所、右手邊近射箭場處有廁所）皆屬偏僻廁所，請盡量結伴同行！';
 
     // 最近、最簡化 2 條路線（統一使用「左手邊／右手邊」，絕不出現順時針／逆時針）
     function getRoutesForZone(zoneId, gender) {
@@ -12051,7 +12051,7 @@ body.farewell-preview-mode > #halfHourModal {
       const start = is2F ? '下樓至 1F' : '出看台門';
 
       const flipLR = (txt) => {
-        if (!is2F || !txt || txt.includes('教學樓')) return txt;
+        if (!is2F || !txt || txt.includes('射箭場')) return txt;
         return txt.replace(/左|右/g, ch => (ch === '左' ? '右' : '左'));
       };
       const R = (target, mode, dirTag, steps, note = '') => ({
@@ -12086,19 +12086,19 @@ body.farewell-preview-mode > #halfHourModal {
       if (zoneId === '黃1B-1' || zoneId === '黃2A-2') {
         return isF ? [
           R('F_Y13', 'ring', '往右手邊', [start, '往右手邊', '黃一～黃三女廁'], '人潮較少'),
-          R('F_EXT_A', 'ring', '往左手邊出場', [start, '往左手邊出 VIP A 出入口', '左手邊疑似／右手邊教學樓廁所'], '需帶票根出場')
+          R('F_EXT_A', 'ring', '往左手邊出場', [start, '往左手邊出 VIP A 出入口', '左手邊疑似／右手邊射箭場廁所'], '需帶票根出場')
         ] : [
           R('M_Y3G5', 'ring', '往右手邊', [start, '往右手邊', '黃三～綠五男廁'], '若管制封閉請改往左手邊走'),
-          R('M_EXT_A', 'ring', '往左手邊出場', [start, '往左手邊出 VIP A 出入口', '左手邊疑似／右手邊教學樓廁所'], '需帶票根出場')
+          R('M_EXT_A', 'ring', '往左手邊出場', [start, '往左手邊出 VIP A 出入口', '左手邊疑似／右手邊射箭場廁所'], '需帶票根出場')
         ];
       }
       if (zoneId === '黃2B-2' || zoneId === '黃2B-1' || zoneId === '黃2A-1') {
         return isF ? [
           R('F_Y13', 'ring', '往右手邊', [start, '往右手邊', '黃一～黃三女廁'], '人潮較少'),
-          R('F_EXT_A', 'ring', '往右手邊出場', [start, '往右手邊出 VIP A 出入口', '左手邊疑似／右手邊教學樓廁所'], '需帶票根出場')
+          R('F_EXT_A', 'ring', '往右手邊出場', [start, '往右手邊出 VIP A 出入口', '左手邊疑似／右手邊射箭場廁所'], '需帶票根出場')
         ] : [
           R('M_Y42', 'ring', '左手邊即達', [start, '左手邊即達', '黃四～黃二男廁']),
-          R('M_EXT_A', 'ring', '往右手邊出場', [start, '往右手邊出 VIP A 出入口', '左手邊疑似／右手邊教學樓廁所'], '需帶票根出場')
+          R('M_EXT_A', 'ring', '往右手邊出場', [start, '往右手邊出 VIP A 出入口', '左手邊疑似／右手邊射箭場廁所'], '需帶票根出場')
         ];
       }
       if (['黃4B-2', '黃4B-1', '黃4A-2', '黃4A-1'].includes(zoneId)) {
@@ -12107,7 +12107,7 @@ body.farewell-preview-mode > #halfHourModal {
           R('F_Y13', 'ring', '往右手邊', [start, '往右手邊', '黃一～黃三女廁'], '人潮較少')
         ] : [
           R('M_Y42', 'ring', '右手邊即達', [start, '右手邊即達', '黃四～黃二男廁']),
-          R('M_EXT_A', 'ring', '往右手邊出場', [start, '往右手邊出 VIP A 出入口', '左手邊疑似／右手邊教學樓廁所'], '需帶票根出場')
+          R('M_EXT_A', 'ring', '往右手邊出場', [start, '往右手邊出 VIP A 出入口', '左手邊疑似／右手邊射箭場廁所'], '需帶票根出場')
         ];
       }
 
