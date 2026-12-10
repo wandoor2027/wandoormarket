@@ -11719,7 +11719,7 @@ body.farewell-preview-mode > #halfHourModal {
   </script>
 
 <!-- ===================================================================
-       場館地圖：場外地圖／場內廁所切換 ＋ 40 區互動座位圖動態路線指引
+       場館地圖：場外地圖／場內廁所切換 ＋ 40 區互動座位圖動態路線指引（修正樓層版）
        =================================================================== -->
   <script>
     (function () {
@@ -11727,69 +11727,71 @@ body.farewell-preview-mode > #halfHourModal {
       let indoorGender = 'female';   // 'female' | 'male'
       let selectedZoneId = '';
 
-      // 環狀走廊中心與半徑（對應座位圖座標系）
-      const CX = 320, CY = 205, RX = 314, RY = 220;
-      const B1_RX = 185, B1_RY = 135;
+      // 1F 環狀走廊與出口門帶：位於 1F 看台 (XB-X) 外側、2F 看台 (XA-X) 內側之間
+      const CX = 320, CY = 192;
+      const RX = 200, RY = 192;      // 1F 走廊＆門環半徑（剛好夾在 XB-X 與 XA-X 中間）
+      const B1_RX = 136, B1_RY = 114; // B1 通道半徑
+      const A_OFFSET = 48;            // 將 2F (XA-X) 往外推開，騰出清楚的 1F 走廊與門號帶
 
       function ringPt(deg, rx = RX, ry = RY) {
         const rad = (deg * Math.PI) / 180;
         return [+(CX + rx * Math.cos(rad)).toFixed(1), +(CY + ry * Math.sin(rad)).toFixed(1)];
       }
 
-      // 環狀門號角度（順時針遞增：VIP B 347° -> 橙二 354° -> 藍三 90° -> 黃四 166° -> VIP A 195° -> 舞台 270° -> 橙三 327°）
+      // 環狀門號角度（位於 1F 看台 XB-X 該層；順時針遞增）
       const DOORS = {
-        mainB: { deg: 347, label: 'VIP B主入口' },
-        o2:    { deg: 354, label: '橙二門' },
+        mainB: { deg: 350, label: 'VIP B主入口' },
+        o2:    { deg: 358, label: '橙二門' },
         o4:    { deg: 14,  label: '橙四門' },
-        b1:    { deg: 34,  label: '藍一門' },
+        b1:    { deg: 33,  label: '藍一門' },
         b2:    { deg: 58,  label: '藍二門' },
         b3:    { deg: 90,  label: '藍三門' },
         b4:    { deg: 122, label: '藍四門' },
-        b5:    { deg: 146, label: '藍五門' },
+        b5:    { deg: 147, label: '藍五門' },
         y4:    { deg: 166, label: '黃四門' },
         y2:    { deg: 187, label: '黃二門' },
-        mainA: { deg: 195, label: 'VIP A出入口' },
-        y1:    { deg: 203, label: '黃一門' },
+        mainA: { deg: 196, label: 'VIP A出入口' },
+        y1:    { deg: 205, label: '黃一門' },
         y3:    { deg: 223, label: '黃三門' },
         o3:    { deg: 327, label: '橙三門' },
         o1:    { deg: 341, label: '橙一門' }
       };
 
-      // 所有廁所節點（1F 固定女廁/男廁、館外流動廁所、B1 固定廁所）
+      // 所有廁所節點（1F 固定女廁/男廁在 1F 走廊帶、館外流動廁所在右側館外、B1 固定廁所在 B1 層）
       const TOILETS = {
         // 女廁
-        F_O24:   { gender: 'female', deg: 4,   label: '1F 橙二～橙四 女廁', short: '橙二～四女廁' },
-        F_B5Y4:  { gender: 'female', deg: 156, label: '1F 藍五～黃四 女廁', short: '藍五～黃四女廁' },
-        F_Y13:   { gender: 'female', deg: 213, label: '1F 黃一～黃三 女廁', short: '黃一～三女廁' },
-        F_G1O3:  { gender: 'female', deg: 315, label: '1F 綠一～橙三 女廁', short: '綠一～橙三女廁', stageWarn: true },
-        F_EXT_B: { gender: 'female', deg: 347, extPt: [684, 148], label: '館外 VIP B 主入口外流動廁所', short: '館外流動廁所' },
+        F_O24:   { gender: 'female', deg: 6,   label: '1F 橙二～橙四 女廁', short: '橙二～四女廁' },
+        F_B5Y4:  { gender: 'female', deg: 157, label: '1F 藍五～黃四 女廁', short: '藍五～黃四女廁' },
+        F_Y13:   { gender: 'female', deg: 214, label: '1F 黃一～黃三 女廁', short: '黃一～三女廁' },
+        F_G1O3:  { gender: 'female', deg: 314, label: '1F 綠一～橙三 女廁', short: '綠一～橙三女廁', stageWarn: true },
+        F_EXT_B: { gender: 'female', deg: 350, extPt: [702, 152], label: '館外 VIP B 主入口外流動廁所', short: '館外流動廁所' },
         F_B1_B:  { gender: 'female', b1: true, pt: [406, 175], label: 'B1 層 VIP B 出入口兩側固定女廁', short: 'B1 固定女廁' },
         // 男廁
-        M_O4B1:  { gender: 'male', deg: 24,  label: '1F 橙四～藍一 男廁', short: '橙四～藍一男廁' },
+        M_O4B1:  { gender: 'male', deg: 23,  label: '1F 橙四～藍一 男廁', short: '橙四～藍一男廁' },
         M_Y42:   { gender: 'male', deg: 176, label: '1F 黃四～黃二 男廁', short: '黃四～二男廁' },
-        M_Y3G5:  { gender: 'male', deg: 234, label: '1F 黃三～綠五 男廁', short: '黃三～綠五男廁', stageWarn: true },
+        M_Y3G5:  { gender: 'male', deg: 235, label: '1F 黃三～綠五 男廁', short: '黃三～綠五男廁', stageWarn: true },
         M_O31:   { gender: 'male', deg: 334, label: '1F 橙三～橙一 男廁', short: '橙三～一男廁' },
-        M_EXT_B: { gender: 'male', deg: 347, extPt: [684, 148], label: '館外 VIP B 主入口外流動廁所', short: '館外流動廁所' },
+        M_EXT_B: { gender: 'male', deg: 350, extPt: [702, 152], label: '館外 VIP B 主入口外流動廁所', short: '館外流動廁所' },
         M_B1_B:  { gender: 'male', b1: true, pt: [406, 175], label: 'B1 層 VIP B 出入口兩側固定男廁', short: 'B1 固定男廁' }
       };
 
-      // 40 區座位幾何（對齊票務專區林口體育館座位圖）
-      const ZONES = [
+      // 40 區座位原始幾何：VIP 為 B1 層、XB-X 為 1F 看台、XA-X 為 2F 看台（樓上）
+      const RAW_ZONES = [
         { id: 'VIP A', floor: 'B1', door: 'y4', fill: '#0ea5e9', shape: 'polygon', pts: '232,78 268,78 268,108 250,126 308,184 308,244 232,244', lx: 266, ly: 190 },
         { id: 'VIP B', floor: 'B1', door: 'mainB', fill: '#0ea5e9', shape: 'polygon', pts: '372,78 408,78 408,244 332,244 332,184 390,126 372,108', lx: 374, ly: 190 },
-        // 黃B (1F)
+        // 黃B (1F 看台)
         { id: '黃1B-1', floor: '1F', door: 'y1', fill: '#94a3d8', shape: 'rect', x: 146, y: 78,  w: 68, h: 32, lx: 180, ly: 94 },
         { id: '黃2B-2', floor: '1F', door: 'y2', fill: '#94a3d8', shape: 'rect', x: 146, y: 116, w: 68, h: 32, lx: 180, ly: 132 },
         { id: '黃2B-1', floor: '1F', door: 'y2', fill: '#94a3d8', shape: 'rect', x: 146, y: 154, w: 68, h: 32, lx: 180, ly: 170 },
         { id: '黃4B-2', floor: '1F', door: 'y4', fill: '#94a3d8', shape: 'polygon', pts: '146,192 214,192 214,220 148,228', lx: 181, ly: 208 },
         { id: '黃4B-1', floor: '1F', door: 'y4', fill: '#94a3d8', shape: 'polygon', pts: '150,234 215,224 220,248 158,266', lx: 185, ly: 244 },
-        // 橙B (1F)
+        // 橙B (1F 看台)
         { id: '橙1B-2', floor: '1F', door: 'o3', fill: '#94a3d8', shape: 'rect', x: 426, y: 78,  w: 68, h: 32, lx: 460, ly: 94 },
         { id: '橙2B-1', floor: '1F', door: 'o1', fill: '#94a3d8', shape: 'rect', x: 426, y: 116, w: 68, h: 32, lx: 460, ly: 132 },
         { id: '橙2B-2', floor: '1F', door: 'o2', fill: '#94a3d8', shape: 'rect', x: 426, y: 154, w: 68, h: 32, lx: 460, ly: 170 },
         { id: '橙4B-1', floor: '1F', door: 'o4', fill: '#94a3d8', shape: 'polygon', pts: '426,192 494,192 492,228 426,220', lx: 459, ly: 208 },
         { id: '橙4B-2', floor: '1F', door: 'o4', fill: '#94a3d8', shape: 'polygon', pts: '425,224 490,234 482,266 420,248', lx: 455, ly: 244 },
-        // 藍B (1F)
+        // 藍B (1F 看台)
         { id: '藍5B-2', floor: '1F', door: 'b5', fill: '#2e64a8', shape: 'polygon', pts: '162,272 222,252 232,272 178,298', lx: 198, ly: 274 },
         { id: '藍5B-1', floor: '1F', door: 'b5', fill: '#2e64a8', shape: 'polygon', pts: '183,303 235,276 248,292 204,326', lx: 218, ly: 300 },
         { id: '藍1B-1', floor: '1F', door: 'b1', fill: '#2e64a8', shape: 'polygon', pts: '418,252 478,272 462,298 408,272', lx: 442, ly: 274 },
@@ -11800,17 +11802,17 @@ body.farewell-preview-mode > #halfHourModal {
         { id: '藍3B-1', floor: '1F', door: 'b3', fill: '#94a3d8', shape: 'polygon', pts: '324,314 346,312 365,359 326,364', lx: 340, ly: 338 },
         { id: '藍2B-2', floor: '1F', door: 'b2', fill: '#94a3d8', shape: 'polygon', pts: '351,311 368,306 398,349 372,358', lx: 372, ly: 332 },
         { id: '藍2B-1', floor: '1F', door: 'b2', fill: '#94a3d8', shape: 'polygon', pts: '372,304 388,295 429,330 404,346', lx: 398, ly: 320 },
-        // 黃A (2F)
+        // 黃A (2F 看台・樓上)
         { id: '黃2A-2', floor: '2F', door: 'y1', fill: '#7e4a9e', shape: 'rect', x: 38, y: 94,  w: 86, h: 36, lx: 81, ly: 112 },
         { id: '黃2A-1', floor: '2F', door: 'y2', fill: '#7e4a9e', shape: 'rect', x: 38, y: 136, w: 86, h: 36, lx: 81, ly: 154 },
         { id: '黃4A-2', floor: '2F', door: 'y4', fill: '#7e4a9e', shape: 'polygon', pts: '42,178 124,178 126,214 54,224', lx: 87, ly: 198 },
         { id: '黃4A-1', floor: '2F', door: 'y4', fill: '#574a96', shape: 'polygon', pts: '58,230 128,220 138,256 76,276', lx: 100, ly: 246 },
-        // 橙A (2F)
+        // 橙A (2F 看台・樓上)
         { id: '橙2A-1', floor: '2F', door: 'o1', fill: '#7e4a9e', shape: 'rect', x: 516, y: 94,  w: 86, h: 36, lx: 559, ly: 112 },
         { id: '橙2A-2', floor: '2F', door: 'o2', fill: '#7e4a9e', shape: 'rect', x: 516, y: 136, w: 86, h: 36, lx: 559, ly: 154 },
         { id: '橙4A-2', floor: '2F', door: 'o4', fill: '#7e4a9e', shape: 'polygon', pts: '516,178 598,178 586,224 514,214', lx: 553, ly: 198 },
         { id: '橙4A-1', floor: '2F', door: 'o4', fill: '#574a96', shape: 'polygon', pts: '512,220 582,230 564,276 502,256', lx: 540, ly: 246 },
-        // 藍A (2F)
+        // 藍A (2F 看台・樓上)
         { id: '藍5A-3', floor: '2F', door: 'b5', fill: '#574a96', shape: 'polygon', pts: '80,282 140,262 156,290 104,318', lx: 120, ly: 288 },
         { id: '藍5A-2', floor: '2F', door: 'b5', fill: '#574a96', shape: 'polygon', pts: '109,323 159,295 178,318 136,352', lx: 146, ly: 322 },
         { id: '藍5A-1', floor: '2F', door: 'b4', fill: '#574a96', shape: 'polygon', pts: '142,356 182,322 206,340 174,378', lx: 176, ly: 349 },
@@ -11823,173 +11825,191 @@ body.farewell-preview-mode > #halfHourModal {
         { id: '藍1A-1', floor: '2F', door: 'b1', fill: '#574a96', shape: 'polygon', pts: '484,290 500,262 560,282 536,318', lx: 520, ly: 288 }
       ];
 
-      // 依已確認的環狀順序建立 40 區最近兩條動線（含方向、步驟膠囊、注意事項）
+      // 將 2F (XA-X) 往外推開，讓 1F 出口門與 1F 環狀走廊清楚夾在 XB-X 與 XA-X 之間
+      const ZONES = RAW_ZONES.map(z => {
+        if (z.floor !== '2F') return z;
+        const vx = z.lx - CX, vy = z.ly - CY;
+        const len = Math.hypot(vx, vy) || 1;
+        const dx = (vx / len) * A_OFFSET;
+        const dy = (vy / len) * A_OFFSET;
+        if (z.shape === 'rect') {
+          return {
+            ...z,
+            x: +(z.x + dx).toFixed(1),
+            y: +(z.y + dy).toFixed(1),
+            lx: +(z.lx + dx).toFixed(1),
+            ly: +(z.ly + dy).toFixed(1)
+          };
+        }
+        const shiftedPts = z.pts.split(' ').map(pair => {
+          const [px, py] = pair.split(',').map(Number);
+          return `${(px + dx).toFixed(1)},${(py + dy).toFixed(1)}`;
+        }).join(' ');
+        return {
+          ...z,
+          pts: shiftedPts,
+          lx: +(z.lx + dx).toFixed(1),
+          ly: +(z.ly + dy).toFixed(1)
+        };
+      });
+
       const REMOTE_WARN = 'VIP A／黃區出入口外（左手邊疑似有廁所、右手邊進教學樓處有廁所）皆屬偏僻廁所，請盡量結伴同行！';
 
       function getRoutesForZone(zoneId, gender) {
         const z = ZONES.find(x => x.id === zoneId);
         if (!z) return [];
         const is2F = z.floor === '2F';
-        const pre = is2F ? ['下看台階梯至 1F'] : [];
+        const pre = is2F ? ['從 2F 看台下樓至 1F 出口門'] : [];
         const isF = (gender === 'female');
 
         const R = (target, dir, dirLabel, steps, note = '', warnRed = false) => ({
           target, dir, dirLabel, steps: [...pre, ...steps], note, warnRed
         });
 
-        // 1. 平面搖滾特區
+        // 1. B1 平面搖滾特區
         if (zoneId === 'VIP A') {
           return isF ? [
-            R('F_B1_B', 'b1_ccw', 'B1 通道・逆時針方向', ['由黃四／黃二門樓梯下至 B1', '往逆時針（沿藍區下方）', 'VIP B／橙區主入口兩側固定女廁'], '避開順時針舞台後方管制區。', false),
+            R('F_B1_B', 'b1_ccw', 'B1 層・逆時針方向', ['由黃四／黃二門樓梯下至 B1 通道', '往逆時針（沿藍區下方）', 'VIP B／橙區主入口兩側固定女廁'], '避開順時針舞台後方管制區。', false),
             R('F_B5Y4', 'ccw', '上 1F 走廊・藍黃轉角', ['由黃四門樓梯上 1F 走廊', '往左手邊（逆時針）', '1F 藍五門～黃四門女廁'], REMOTE_WARN, true)
           ] : [
-            R('M_B1_B', 'b1_ccw', 'B1 通道・逆時針方向', ['由黃四／黃二門樓梯下至 B1', '往逆時針（沿藍區下方）', 'VIP B／橙區主入口兩側固定男廁'], '避開順時針舞台後方管制區。', false),
+            R('M_B1_B', 'b1_ccw', 'B1 層・逆時針方向', ['由黃四／黃二門樓梯下至 B1 通道', '往逆時針（沿藍區下方）', 'VIP B／橙區主入口兩側固定男廁'], '避開順時針舞台後方管制區。', false),
             R('M_Y42', 'cw', '上 1F 走廊・黃區側', ['由黃四／黃二門樓梯上 1F', '1F 黃四門～黃二門男廁'], REMOTE_WARN, true)
           ];
         }
         if (zoneId === 'VIP B') {
           return isF ? [
-            R('F_B1_B', 'b1_here', 'B1 層・出入口兩側', ['走出 VIP B 出入口', '兩側即達 B1 固定女廁'], '位於舞台右側（橙區主入口側），無後台管制。'),
-            R('F_EXT_B', 'cw', '憑票根出場・館外廣場', ['由 VIP B／橙區主入口出場', '外廣場流動廁所（或上 1F 往橙二～四女廁）'], '出場務必攜帶票根／蓋手章。')
+            R('F_B1_B', 'b1_here', 'B1 層・出入口兩側', ['走出 B1 VIP B 出入口', '兩側即達 B1 固定女廁'], '位於舞台右側（橙區主入口側），無後台管制。'),
+            R('F_EXT_B', 'cw', '憑票根出場・館外廣場', ['上 1F 由 VIP B／橙區主入口出場', '外廣場流動廁所（或 1F 往橙二～四女廁）'], '出場務必攜帶票根／蓋手章。')
           ] : [
-            R('M_B1_B', 'b1_here', 'B1 層・出入口兩側', ['走出 VIP B 出入口', '兩側即達 B1 固定男廁'], '位於舞台右側（橙區主入口側），無後台管制。'),
-            R('M_EXT_B', 'cw', '憑票根出場・館外廣場', ['由 VIP B／橙區主入口出場', '外廣場流動廁所（或上 1F 往橙三～一／橙四～藍一男廁）'], '出場務必攜帶票根／蓋手章。')
+            R('M_B1_B', 'b1_here', 'B1 層・出入口兩側', ['走出 B1 VIP B 出入口', '兩側即達 B1 固定男廁'], '位於舞台右側（橙區主入口側），無後台管制。'),
+            R('M_EXT_B', 'cw', '憑票根出場・館外廣場', ['上 1F 由 VIP B／橙區主入口出場', '外廣場流動廁所（或 1F 往橙三～一／橙四～藍一男廁）'], '出場務必攜帶票根／蓋手章。')
           ];
         }
 
-        // 2. 黃區
+        // 2. 黃區（1F 黃B / 2F 黃A）
         if (zoneId === '黃1B-1' || zoneId === '黃2A-2') {
           return isF ? [
-            R('F_Y13', 'cw', '出門往右手邊（順時針）', ['出黃一門', '往右手邊（順時針）', '1F 黃一門～黃三門女廁'], '人潮較少，部分場次為性別友善。'),
-            R('F_B5Y4', 'ccw', '出門往左手邊（逆時針）', ['出黃一門', '往左手邊過黃二、黃四門', '1F 藍五門～黃四門女廁'], REMOTE_WARN, true)
+            R('F_Y13', 'cw', '出 1F 門往右手邊（順時針）', ['出 1F 黃一門', '往右手邊（順時針）', '1F 黃一門～黃三門女廁'], '人潮較少，部分場次為性別友善。'),
+            R('F_B5Y4', 'ccw', '出 1F 門往左手邊（逆時針）', ['出 1F 黃一門', '往左手邊過黃二、黃四門', '1F 藍五門～黃四門女廁'], REMOTE_WARN, true)
           ] : [
-            R('M_Y3G5', 'cw', '出門往右手邊（順時針）', ['出黃一門', '往右手邊過黃三門', '1F 黃三門～綠五門男廁'], '※ 舞台在綠區側，若管制線拉至黃三門封閉請改走路線 ②。'),
-            R('M_Y42', 'ccw', '出門往左手邊（逆時針）', ['出黃一門', '往左手邊過黃二門', '1F 黃四門～黃二門男廁'], REMOTE_WARN, true)
+            R('M_Y3G5', 'cw', '出 1F 門往右手邊（順時針）', ['出 1F 黃一門', '往右手邊過黃三門', '1F 黃三門～綠五門男廁'], '※ 舞台在綠區側，若管制線拉至黃三門封閉請改走路線 ②。'),
+            R('M_Y42', 'ccw', '出 1F 門往左手邊（逆時針）', ['出 1F 黃一門', '往左手邊過黃二門', '1F 黃四門～黃二門男廁'], REMOTE_WARN, true)
           ];
         }
         if (zoneId === '黃2B-2') {
           return isF ? [
-            R('F_Y13', 'cw', '出門往右手邊（順時針）', ['出黃二門', '往右手邊過 VIP A 入口與黃一門', '1F 黃一門～黃三門女廁'], '人潮較少；' + REMOTE_WARN, true),
-            R('F_B5Y4', 'ccw', '出門往左手邊（逆時針）', ['出黃二門', '往左手邊過黃四門', '1F 藍五門～黃四門女廁'], '不受舞台管制影響。')
+            R('F_Y13', 'cw', '出 1F 門往右手邊（順時針）', ['出 1F 黃二門', '往右手邊過 VIP A 入口與黃一門', '1F 黃一門～黃三門女廁'], '人潮較少；' + REMOTE_WARN, true),
+            R('F_B5Y4', 'ccw', '出 1F 門往左手邊（逆時針）', ['出 1F 黃二門', '往左手邊過黃四門', '1F 藍五門～黃四門女廁'], '不受舞台管制影響。')
           ] : [
-            R('M_Y42', 'ccw', '出門門旁左手邊（逆時針）', ['出黃二門', '門旁左手邊即達', '1F 黃四門～黃二門男廁'], '距離最近且不受舞台管制影響。'),
-            R('M_Y3G5', 'cw', '出門往右手邊（順時針）', ['出黃二門', '往右手邊過黃一、黃三門', '1F 黃三門～綠五門男廁'], '※ 若遇舞台管制封閉請改走路線 ①。')
+            R('M_Y42', 'ccw', '出 1F 門旁左手邊（逆時針）', ['出 1F 黃二門', '門旁左手邊即達', '1F 黃四門～黃二門男廁'], '距離最近且不受舞台管制影響。'),
+            R('M_Y3G5', 'cw', '出 1F 門往右手邊（順時針）', ['出 1F 黃二門', '往右手邊過黃一、黃三門', '1F 黃三門～綠五門男廁'], '※ 若遇舞台管制封閉請改走路線 ①。')
           ];
         }
         if (zoneId === '黃2B-1' || zoneId === '黃2A-1') {
           return isF ? [
-            R('F_B5Y4', 'ccw', '出門往左手邊（逆時針）', ['出黃二門', '往左手邊過黃四門', '1F 藍五門～黃四門女廁'], '動線最順且不受舞台管制。'),
-            R('F_Y13', 'cw', '出門往右手邊（順時針）', ['出黃二門', '往右手邊過黃一門', '1F 黃一門～黃三門女廁'], '人潮較少；' + REMOTE_WARN, true)
+            R('F_B5Y4', 'ccw', '出 1F 門往左手邊（逆時針）', ['出 1F 黃二門', '往左手邊過黃四門', '1F 藍五門～黃四門女廁'], '動線最順且不受舞台管制。'),
+            R('F_Y13', 'cw', '出 1F 門往右手邊（順時針）', ['出 1F 黃二門', '往右手邊過黃一門', '1F 黃一門～黃三門女廁'], '人潮較少；' + REMOTE_WARN, true)
           ] : [
-            R('M_Y42', 'ccw', '出門門旁左手邊（逆時針）', ['出黃二門', '門旁左手邊即達', '1F 黃四門～黃二門男廁'], '最近且不受舞台管制影響。'),
-            R('M_Y3G5', 'cw', '出門往右手邊（順時針）', ['出黃二門', '往右手邊過黃一、黃三門', '1F 黃三門～綠五門男廁'], '※ 若遇舞台管制封閉請改走路線 ①。')
+            R('M_Y42', 'ccw', '出 1F 門旁左手邊（逆時針）', ['出 1F 黃二門', '門旁左手邊即達', '1F 黃四門～黃二門男廁'], '最近且不受舞台管制影響。'),
+            R('M_Y3G5', 'cw', '出 1F 門往右手邊（順時針）', ['出 1F 黃二門', '往右手邊過黃一、黃三門', '1F 黃三門～綠五門男廁'], '※ 若遇舞台管制封閉請改走路線 ①。')
           ];
         }
         if (['黃4B-2', '黃4B-1', '黃4A-2', '黃4A-1'].includes(zoneId)) {
           return isF ? [
-            R('F_B5Y4', 'ccw', '出門門旁左手邊（逆時針）', ['出黃四門', '門旁左手邊即達', '1F 藍五門～黃四門女廁'], '出門即達最近女廁。'),
+            R('F_B5Y4', 'ccw', '出 1F 門旁左手邊（逆時針）', ['出 1F 黃四門', '門旁左手邊即達', '1F 藍五門～黃四門女廁'], '出門即達最近女廁。'),
             R('F_B1_B', 'b1_ccw', '下 B1 通道・逆時針方向', ['由黃四門樓梯下至 B1', '往逆時針（沿藍區下方往 VIP B）', 'B1 固定女廁'], '1F 轉角排隊人多時推薦改走 B1（或 1F 往右至黃一～三女廁）。')
           ] : [
-            R('M_Y42', 'cw', '出門門旁右手邊（順時針）', ['出黃四門', '門旁右手邊即達', '1F 黃四門～黃二門男廁'], '出門即達最近男廁。'),
+            R('M_Y42', 'cw', '出 1F 門旁右手邊（順時針）', ['出 1F 黃四門', '門旁右手邊即達', '1F 黃四門～黃二門男廁'], '出門即達最近男廁。'),
             R('M_B1_B', 'b1_ccw', '下 B1 通道・逆時針方向', ['由黃四門樓梯下至 B1', '往逆時針（沿藍區下方往 VIP B）', 'B1 固定男廁'], '1F 排隊人多時可改走 B1 分流。')
           ];
         }
 
-        // 3. 藍區（左半段：藍5、藍4B-2、藍5A、藍4A-2）
+        // 3. 藍區（左半段）
         if (['藍5B-2', '藍5B-1', '藍4B-2', '藍5A-3', '藍5A-2', '藍5A-1', '藍4A-2'].includes(zoneId)) {
           const dLbl = DOORS[z.door].label;
           return isF ? [
-            R('F_B5Y4', 'cw', '出門往右手邊（順時針）', [`出${dLbl}`, '往右手邊至藍黃轉角', '1F 藍五門～黃四門女廁'], '最近女廁。'),
+            R('F_B5Y4', 'cw', '出 1F 門往右手邊（順時針）', [`出 1F ${dLbl}`, '往右手邊至藍黃轉角', '1F 藍五門～黃四門女廁'], '最近女廁。'),
             R('F_B1_B', 'b1_ccw', '下 B1 通道・逆時針方向', ['由藍五／黃四門樓梯下至 B1', '往逆時針（往 VIP B 方向）', 'B1 固定女廁'], '1F 轉角排隊人多時推薦改走 B1。')
           ] : [
-            R('M_Y42', 'cw', '出門往右手邊（順時針）', [`出${dLbl}`, '往右手邊過黃四門', '1F 黃四門～黃二門男廁'], '最近男廁。'),
+            R('M_Y42', 'cw', '出 1F 門往右手邊（順時針）', [`出 1F ${dLbl}`, '往右手邊過黃四門', '1F 黃四門～黃二門男廁'], '最近男廁。'),
             R('M_B1_B', 'b1_ccw', '下 B1 通道・逆時針方向', ['由藍五／黃四門樓梯下至 B1', '往逆時針（往 VIP B 方向）', 'B1 固定男廁'], '1F 排隊人多時可改走 B1 分流。')
           ];
         }
-        // 藍區中間（藍4B-1、藍4A-1、藍3B-2）
         if (['藍4B-1', '藍4A-1', '藍3B-2'].includes(zoneId)) {
           const dLbl = DOORS[z.door].label;
           return isF ? [
-            R('F_B5Y4', 'cw', '出門往右手邊（順時針）', [`出${dLbl}`, '往右手邊過藍五門', '1F 藍五門～黃四門女廁'], '距離較近的館內女廁。'),
-            R('F_O24', 'ccw', '出門往左手邊（逆時針）', [`出${dLbl}`, '往左手邊過藍一、橙四門', '1F 橙二門～橙四門女廁'], '若想出場用館外流動廁所亦走此方向。')
+            R('F_B5Y4', 'cw', '出 1F 門往右手邊（順時針）', [`出 1F ${dLbl}`, '往右手邊過藍五門', '1F 藍五門～黃四門女廁'], '距離較近的館內女廁。'),
+            R('F_O24', 'ccw', '出 1F 門往左手邊（逆時針）', [`出 1F ${dLbl}`, '往左手邊過藍一、橙四門', '1F 橙二門～橙四門女廁'], '若想出場用館外流動廁所亦走此方向。')
           ] : [
-            R('M_Y42', 'cw', '出門往右手邊（順時針）', [`出${dLbl}`, '往右手邊過藍五、黃四門', '1F 黃四門～黃二門男廁'], '距離較近的館內男廁。'),
-            R('M_O4B1', 'ccw', '出門往左手邊（逆時針）', [`出${dLbl}`, '往左手邊過藍一門', '1F 橙四門～藍一門男廁'], '若想出場用館外流動廁所亦走此方向。')
+            R('M_Y42', 'cw', '出 1F 門往右手邊（順時針）', [`出 1F ${dLbl}`, '往右手邊過藍五、黃四門', '1F 黃四門～黃二門男廁'], '距離較近的館內男廁。'),
+            R('M_O4B1', 'ccw', '出 1F 門往左手邊（逆時針）', [`出 1F ${dLbl}`, '往左手邊過藍一門', '1F 橙四門～藍一門男廁'], '若想出場用館外流動廁所亦走此方向。')
           ];
         }
-        // 藍3B-1、藍3A-1
         if (zoneId === '藍3B-1' || zoneId === '藍3A-1') {
           return isF ? [
-            R('F_O24', 'ccw', '出門往左手邊（逆時針）', ['出藍三門', '往左手邊過藍二、一、橙四門', '1F 橙二門～橙四門女廁'], '可順路至主入口出場用流動廁所。'),
-            R('F_B5Y4', 'cw', '出門往右手邊（順時針）', ['出藍三門', '往右手邊過藍四、五門', '1F 藍五門～黃四門女廁'], '人潮分流備選。')
+            R('F_O24', 'ccw', '出 1F 門往左手邊（逆時針）', ['出 1F 藍三門', '往左手邊過藍二、一、橙四門', '1F 橙二門～橙四門女廁'], '可順路至主入口出場用流動廁所。'),
+            R('F_B5Y4', 'cw', '出 1F 門往右手邊（順時針）', ['出 1F 藍三門', '往右手邊過藍四、五門', '1F 藍五門～黃四門女廁'], '人潮分流備選。')
           ] : [
-            R('M_O4B1', 'ccw', '出門往左手邊（逆時針）', ['出藍三門', '往左手邊過藍二、一門', '1F 橙四門～藍一門男廁'], '可順路至主入口出場用流動廁所。'),
-            R('M_Y42', 'cw', '出門往右手邊（順時針）', ['出藍三門', '往右手邊過藍四、五、黃四門', '1F 黃四門～黃二門男廁'], '人潮分流備選。')
+            R('M_O4B1', 'ccw', '出 1F 門往左手邊（逆時針）', ['出 1F 藍三門', '往左手邊過藍二、一門', '1F 橙四門～藍一門男廁'], '可順路至主入口出場用流動廁所。'),
+            R('M_Y42', 'cw', '出 1F 門往右手邊（順時針）', ['出 1F 藍三門', '往右手邊過藍四、五、黃四門', '1F 黃四門～黃二門男廁'], '人潮分流備選。')
           ];
         }
-        // 藍區右半段（藍2、藍1）
         if (['藍2B-2', '藍2B-1', '藍1B-2', '藍1B-1', '藍2A-2', '藍2A-1', '藍1A-2', '藍1A-1'].includes(zoneId)) {
           const dLbl = DOORS[z.door].label;
           return isF ? [
-            R('F_O24', 'ccw', '出門往左手邊（逆時針）', [`出${dLbl}`, '往左手邊過橙四門', '1F 橙二門～橙四門女廁'], '最近館內女廁。'),
-            R('F_EXT_B', 'ccw', '繼續往左手邊・憑票根出場', [`出${dLbl}`, '往左手邊過橙二門至主入口', '館外 VIP B 廣場流動廁所'], '中場休息通常較快，務必帶票根／蓋手章出場。')
+            R('F_O24', 'ccw', '出 1F 門往左手邊（逆時針）', [`出 1F ${dLbl}`, '往左手邊過橙四門', '1F 橙二門～橙四門女廁'], '最近館內女廁。'),
+            R('F_EXT_B', 'ccw', '繼續往左手邊・憑票根出場', [`出 1F ${dLbl}`, '往左手邊過橙二門至主入口', '館外 VIP B 廣場流動廁所'], '中場休息通常較快，務必帶票根／蓋手章出場。')
           ] : [
-            R('M_O4B1', 'ccw', '出門往左手邊（逆時針）', [`出${dLbl}`, '往左手邊至橙藍轉角', '1F 橙四門～藍一門男廁'], '最近館內男廁。'),
-            R('M_EXT_B', 'ccw', '繼續往左手邊・憑票根出場', [`出${dLbl}`, '往左手邊過橙四、橙二門至主入口', '館外 VIP B 廣場流動廁所'], '中場休息可分流，務必帶票根／蓋手章出場。')
+            R('M_O4B1', 'ccw', '出 1F 門往左手邊（逆時針）', [`出 1F ${dLbl}`, '往左手邊至橙藍轉角', '1F 橙四門～藍一門男廁'], '最近館內男廁。'),
+            R('M_EXT_B', 'ccw', '繼續往左手邊・憑票根出場', [`出 1F ${dLbl}`, '往左手邊過橙四、橙二門至主入口', '館外 VIP B 廣場流動廁所'], '中場休息可分流，務必帶票根／蓋手章出場。')
           ];
         }
 
         // 4. 橙區
         if (zoneId === '橙1B-2') {
           return isF ? [
-            R('F_G1O3', 'ccw', '出門門旁左手邊（逆時針）', ['出橙三門', '門旁左手邊即達', '1F 綠一門～橙三門女廁'], '※ 舞台在綠區側，若管制線拉至橙三門封閉請直接改走路線 ②。'),
-            R('F_EXT_B', 'cw', '出門往右手邊（順時針）', ['出橙三門', '往右手邊過橙一門至主入口', '館外流動廁所（或繼續往右至橙二～四女廁）'], '出場務必攜帶票根／蓋手章。')
+            R('F_G1O3', 'ccw', '出 1F 門旁左手邊（逆時針）', ['出 1F 橙三門', '門旁左手邊即達', '1F 綠一門～橙三門女廁'], '※ 舞台在綠區側，若管制線拉至橙三門封閉請直接改走路線 ②。'),
+            R('F_EXT_B', 'cw', '出 1F 門往右手邊（順時針）', ['出 1F 橙三門', '往右手邊過橙一門至主入口', '館外流動廁所（或繼續往右至橙二～四女廁）'], '出場務必攜帶票根／蓋手章。')
           ] : [
-            R('M_O31', 'cw', '出門門旁右手邊（順時針）', ['出橙三門', '門旁右手邊即達', '1F 橙三門～橙一門男廁'], '不受舞台管制影響。'),
-            R('M_EXT_B', 'cw', '繼續往右手邊・憑票根出場', ['出橙三門', '往右手邊過橙一門至主入口', '館外 VIP B 廣場流動廁所'], '出場務必攜帶票根／蓋手章。')
+            R('M_O31', 'cw', '出 1F 門旁右手邊（順時針）', ['出 1F 橙三門', '門旁右手邊即達', '1F 橙三門～橙一門男廁'], '不受舞台管制影響。'),
+            R('M_EXT_B', 'cw', '繼續往右手邊・憑票根出場', ['出 1F 橙三門', '往右手邊過橙一門至主入口', '館外 VIP B 廣場流動廁所'], '出場務必攜帶票根／蓋手章。')
           ];
         }
         if (zoneId === '橙2B-1' || zoneId === '橙2A-1') {
           return isF ? [
-            R('F_EXT_B', 'cw', '出門往右手邊（順時針）', ['出橙一門', '往右手邊即達主入口', '館外 VIP B 廣場流動廁所'], '距離主入口最近、排隊最快，務必帶票根出場。'),
-            R('F_O24', 'cw', '繼續往右手邊（順時針）', ['出橙一門', '往右手邊過主入口與橙二門', '1F 橙二門～橙四門女廁'], '若綠一門側未封閉，亦可往左手邊走綠一～橙三女廁。')
+            R('F_EXT_B', 'cw', '出 1F 門往右手邊（順時針）', ['出 1F 橙一門', '往右手邊即達主入口', '館外 VIP B 廣場流動廁所'], '距離主入口最近、排隊最快，務必帶票根出場。'),
+            R('F_O24', 'cw', '繼續往右手邊（順時針）', ['出 1F 橙一門', '往右手邊過主入口與橙二門', '1F 橙二門～橙四門女廁'], '若綠一門側未封閉，亦可往左手邊走綠一～橙三女廁。')
           ] : [
-            R('M_O31', 'ccw', '出門往左手邊（逆時針）', ['出橙一門', '往左手邊即達', '1F 橙三門～橙一門男廁'], '位於橙一門與橙三門之間。'),
-            R('M_EXT_B', 'cw', '出門往右手邊（順時針）', ['出橙一門', '往右手邊即達主入口', '館外 VIP B 廣場流動廁所'], '出場務必攜帶票根／蓋手章。')
+            R('M_O31', 'ccw', '出 1F 門往左手邊（逆時針）', ['出 1F 橙一門', '往左手邊即達', '1F 橙三門～橙一門男廁'], '位於橙一門與橙三門之間。'),
+            R('M_EXT_B', 'cw', '出 1F 門往右手邊（順時針）', ['出 1F 橙一門', '往右手邊即達主入口', '館外 VIP B 廣場流動廁所'], '出場務必攜帶票根／蓋手章。')
           ];
         }
         if (zoneId === '橙2B-2' || zoneId === '橙2A-2') {
           return isF ? [
-            R('F_EXT_B', 'ccw', '出門往左手邊（逆時針）', ['出橙二門', '往左手邊即達主入口', '館外 VIP B 廣場流動廁所'], '緊鄰主入口排隊最快，務必帶票根出場。'),
-            R('F_O24', 'cw', '出門往右手邊（順時針）', ['出橙二門', '往右手邊即達', '1F 橙二門～橙四門女廁'], '不想出場時首選館內女廁。')
+            R('F_EXT_B', 'ccw', '出 1F 門往左手邊（逆時針）', ['出 1F 橙二門', '往左手邊即達主入口', '館外 VIP B 廣場流動廁所'], '緊鄰主入口排隊最快，務必帶票根出場。'),
+            R('F_O24', 'cw', '出 1F 門往右手邊（順時針）', ['出 1F 橙二門', '往右手邊即達', '1F 橙二門～橙四門女廁'], '不想出場時首選館內女廁。')
           ] : [
-            R('M_EXT_B', 'ccw', '出門往左手邊（逆時針）', ['出橙二門', '往左手邊即達主入口', '館外 VIP B 廣場流動廁所'], '緊鄰主入口，務必帶票根出場。'),
-            R('M_O4B1', 'cw', '出門往右手邊（順時針）', ['出橙二門', '往右手邊過橙四門', '1F 橙四門～藍一門男廁'], '亦可往左手邊過主入口至橙三～橙一男廁。')
+            R('M_EXT_B', 'ccw', '出 1F 門往左手邊（逆時針）', ['出 1F 橙二門', '往左手邊即達主入口', '館外 VIP B 廣場流動廁所'], '緊鄰主入口，務必帶票根出場。'),
+            R('M_O4B1', 'cw', '出 1F 門往右手邊（順時針）', ['出 1F 橙二門', '往右手邊過橙四門', '1F 橙四門～藍一門男廁'], '亦可往左手邊過主入口至橙三～橙一男廁。')
           ];
         }
-        // 橙4B-1, 橙4B-2, 橙4A-2, 橙4A-1
         return isF ? [
-          R('F_O24', 'ccw', '出門門旁左手邊（逆時針）', ['出橙四門', '門旁左手邊即達', '1F 橙二門～橙四門女廁'], '出門即達最近女廁。'),
-          R('F_EXT_B', 'ccw', '繼續往左手邊・憑票根出場', ['出橙四門', '往左手邊過橙二門至主入口', '館外 VIP B 廣場流動廁所'], '出場務必攜帶票根／蓋手章。')
+          R('F_O24', 'ccw', '出 1F 門旁左手邊（逆時針）', ['出 1F 橙四門', '門旁左手邊即達', '1F 橙二門～橙四門女廁'], '出門即達最近女廁。'),
+          R('F_EXT_B', 'ccw', '繼續往左手邊・憑票根出場', ['出 1F 橙四門', '往左手邊過橙二門至主入口', '館外 VIP B 廣場流動廁所'], '出場務必攜帶票根／蓋手章。')
         ] : [
-          R('M_O4B1', 'cw', '出門門旁右手邊（順時針）', ['出橙四門', '門旁右手邊即達', '1F 橙四門～藍一門男廁'], '出門即達最近男廁。'),
-          R('M_EXT_B', 'ccw', '出門往左手邊・憑票根出場', ['出橙四門', '往左手邊過橙二門至主入口', '館外 VIP B 廣場流動廁所'], '出場務必攜帶票根／蓋手章。')
+          R('M_O4B1', 'cw', '出 1F 門旁右手邊（順時針）', ['出 1F 橙四門', '門旁右手邊即達', '1F 橙四門～藍一門男廁'], '出門即達最近男廁。'),
+          R('M_EXT_B', 'ccw', '出 1F 門往左手邊・憑票根出場', ['出 1F 橙四門', '往左手邊過橙二門至主入口', '館外 VIP B 廣場流動廁所'], '出場務必攜帶票根／蓋手章。')
         ];
       }
 
-      // 依指定方向（cw 順時針遞增 / ccw 逆時針遞減）產生環狀走廊折線點
       function buildArcPoints(fromDeg, toDeg, dir, rx = RX, ry = RY) {
-        let diff = 0;
-        if (dir === 'cw') {
-          diff = (toDeg - fromDeg + 360) % 360;
-        } else {
-          diff = -((fromDeg - toDeg + 360) % 360);
-        }
+        const diff = (dir === 'cw')
+          ? ((toDeg - fromDeg + 360) % 360)
+          : -((fromDeg - toDeg + 360) % 360);
         const steps = Math.max(4, Math.ceil(Math.abs(diff) / 8));
         const pts = [];
         for (let i = 0; i <= steps; i++) {
-          const deg = fromDeg + (diff * i) / steps;
-          pts.push(ringPt(deg, rx, ry));
+          pts.push(ringPt(fromDeg + (diff * i) / steps, rx, ry));
         }
         return pts;
       }
@@ -12022,7 +12042,7 @@ body.farewell-preview-mode > #halfHourModal {
         const targetRanks = {};
         routes.forEach((r, idx) => { targetRanks[r.target] = idx + 1; });
 
-        // 座位區塊
+        // 40 區座位
         const zonesSvg = ZONES.map(z => {
           const isSel = z.id === selectedZoneId;
           const cls = `ir-zone${isSel ? ' is-selected' : ''}`;
@@ -12034,17 +12054,17 @@ body.farewell-preview-mode > #halfHourModal {
           return `${shape}<text x="${z.lx}" y="${z.ly}" class="tk-seat-label" font-size="${fs}">${esc(z.id)}</text>`;
         }).join('');
 
-        // 外圍門號標記
+        // 1F 出口門標記（位於 XB-X 與 XA-X 之間的 1F 環狀走廊上）
         const doorsSvg = Object.entries(DOORS).map(([k, d]) => {
           const [x, y] = ringPt(d.deg, RX, RY);
           const isMain = k === 'mainB' || k === 'mainA';
           return `
-            <circle cx="${x}" cy="${y}" r="${isMain ? 5.5 : 3.5}" fill="${isMain ? '#facc15' : '#94a3b8'}" stroke="#0f172a" stroke-width="1.2"/>
-            <text x="${x}" y="${y - (isMain ? 11 : 8)}" fill="${isMain ? '#fde047' : '#cbd5e1'}" font-size="${isMain ? 9.5 : 8}" font-weight="800" text-anchor="middle">${esc(d.label)}</text>
+            <circle cx="${x}" cy="${y}" r="${isMain ? 5.5 : 3.2}" fill="${isMain ? '#facc15' : '#cbd5e1'}" stroke="#0f172a" stroke-width="1.2"/>
+            <text x="${x}" y="${y - (isMain ? 10 : 7)}" fill="${isMain ? '#fde047' : '#e2e8f0'}" font-size="${isMain ? 9.2 : 7.6}" font-weight="800" text-anchor="middle">${esc(d.label)}</text>
           `;
         }).join('');
 
-        // 廁所節點（僅顯示當前選取性別的廁所）
+        // 廁所節點
         const toiletsSvg = Object.entries(TOILETS)
           .filter(([, t]) => t.gender === indoorGender)
           .map(([key, t]) => {
@@ -12061,12 +12081,12 @@ body.farewell-preview-mode > #halfHourModal {
                 ${rank ? `<circle cx="${pt[0]}" cy="${pt[1]}" r="${r + 5}" fill="${ringStroke}" opacity="0.28"/>` : ''}
                 <circle cx="${pt[0]}" cy="${pt[1]}" r="${r}" fill="${rank ? ringStroke : baseCol}" stroke="#0f172a" stroke-width="2"/>
                 <text x="${pt[0]}" y="${pt[1] + 0.5}" fill="${rank ? '#0f172a' : '#ffffff'}" font-size="${rank ? 12 : 9}" font-weight="900" text-anchor="middle" dominant-baseline="central">${badgeText}</text>
-                <text x="${pt[0]}" y="${lblY}" fill="${rank ? '#fef08a' : '#e2e8f0'}" font-size="8.8" font-weight="800" text-anchor="middle">${esc(t.short)}</text>
+                <text x="${pt[0]}" y="${lblY}" fill="${rank ? '#fef08a' : '#e2e8f0'}" font-size="8.6" font-weight="800" text-anchor="middle">${esc(t.short)}</text>
               </g>
             `;
           }).join('');
 
-        // 繪製兩條路線（先畫②再畫①，確保①在最上層）
+        // 動態路線（先畫 ② 再畫 ①）
         let routesSvg = '';
         if (selZone && routes.length > 0) {
           if (routes[1]) {
@@ -12077,12 +12097,13 @@ body.farewell-preview-mode > #halfHourModal {
             const p1 = buildRoutePolyline(selZone, routes[0]);
             routesSvg += `<polyline points="${p1}" class="ir-route-primary" marker-end="url(#irArr1)"/>`;
           }
-          // 起點發光點
           routesSvg += `<circle cx="${selZone.lx}" cy="${selZone.ly}" r="6" fill="#fde047" stroke="#0f172a" stroke-width="2"/>`;
         }
 
+        const [wcX, wcY] = ringPt(353, RX, RY);
+
         box.innerHTML = `
-          <svg viewBox="-82 -26 820 486" class="w-full h-auto block select-none" role="img" aria-label="林口體育館場內廁所路線圖">
+          <svg viewBox="-118 -34 892 508" class="w-full h-auto block select-none" role="img" aria-label="林口體育館場內廁所路線圖">
             <defs>
               <marker id="irArr1" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
@@ -12091,27 +12112,33 @@ body.farewell-preview-mode > #halfHourModal {
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
               </marker>
             </defs>
-            <!-- 1F 外圍環狀走廊 -->
-            <ellipse cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="none" stroke="#334155" stroke-width="18" opacity="0.65"/>
-            <ellipse cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="6 5"/>
+            <!-- 三層樓層圖例 -->
+            <g transform="translate(-108,-24)" font-size="10.5" font-weight="800">
+              <rect x="0" y="0" width="12" height="12" rx="3" fill="#0ea5e9"/><text x="17" y="10" fill="#bae6fd">B1 層（VIP 特區）</text>
+              <rect x="132" y="0" width="12" height="12" rx="3" fill="#94a3d8"/><text x="149" y="10" fill="#e2e8f0">1F 看台（XB-X・出口門在此層）</text>
+              <rect x="348" y="0" width="12" height="12" rx="3" fill="#7e4a9e"/><text x="365" y="10" fill="#e9d5ff">2F 看台（XA-X・樓上需下至 1F）</text>
+            </g>
+            <!-- 1F 環狀走廊帶（介於 1F XB-X 與 2F XA-X 之間） -->
+            <ellipse cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="none" stroke="#334155" stroke-width="24" opacity="0.72"/>
+            <ellipse cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 5"/>
             <!-- 舞台與 FOH -->
             <polygon points="245,10 395,10 395,38 330,38 330,84 366,122 320,168 274,122 310,84 310,38 245,38" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
-            <text x="320" y="25" class="tk-seat-label" font-size="13" letter-spacing="2">STAGE（綠區側）</text>
+            <text x="320" y="25" class="tk-seat-label" font-size="12.5" letter-spacing="1.5">STAGE（綠區側）</text>
             <rect x="278" y="254" width="84" height="24" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
             <text x="320" y="266" class="tk-seat-label" font-size="11">FOH</text>
-            <!-- 身障席標示 -->
-            <text x="505" y="151" fill="#fde047" font-size="11" font-weight="900" text-anchor="middle">♿</text>
-            <!-- VIP A 館外偏僻廁所紅字警語 -->
-            <rect x="-78" y="114" width="76" height="44" rx="8" fill="rgba(225,29,72,0.22)" stroke="#f43f5e" stroke-width="1.4"/>
-            <text x="-40" y="131" fill="#fda4af" font-size="8.5" font-weight="900" text-anchor="middle">⚠ 館外偏僻廁所</text>
-            <text x="-40" y="146" fill="#fecdd3" font-size="8" font-weight="800" text-anchor="middle">請盡量結伴同行</text>
-            <!-- 40 區座位 -->
+            <!-- 40 區座位（B1 / 1F / 2F） -->
             ${zonesSvg}
-            <!-- 門號 -->
+            <!-- 身障席（位於 1F 橙2B 與 2F 橙2A 之間、緊鄰主入口） -->
+            <text x="${wcX}" y="${wcY + 14}" fill="#fde047" font-size="12" font-weight="900" text-anchor="middle">♿</text>
+            <!-- VIP A 館外偏僻廁所紅字警語 -->
+            <rect x="-112" y="114" width="90" height="46" rx="8" fill="rgba(225,29,72,0.24)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="-67" y="132" fill="#fda4af" font-size="8.8" font-weight="900" text-anchor="middle">⚠ 館外偏僻廁所</text>
+            <text x="-67" y="148" fill="#fecdd3" font-size="8.2" font-weight="800" text-anchor="middle">請盡量結伴同行</text>
+            <!-- 1F 出口門號 -->
             ${doorsSvg}
             <!-- 動態路線 -->
             ${routesSvg}
-            <!-- 廁所位置 -->
+            <!-- 廁所節點 -->
             ${toiletsSvg}
           </svg>
         `;
@@ -12123,7 +12150,6 @@ body.farewell-preview-mode > #halfHourModal {
           });
         });
 
-        // 渲染下方兩條路線視覺卡片
         if (!panel) return;
         if (!selZone) {
           panel.innerHTML = `
@@ -12136,6 +12162,10 @@ body.farewell-preview-mode > #halfHourModal {
         }
 
         const genderLabel = indoorGender === 'female' ? '女廁' : '男廁';
+        const floorBadge = selZone.floor === '2F'
+          ? '2F 看台（樓上・請先下至 1F 出口門）'
+          : (selZone.floor === 'B1' ? 'B1 層（平面搖滾特區）' : '1F 看台（出口門與 1F 廁所在此層）');
+
         panel.innerHTML = `
           <div class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
@@ -12143,7 +12173,7 @@ body.farewell-preview-mode > #halfHourModal {
                 <span class="px-2.5 py-0.5 rounded-full bg-skyBlue-500 text-white font-black text-xs">${esc(selZone.id)}</span>
                 <span class="text-xs font-black text-slate-800">最近的 2 條「${genderLabel}」動線指引</span>
               </div>
-              <span class="text-[10.5px] font-bold text-slate-500">${selZone.floor === '2F' ? '2F 看台（請先下樓至 1F 走廊）' : (selZone.floor === 'B1' ? '平面搖滾特區' : '1F 看台')}</span>
+              <span class="text-[10.5px] font-bold text-slate-500">${floorBadge}</span>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               ${routes.map((r, idx) => {
@@ -12223,7 +12253,6 @@ body.farewell-preview-mode > #halfHourModal {
         }
       };
 
-      // 從攤主抵達彈窗預覽參考地圖時，自動切回場外地圖
       if (typeof window.openVenueMapPreview === 'function') {
         const _origPreview = window.openVenueMapPreview;
         window.openVenueMapPreview = function () {
@@ -12232,6 +12261,6 @@ body.farewell-preview-mode > #halfHourModal {
         };
       }
     })();
-  </script>    
+  </script>
 </body>
 </html>
