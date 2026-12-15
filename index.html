@@ -57,17 +57,17 @@
           },
           colors: {
             skyBlue: {
-              DEFAULT: '#00A0E9',
-              50: '#f0f9ff',
-              100: '#e0f2fe',
-              200: '#bae6fd',
-              300: '#7dd3fc',
-              400: '#38bdf8',
-              500: '#00A0E9',
-              600: '#0284c7',
-              700: '#0369a1',
-              800: '#075985',
-              900: '#0c4a6e'
+              DEFAULT: '#1674A6',
+              50: '#EEF6FB',
+              100: '#DCECF6',
+              200: '#B8D7EB',
+              300: '#82B9DC',
+              400: '#3E95C7',
+              500: '#1674A6',
+              600: '#125E8A',
+              700: '#0E4B6E',
+              800: '#0B3A57',
+              900: '#082C42'
             }
           },
           screens: {
@@ -1374,6 +1374,190 @@ body.farewell-preview-mode > #halfHourModal {
     body.night #tab-sixdoors .etiquette-sub-green {
       color: #a3c9ac !important;
     }
+
+    /* ================================================================
+       v3 配色收斂：日版＝北歐極簡雪地聖誕（雪白＋冰川藍＋極少量冬青紅）
+                    夜版＝復古經典（胡桃木 × 香檳古銅金 × 勃艮第 × 冷杉墨綠）
+       ================================================================ */
+
+    /* ---------- 日版 A. 追星公約：冰白玻璃＋冰藍細框＋松針墨綠／冬青暗紅 ---------- */
+    body:not(.night) .etiquette-shell {
+      background: rgba(255, 255, 255, 0.84) !important;
+      border-color: rgba(176, 208, 228, 0.7) !important;
+    }
+    body:not(.night) .etiquette-shell .border-rose-200\/70,
+    body:not(.night) .etiquette-shell .border-rose-200 { border-color: rgba(176, 208, 228, 0.65) !important; }
+    body:not(.night) .etiquette-shell [class*="bg-rose-50"] {
+      background-color: rgba(250, 252, 254, 0.92) !important;
+      border-color: rgba(140, 47, 57, 0.22) !important;
+    }
+    body:not(.night) .etiquette-shell [class*="bg-emerald-50"] {
+      background-color: rgba(246, 250, 253, 0.92) !important;
+      border-color: rgba(190, 217, 233, 0.75) !important;
+    }
+    body:not(.night) .etiquette-shell .border-emerald-200,
+    body:not(.night) .etiquette-shell [class*="border-emerald-200"] { border-color: rgba(190, 217, 233, 0.75) !important; }
+    body:not(.night) .etiquette-shell .bg-white\/90,
+    body:not(.night) .etiquette-shell .etiquette-inner-box { background-color: rgba(255, 255, 255, 0.96) !important; }
+    body:not(.night) .etiquette-shell [class*="text-emerald-"],
+    body:not(.night) .etiquette-shell .etiquette-title-green,
+    body:not(.night) .etiquette-shell .etiquette-rule-item i { color: #3f5e50 !important; }
+    body:not(.night) .etiquette-shell .etiquette-sub-green { color: #6b8a7a !important; }
+    body:not(.night) .etiquette-shell [class*="text-rose-"] { color: #8c2f39 !important; }
+    body:not(.night) .etiquette-shell [class*="bg-white/90"][class*="text-rose-"] { border-color: rgba(140, 47, 57, 0.25) !important; }
+
+    /* ---------- 日版 B. 非警示的多色小標籤／圖示 → 冰川藍／冷銀灰 ---------- */
+    body:not(.night) :is(#tab-sixdoors, #tab-tickets) :is(span, div, a)[class*="bg-amber-50"],
+    body:not(.night) :is(#tab-sixdoors, #tab-tickets) :is(span, div, a)[class*="bg-amber-100"],
+    body:not(.night) :is(#tab-sixdoors, #tab-tickets) span[class*="bg-emerald-50"] {
+      background-color: #f1f6fa !important;
+      border-color: #d3e0ea !important;
+      color: #55708a !important;
+    }
+    body:not(.night) :is(#tab-sixdoors, #tab-tickets) span[class*="bg-amber-50"] i,
+    body:not(.night) :is(#tab-sixdoors, #tab-tickets) span[class*="bg-emerald-50"] i { color: #6f9ab9 !important; }
+    /* 票務頂部「開放申請」實心藍 → 淡冰藍膠囊 */
+    body:not(.night) #tab-tickets span.rounded-full[class~="bg-skyBlue-500"] {
+      background: #e4f0f8 !important;
+      color: #2f6f98 !important;
+      border: 1px solid #bcd8ea;
+    }
+    /* 行前注意事項等區塊的裝飾圖示（藍／綠／紅混色）統一為冰川藍；警示三角保留紅 */
+    body:not(.night) #tab-sixdoors .glass-card h4 i,
+    body:not(.night) #tab-sixdoors .glass-panel:not(.etiquette-shell) h2 i,
+    body:not(.night) #tab-sixdoors .glass-panel:not(.etiquette-shell) h3 i:not(.fa-triangle-exclamation) {
+      color: #4f93bd !important;
+    }
+    body:not(.night) #tab-sixdoors .glass-panel:not(.etiquette-shell) :is(i[class*="text-emerald-"], i[class*="text-amber-"], i[class*="text-rose-"]):not(.fa-triangle-exclamation) {
+      color: #5a9cc2 !important;
+    }
+    /* 檢查清單進度條：冰藍漸層（取代藍→綠） */
+    body:not(.night) #sdTotalProgressBar {
+      background-image: linear-gradient(90deg, #9fd3ee, #4a9ccb) !important;
+    }
+
+    /* ---------- 日版 C. 底部極簡雪丘剪影 ---------- */
+    .day-snowbank {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      height: 170px; z-index: 1; pointer-events: none;
+      opacity: 1; transition: opacity .8s;
+    }
+    .day-snowbank svg { width: 100%; height: 100%; display: block; }
+    body.night .day-snowbank { display: none; }
+
+    /* ---------- 夜版 A. 香檳古銅金（Antique Brass）取代亮南瓜橘 ---------- */
+    body.night :is([class~="bg-skyBlue-500"], [class~="bg-skyBlue-600"]) {
+      background: linear-gradient(135deg, #CFA766, #9D7438) !important;
+      color: #22120A !important;
+      border-color: rgba(240, 220, 170, 0.35);
+      box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.35), 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+    body.night :is([class~="from-skyBlue-500"], [class~="from-skyBlue-600"]) {
+      background-image: linear-gradient(135deg, #CFA766, #9D7438) !important;
+      color: #22120A !important;
+      box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.35), 0 6px 18px rgba(0, 0, 0, 0.4);
+    }
+    body.night :is([class~="bg-skyBlue-500"], [class~="bg-skyBlue-600"], [class~="from-skyBlue-500"], [class~="from-skyBlue-600"]) :is(i, span, strong) {
+      color: #22120A !important;
+    }
+    body.night :is([class~="from-rose-500"], [class~="from-amber-500"]) {
+      background-image: linear-gradient(90deg, #4A1C1C, #7b4a2a) !important;
+    }
+    body.night #sdTotalProgressBar {
+      background-image: linear-gradient(90deg, #9D7438, #CFA766, #E8D3A2) !important;
+      box-shadow: 0 0 10px rgba(207, 167, 102, 0.4);
+    }
+    body.night { --vm-accent: #CFA766; }
+    body.night #tab-venue {
+      --vm-accent: #CFA766;
+      --vm-accent-hover: #9D7438;
+      --vm-accent-glow: rgba(207, 167, 102, 0.34);
+    }
+    body.night :is(input[type=range], input[type=checkbox]) { accent-color: #CFA766; }
+    body.night .theme-toggle .t-moon { background: #CFA766; color: #22120A; }
+
+    /* 橘 → 香檳金：強調文字、邊框 */
+    body.night :is([class~="text-skyBlue-500"], [class~="text-skyBlue-400"]) { color: #D9B77A; }
+    body.night :is([class~="text-skyBlue-600"]) { color: #D9B77A; }
+    body.night :is([class~="text-skyBlue-700"]) { color: #E4C992; }
+    body.night :is([class~="text-skyBlue-800"], [class~="text-skyBlue-900"]) { color: #EBD7AE; }
+    body.night :is([class~="text-amber-500"], [class~="text-amber-600"], [class~="text-amber-700"]) { color: #D9B77A; }
+    body.night :is([class~="text-amber-800"], [class~="text-amber-900"], [class*="text-amber-800/"]) { color: #EBD7AE; }
+    body.night :is([class~="border-skyBlue-500"]) { border-color: #CFA766; }
+    body.night :is([class~="bg-skyBlue-50"], [class*=" bg-skyBlue-50/"], [class^="bg-skyBlue-50/"]) { background-color: rgba(207, 167, 102, 0.10); }
+    body.night :is([class~="bg-skyBlue-100"], [class*=" bg-skyBlue-100/"], [class^="bg-skyBlue-100/"]) { background-color: rgba(207, 167, 102, 0.17); }
+    body.night :is([class~="bg-amber-50"], [class*=" bg-amber-50/"], [class^="bg-amber-50/"], [class~="bg-amber-100"], [class*=" bg-amber-100/"], [class^="bg-amber-100/"], [class~="bg-amber-200"], [class*=" bg-amber-200/"], [class^="bg-amber-200/"]) { background-color: rgba(207, 167, 102, 0.12); }
+    body.night :is([class~="border-skyBlue-100"], [class*=" border-skyBlue-100/"], [class^="border-skyBlue-100/"], [class~="border-skyBlue-200"], [class*=" border-skyBlue-200/"], [class^="border-skyBlue-200/"], [class~="border-skyBlue-300"], [class*=" border-skyBlue-300/"], [class^="border-skyBlue-300/"], [class~="border-skyBlue-400"], [class*=" border-skyBlue-400/"], [class^="border-skyBlue-400/"], [class~="border-amber-200"], [class*=" border-amber-200/"], [class^="border-amber-200/"], [class~="border-amber-300"], [class*=" border-amber-300/"], [class^="border-amber-300/"]) { border-color: rgba(212, 175, 106, 0.3); }
+    body.night .glass-panel { border-color: rgba(212, 175, 106, 0.24); box-shadow: inset 0 1px 0 rgba(240, 215, 160, 0.16), 0 12px 32px rgba(0, 0, 0, 0.42); }
+    body.night .glass-card { border-color: rgba(212, 175, 106, 0.22); box-shadow: 0 6px 20px -2px rgba(0, 0, 0, 0.35); }
+    body.night .glass-card:hover { border-color: rgba(212, 175, 106, 0.6); box-shadow: 0 12px 24px -4px rgba(0, 0, 0, 0.5), 0 0 14px rgba(207, 167, 102, 0.14); }
+
+    /* ---------- 夜版 B. 墨松綠 × 勃艮第酒紅 ---------- */
+    body.night :is([class~="bg-emerald-50"], [class*=" bg-emerald-50/"], [class^="bg-emerald-50/"]) { background-color: rgba(30, 51, 40, 0.88); }
+    body.night :is([class~="text-emerald-500"], [class~="text-emerald-600"], [class~="text-emerald-700"]) { color: #A9CBB2; }
+    body.night :is([class~="border-emerald-200"], [class*=" border-emerald-200/"], [class^="border-emerald-200/"]) { border-color: rgba(169, 203, 178, 0.3); }
+    body.night :is([class~="bg-rose-50"], [class*=" bg-rose-50/"], [class^="bg-rose-50/"], [class~="bg-rose-100"], [class*=" bg-rose-100/"], [class^="bg-rose-100/"]) { background-color: rgba(74, 28, 28, 0.78); }
+    body.night :is([class~="text-rose-400"], [class~="text-rose-500"], [class~="text-rose-600"], [class~="text-rose-700"], [class~="text-rose-800"]) { color: #F2C6BC; }
+    body.night :is([class~="border-rose-100"], [class*=" border-rose-100/"], [class^="border-rose-100/"], [class~="border-rose-200"], [class*=" border-rose-200/"], [class^="border-rose-200/"], [class~="border-rose-300"], [class*=" border-rose-300/"], [class^="border-rose-300/"]) { border-color: rgba(176, 92, 92, 0.38); }
+    body.night [class~="bg-rose-500"] { background-color: #6b2a2a; }
+    body.night #fiveMinAlertInner[data-alert="preparing"] { background-image: linear-gradient(90deg, #4A1C1C, #7b4a2a) !important; }
+    body.night #fiveMinAlertInner[data-alert="started"] { background-image: linear-gradient(90deg, #1E3328, #2f4d3a) !important; }
+    body.night #fiveMinAlertInner[data-alert="location_update"] { background-image: linear-gradient(90deg, #1c2a3a, #2f4458) !important; }
+    body.night :is(#vipQueueTopBanner, #halfHourTopBanner) { background-image: linear-gradient(90deg, #4A1C1C, #7b4a2a) !important; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45); }
+    body.night #deleteNoticeInner { background: linear-gradient(90deg, #4A1C1C, #6e3a2a); border-color: rgba(212, 175, 106, 0.4); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
+    body.night .ticket-notice-details { background-color: rgba(74, 28, 28, 0.55) !important; border-color: rgba(176, 92, 92, 0.38) !important; }
+    body.night .ticket-notice-details summary:hover { background-color: rgba(74, 28, 28, 0.7) !important; }
+    body.night .etiquette-shell { border-color: rgba(212, 175, 106, 0.28) !important; }
+
+    /* ---------- 夜版 C. 燙金細線框 ＋ 燻黑絲絨玻璃導覽列 ---------- */
+    body.night nav .glass-panel {
+      background: linear-gradient(180deg, rgba(22, 14, 12, 0.88), rgba(12, 8, 8, 0.92)) !important;
+      border: 1px solid rgba(212, 175, 106, 0.35) !important;
+      box-shadow: inset 0 1px 0 rgba(240, 215, 160, 0.14), 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.4) !important;
+      backdrop-filter: blur(18px) saturate(1.1);
+      -webkit-backdrop-filter: blur(18px) saturate(1.1);
+    }
+    body.night .nav-item { color: #8a7560; }
+    body.night .nav-item[class~="text-skyBlue-500"] { color: #E3C07F; }
+    body.night .nav-item[class~="text-skyBlue-500"] i {
+      filter: drop-shadow(0 0 7px rgba(227, 192, 127, 0.6));
+    }
+    body.night.lite-mode nav .glass-panel { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    body.night .winter-hero-card {
+      background: radial-gradient(ellipse 85% 75% at 50% 0%, rgba(207, 167, 102, 0.14), rgba(40, 24, 20, 0.86) 72%);
+      border-color: rgba(212, 175, 106, 0.4);
+      box-shadow: inset 0 1px 0 rgba(240, 215, 160, 0.2), 0 14px 30px -8px rgba(0, 0, 0, 0.5);
+    }
+    body.night .winter-hero-card::after { border-color: rgba(212, 175, 106, 0.26); }
+    body.night .winter-hero-motif { color: #E3C07F; filter: drop-shadow(0 0 10px rgba(207, 167, 102, 0.4)); }
+    body.night .editorial-divider { color: rgba(212, 175, 106, 0.6); }
+    body.night .editorial-divider::before,
+    body.night .editorial-divider::after { background: linear-gradient(90deg, transparent, rgba(212, 175, 106, 0.32), transparent); }
+    /* ---------- v4 日版底色與卡片微調（不影響夜版） ---------- */
+    body:not(.night) {
+      background: linear-gradient(180deg, #C7DFEE 0%, #D9EBF5 38%, #E6F0F7 75%, #EDF4F9 100%);
+      color: #243447;
+    }
+    body:not(.night) .glass-panel {
+      background: rgba(246, 250, 253, 0.88);
+      border-color: rgba(164, 198, 222, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 10px 28px rgba(18, 94, 138, 0.08);
+    }
+    body:not(.night) .glass-card {
+      background: rgba(252, 254, 255, 0.95);
+      border-color: rgba(176, 206, 228, 0.5);
+      box-shadow: 0 4px 16px -2px rgba(18, 94, 138, 0.07);
+    }
+
+    /* ---------- v4 夜版香檳金光暈收斂 ---------- */
+    body.night .nav-item[class~="text-skyBlue-500"] i { filter: drop-shadow(0 0 4px rgba(227, 192, 127, 0.3)); }
+    body.night .winter-hero-motif { filter: drop-shadow(0 0 6px rgba(207, 167, 102, 0.2)); }
+    body.night .glass-card:hover { box-shadow: 0 12px 24px -4px rgba(0, 0, 0, 0.5), 0 0 8px rgba(207, 167, 102, 0.07); }
+    body.night #sdTotalProgressBar { box-shadow: 0 0 5px rgba(207, 167, 102, 0.2) !important; }
+    body.night #tab-venue { --vm-accent-glow: rgba(207, 167, 102, 0.18); }
+    body.night .font-story { text-shadow: 0 0 12px rgba(207, 167, 102, 0.14); }
+    body.night :is([class~="bg-skyBlue-500"], [class~="bg-skyBlue-600"]) { box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.28), 0 3px 10px rgba(0, 0, 0, 0.32); }
+    body.night :is([class~="from-skyBlue-500"], [class~="from-skyBlue-600"]) { box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.28), 0 4px 14px rgba(0, 0, 0, 0.36); }
   </style>
 </head>
 <body class="font-sans antialiased pb-28 select-none text-slate-800" oncontextmenu="return false;">
@@ -1383,6 +1567,28 @@ body.farewell-preview-mode > #halfHourModal {
   <canvas id="snowCanvas"></canvas>
   <!-- 夜版：頂部松枝 + 底部壁爐（日版不顯示） -->
   <div class="garland" id="garland" aria-hidden="true"></div>
+  <!-- 日版底部極簡雪丘剪影（夜版隱藏） -->
+  <div class="day-snowbank" aria-hidden="true">
+    <svg viewBox="0 0 800 170" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="snowHillBack" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#dcecf6"/><stop offset="1" stop-color="#eef6fb"/>
+        </linearGradient>
+        <linearGradient id="snowHillFront" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f4f9fd"/>
+        </linearGradient>
+      </defs>
+      <path d="M0 96 C90 62 190 70 280 92 C380 116 470 64 580 66 C670 68 740 90 800 80 L800 170 L0 170 Z" fill="url(#snowHillBack)" opacity="0.9"/>
+      <g stroke="#9fbdd2" stroke-width="1.1" stroke-linecap="round" fill="none" opacity="0.7">
+        <path d="M70 92 V66 M70 66 L63 78 M70 66 L77 78 M70 74 L62 86 M70 74 L78 86"/>
+        <path d="M118 90 V72 M118 72 L112 82 M118 72 L124 82 M118 78 L111 88 M118 78 L125 88"/>
+        <path d="M712 80 V52 M712 52 L704 66 M712 52 L720 66 M712 60 L702 76 M712 60 L722 76 M712 68 L701 84 M712 68 L723 84"/>
+      </g>
+      <path d="M0 128 C110 104 230 108 340 124 C460 142 560 104 680 108 C740 110 780 118 800 114 L800 170 L0 170 Z" fill="url(#snowHillFront)"/>
+      <path d="M0 128 C110 104 230 108 340 124 C460 142 560 104 680 108 C740 110 780 118 800 114" fill="none" stroke="#cfe3f0" stroke-width="1"/>
+    </svg>
+  </div>
+
   <div class="hearth" aria-hidden="true">
     <div class="mantel"></div><div class="wallglow"></div>
     <div class="firebox"><div class="inglow"></div><div class="log a"></div><div class="log b"></div><div class="flame"></div><div class="flame"></div><div class="flame"></div></div>
@@ -6709,7 +6915,7 @@ body.farewell-preview-mode > #halfHourModal {
                 ❄️ 冬日市集已圓滿打烊，謝謝你推開這扇門
               </h4>
               <p class="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
-                所有紀錄將於 <strong>1/17</strong> 隨雪融化全數刪除，若有喜歡的應援創作者，記得趁早追蹤！
+                所有紀錄將於 <strong>1/17</strong> 隨雪融化全數刪除，若有喜歡的應援創作者，記得趁現在追蹤收藏喔！
               </p>
             </div>
           `;
@@ -7578,14 +7784,13 @@ body.farewell-preview-mode > #halfHourModal {
         if (isNightTheme) {
           ctx.strokeStyle = `rgba(255, 236, 200, ${alpha})`;
           ctx.fillStyle = `rgba(255, 214, 160, ${alpha * 0.75})`;
-          ctx.shadowBlur = 5;
-          ctx.shadowColor = 'rgba(255, 170, 80, 0.55)';
+          ctx.shadowBlur = 3;
+          ctx.shadowColor = 'rgba(212, 175, 106, 0.28)';
         } else {
-          // 日版：高飽和純白搭配明顯冰藍光暈，讓雪花在淺色背景中清晰立體
-          ctx.strokeStyle = `rgba(255, 255, 255, ${Math.min(1, alpha + 0.15)})`;
-          ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, alpha + 0.1)})`;
-          ctx.shadowBlur = 8;
-          ctx.shadowColor = 'rgba(2, 132, 199, 0.75)';
+          // 日版：柔化雪花，移除刺眼光暈
+          ctx.strokeStyle = `rgba(255, 255, 255, ${alpha * 0.62})`;
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha * 0.58})`;
+          ctx.shadowBlur = 0;
         }
 
         ctx.lineWidth = Math.max(1.3, size * 0.22);
