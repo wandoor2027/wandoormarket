@@ -1492,7 +1492,7 @@ body.farewell-preview-mode > #halfHourModal {
               <i class="fa-solid fa-clock-rotate-left text-skyBlue-500 mr-2"></i>應援發放即時時序
             </h2>
             <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5" id="timelineSubtitle">
-              點擊卡片右上角愛心加入最愛，開門前夕讓雪屋推播提醒你
+              點擊卡片右上角愛心加入最愛，開門前夕讓小木屋推播提醒你
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
@@ -2319,7 +2319,7 @@ body.farewell-preview-mode > #halfHourModal {
       <p>此畫面僅供參考｜資料留存期限至 2027/01/17 將全數刪除</p>
       <div class="flex flex-wrap items-center justify-center gap-2 pt-0.5">
         <button type="button" onclick="openStoryModal()" class="inline-flex items-center px-3 py-1 rounded-full bg-white/85 border border-skyBlue-200 text-skyBlue-700 font-bold hover:bg-white transition shadow-2xs">
-          <span class="mr-1.5">🎄</span>關於這座雪屋（市集故事）
+          <span class="mr-1.5">🎄</span>關於這座小木屋（市集故事）
         </button>
         <button type="button" onclick="openFaqModal()" class="inline-flex items-center px-3 py-1 rounded-full bg-white/85 border border-slate-200 text-skyBlue-600 font-bold hover:bg-white transition shadow-2xs">
           <i class="fa-regular fa-circle-question mr-1.5"></i>常見 Q&amp;A
@@ -3120,7 +3120,7 @@ body.farewell-preview-mode > #halfHourModal {
     訊息
   </div>
 
-  <!-- 彈窗：關於這座雪屋（純靜態市集故事，不讀取任何訪客資料） -->
+  <!-- 彈窗：關於這座小木屋（純靜態市集故事，不讀取任何訪客資料） -->
   <div id="storyModal" onclick="if(event.target===this) closeStoryModal()" class="fixed inset-0 z-50 flex items-center justify-center p-3.5 sm:p-4 bg-slate-900/45 backdrop-blur-sm hidden opacity-0 transition-opacity duration-200" role="dialog" aria-modal="true" aria-labelledby="storyModalTitle">
     <div class="glass-panel w-full max-w-md rounded-3xl p-5 sm:p-6 border-white shadow-2xl relative max-h-[88vh] overflow-y-auto space-y-4">
       <button type="button" onclick="closeStoryModal()" aria-label="關閉市集故事" class="sticky float-right top-0 z-10 w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 text-xs">
@@ -3132,7 +3132,7 @@ body.farewell-preview-mode > #halfHourModal {
           THE STORY BEHIND THE DOOR
         </div>
         <h3 id="storyModalTitle" class="font-story text-lg sm:text-xl font-bold text-slate-800">
-          🎄 關於這座雪屋
+          🎄 關於這座小木屋
         </h3>
         <p class="text-[11px] text-slate-500">◆ 寫在 2027 年一月林口冬日之前 ◆</p>
       </div>
@@ -3161,7 +3161,7 @@ body.farewell-preview-mode > #halfHourModal {
             只留在這個冬天的限定約定
           </h4>
           <p>
-            這是一座只在這個冬天存在的限定雪屋。你不需要註冊帳號、不會被索取多餘的權限，你的最愛與行前清單也只會留在你自己的手機裡。
+            這是一座只在這個冬天存在的限定小木屋。你不需要註冊帳號、不會被索取多餘的權限，你的最愛與行前清單也只會留在你自己的手機裡。
           </p>
           <p>
             等到演唱會落幕，所有網站資料都會在 <strong>2027/01/17</strong> 跟著這場冬雪一起安靜融化、全數刪除，只把溫暖的回憶留在彼此心裡。
@@ -6565,7 +6565,7 @@ body.farewell-preview-mode > #halfHourModal {
                 ❄️ 距離敲響林口冬日市集大門還有 <span class="font-mono text-xl sm:text-2xl font-black text-skyBlue-600 mx-0.5">${daysLeft}</span> 天
               </h4>
               <p class="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
-                市集木屋正在積雪籌備中，先把期待的創作者的愛心點亮，開門前夕讓雪屋提醒你！
+                市集木屋正在積雪籌備中，先把期待的創作者的愛心點亮，開門前夕讓小木屋提醒你！
               </p>              
             </div>
           `;
@@ -6586,7 +6586,7 @@ body.farewell-preview-mode > #halfHourModal {
         innerToday += makeSubSection('我的最愛', '依開門時序排列', 'fa-solid fa-heart', favList, 'text-rose-500');
         innerToday += makeSubSection('暖燈營業中（開門發放）', '依開門時間排序・發完為止', 'fa-solid fa-fire', inUseList, 'text-emerald-500');
         innerToday += makeSubSection('即將開門營業（攤位點燈中）', '依預計開門時間排序', 'fa-solid fa-bell', preparingList, 'text-amber-500');
-        innerToday += makeSubSection('正在雪中趕來（尚未到場）', '先點亮愛心，開門前夕讓雪屋提醒你', 'fa-solid fa-snowflake', upcomingList, 'text-skyBlue-500');
+        innerToday += makeSubSection('正在雪中趕來（尚未到場）', '先點亮愛心，開門前夕讓小木屋提醒你', 'fa-solid fa-snowflake', upcomingList, 'text-skyBlue-500');
         innerToday += makeSubSection('今日已打烊（發放完畢）', '', 'fa-solid fa-moon', endedList, 'text-slate-400');
 
         if (!innerToday) {
