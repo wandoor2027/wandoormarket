@@ -3127,7 +3127,7 @@ body.farewell-preview-mode > #halfHourModal {
         <i class="fa-solid fa-xmark"></i>
       </button>
 
-      <div class="text-center pb-3 border-b border-slate-200/80 space-y-1">
+      <div class="text-center pb-3 border-b border-slate-200/80 space-y-0">
         <div class="text-[10px] tracking-[0.24em] uppercase font-mono font-bold text-skyBlue-600 opacity-80">
           THE STORY BEHIND THE DOOR
         </div>
@@ -3143,13 +3143,13 @@ body.farewell-preview-mode > #halfHourModal {
             CHAPTER 01
           </div>
           <h4 class="font-story text-sm sm:text-base font-bold text-slate-800">
-            為什麼在冬天蓋一座門
+            為什麼在冬天蓋一座小木屋
           </h4>
           <p>
-            一月的林口總是又濕又冷、東北季風特別大。每次去演唱會，最捨不得的就是大家在寒風裡邊滑社群、邊找喜歡的應援創作者，或是排完周邊卻不小心錯過開攤時間。
+            林口體育館總是又濕又冷、東北季風特別大。每次去林口，最捨不得的就是大家在寒風裡邊滑社群、邊在茫茫大海中找人，或是不小心錯過心儀的應援。
           </p>
           <p>
-            所以想在這個冬天替大家搭一座亮著暖燈的小木屋——讓你能少吹一點風、少迷一點路，把時間留給最珍貴的相遇，開開心心領完應援走進場館。
+            所以想在這個冬天替大家搭一座亮著暖燈的小木屋，讓灣豆們能少吹一點風、少迷一點路，把時間留給最珍貴的相遇，開開心心領完應援走進場館。
           </p>
         </article>
 
@@ -3161,10 +3161,10 @@ body.farewell-preview-mode > #halfHourModal {
             只留在這個冬天的限定約定
           </h4>
           <p>
-            這是一座只在這個冬天存在的限定雪屋。你不需要註冊帳號、不會被索取多餘的權限，你的最愛與行前清單也只會安靜地留在你自己的手機裡。
+            這是一座只在這個冬天存在的限定雪屋。你不需要註冊帳號、不會被索取多餘的權限，你的最愛與行前清單也只會留在你自己的手機裡。
           </p>
           <p>
-            等到演唱會落幕，所有網站資料都會在 <strong>2027/01/17</strong> 跟著這場冬雪一起安靜融化、全數刪除，只把溫暖的回憶留在彼此心裡，不留多餘痕跡。
+            等到演唱會落幕，所有網站資料都會在 <strong>2027/01/17</strong> 跟著這場冬雪一起安靜融化、全數刪除，只把溫暖的回憶留在彼此心裡。
           </p>
         </article>
 
@@ -6565,7 +6565,7 @@ body.farewell-preview-mode > #halfHourModal {
                 ❄️ 距離敲響林口冬日市集大門還有 <span class="font-mono text-xl sm:text-2xl font-black text-skyBlue-600 mx-0.5">${daysLeft}</span> 天
               </h4>
               <p class="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
-                市集木屋正在積雪籌備中，先幫期待的創作者點亮愛心，開門前夕讓雪屋提醒你！
+                市集木屋正在積雪籌備中，先把期待的創作者的愛心點亮，開門前夕讓雪屋提醒你！
               </p>              
             </div>
           `;
@@ -6585,7 +6585,7 @@ body.farewell-preview-mode > #halfHourModal {
         let innerToday = '';
         innerToday += makeSubSection('我的最愛', '依開門時序排列', 'fa-solid fa-heart', favList, 'text-rose-500');
         innerToday += makeSubSection('暖燈營業中（開門發放）', '依開門時間排序・發完為止', 'fa-solid fa-fire', inUseList, 'text-emerald-500');
-        innerToday += makeSubSection('即將開門（攤位點燈中）', '依預計開門時間排序', 'fa-solid fa-bell', preparingList, 'text-amber-500');
+        innerToday += makeSubSection('即將開門營業（攤位點燈中）', '依預計開門時間排序', 'fa-solid fa-bell', preparingList, 'text-amber-500');
         innerToday += makeSubSection('正在雪中趕來（尚未到場）', '先點亮愛心，開門前夕讓雪屋提醒你', 'fa-solid fa-snowflake', upcomingList, 'text-skyBlue-500');
         innerToday += makeSubSection('今日已打烊（發放完畢）', '', 'fa-solid fa-moon', endedList, 'text-slate-400');
 
