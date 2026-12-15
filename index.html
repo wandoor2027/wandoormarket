@@ -38,10 +38,10 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Google Fonts: Noto Sans TC & Outfit -->
+  <!-- Google Fonts: 英文(Fraunces/Outfit) + 台灣開源繁體(芫荽體 Iansui / Noto Sans TC) + 韓文(Gowun Batang/Dodum) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Iansui&family=Noto+Sans+TC:wght@400;700;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
 
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -51,8 +51,9 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Noto Sans TC"', 'Outfit', 'sans-serif'],
-            mono: ['Outfit', 'monospace']
+            sans: ['Outfit', '"Noto Sans TC"', '"Gowun Dodum"', 'sans-serif'],
+            story: ['Fraunces', 'Iansui', '"Gowun Batang"', '"Noto Serif TC"', 'serif'],
+            mono: ['Outfit', '"Noto Sans TC"', 'monospace']
           },
           colors: {
             skyBlue: {
@@ -91,8 +92,8 @@
       background: rgba(255, 255, 255, 0.86);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.92);
-      box-shadow: 0 12px 32px 0 rgba(0, 160, 233, 0.08), 0 2px 6px 0 rgba(0, 0, 0, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 12px 32px 0 rgba(0, 160, 233, 0.08), 0 2px 6px 0 rgba(0, 0, 0, 0.03);
     }
 
     .glass-card {
@@ -100,8 +101,26 @@
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.96);
-      box-shadow: 0 6px 20px -2px rgba(0, 160, 233, 0.09), 0 2px 4px 0 rgba(0, 0, 0, 0.02);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 6px 20px -2px rgba(0, 160, 233, 0.09), 0 2px 4px 0 rgba(0, 0, 0, 0.02);
       transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .font-mono {
+      font-variant-numeric: tabular-nums;
+    }
+    .font-story {
+      letter-spacing: 0.04em;
+    }
+    body.night .font-story {
+      text-shadow: 0 0 18px rgba(255, 169, 77, 0.36);
+    }
+    @keyframes moonInvite {
+      0%, 72%, 100% { color: #94a3b8; transform: scale(1) rotate(0deg); text-shadow: none; }
+      82% { color: #f59e0b; transform: scale(1.18) rotate(-10deg); text-shadow: 0 0 8px rgba(245, 158, 11, 0.72); }
+      90% { color: #fb923c; transform: scale(1.06) rotate(4deg); text-shadow: 0 0 5px rgba(251, 146, 60, 0.45); }
+    }
+    body:not(.night):not(.lite-mode) .theme-toggle .t-moon {
+      animation: moonInvite 5.5s infinite ease-in-out;
     }
     .glass-card:hover {
       transform: translateY(-2px);
@@ -177,7 +196,7 @@ body.night .theme-toggle .t-moon{background:#ff9f43;color:#2b1208}
 
 /* 夜版基底 */
 body.night{background:linear-gradient(180deg,#0c1224 0%,#1a1424 38%,#2b1a16 75%,#3a1d10 100%) fixed;color:#fbeedd;color-scheme:dark;padding-top:calc(env(safe-area-inset-top,0px) + 30px)}
-body.night .glass-panel{background:rgba(46,27,21,.78);border-color:rgba(255,190,110,.2);box-shadow:0 12px 32px rgba(0,0,0,.4)}
+body.night .glass-panel{background:rgba(46,27,21,.78);border-color:rgba(255,190,110,.2);box-shadow:inset 0 1px 0 rgba(255,210,150,.2),0 12px 32px rgba(0,0,0,.4)}
 body.night .glass-card{background:rgba(58,34,26,.8);border-color:rgba(255,190,110,.22);box-shadow:0 6px 20px -2px rgba(255,120,30,.16)}
 body.night .glass-card:hover{border-color:rgba(255,190,110,.65);box-shadow:0 12px 24px -4px rgba(255,120,30,.3)}
 body.night ::placeholder{color:#a98b70}
@@ -323,8 +342,7 @@ body.night #tab-venue {
   background: linear-gradient(180deg, #0c1224 0%, #1a1424 50%, #2b1a16 100%);
 }
 body.lite-mode #tab-venue .vm-panel,
-body.lite-mode #tab-venue .vm-btn,
-body.lite-mode #tab-venue #vm-legendToggle {
+body.lite-mode #tab-venue .vm-btn {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
@@ -640,86 +658,6 @@ body.lite-mode #tab-venue #vm-legendToggle {
   color: #fff;
 }
 
-#vm-legendWrap {
-  position: absolute;
-  left: 0;
-  bottom: calc(82px + env(safe-area-inset-bottom, 0px));
-  z-index: 12;
-  display: flex;
-  align-items: center;
-  pointer-events: none;
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-}
-#vm-legendWrap.collapsed {
-  transform: translateX(calc(-100% + 32px));
-}
-#vm-legend {
-  pointer-events: auto;
-  padding: 9px 12px;
-  max-width: min(240px, calc(100vw - 108px));
-  font-size: 10.5px;
-  border-radius: 0 16px 16px 0;
-  border-left: 0;
-}
-#vm-legendToggle {
-  pointer-events: auto;
-  flex: 0 0 32px;
-  width: 32px;
-  padding: 10px 0;
-  border-radius: 0 12px 12px 0;
-  border: 1px solid var(--vm-border);
-  border-left: 0;
-  background: var(--vm-card);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: var(--vm-shadow);
-  color: var(--vm-ink);
-  font-size: 11px;
-  font-weight: 800;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  writing-mode: vertical-rl;
-  text-orientation: upright;
-  letter-spacing: 1px;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-#vm-legendToggle:active {
-  transform: scale(0.96);
-}
-#vm-legendToggle .vm-leg-arrow {
-  writing-mode: horizontal-tb;
-  font-size: 10px;
-  color: var(--vm-accent);
-  transition: transform 0.25s ease;
-}
-#vm-legendWrap:not(.collapsed) #vm-legendToggle .vm-leg-arrow {
-  transform: rotate(180deg);
-}
-.vm-leg-title {
-  font-weight: 900;
-  margin-bottom: 4px;
-  font-size: 11px;
-  color: var(--vm-ink);
-}
-.vm-leg-row {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: 3px 0;
-  color: var(--vm-sub);
-  font-weight: 700;
-}
-.vm-leg-swatch {
-  width: 11px;
-  height: 8px;
-  border-radius: 3px;
-  flex: none;
-}
-
 #vm-infoCard {
   position: absolute;
   left: 12px;
@@ -764,11 +702,6 @@ body.lite-mode #tab-venue #vm-legendToggle {
 }
 
 @media (max-width: 640px) {
-  #vm-legend {
-    max-width: min(204px, calc(100vw - 100px));
-    font-size: 10px;
-    padding: 8px 10px;
-  }
   .vm-btn {
     width: 44px;
     height: 40px;
@@ -1412,7 +1345,7 @@ body.farewell-preview-mode > #halfHourModal {
         </div>
 
         <div class="flex flex-nowrap items-center gap-1 sm:gap-1.5 flex-shrink-0">
-          <button onclick="toggleTheme()" id="btnTheme" class="theme-toggle shadow-2xs" title="切換日／夜主題" aria-label="切換日夜主題">
+          <button onclick="toggleTheme()" id="btnTheme" class="theme-toggle shadow-2xs" title="切換日／夜（夜版有暖冬壁爐）" aria-label="切換日夜主題（夜版有暖冬壁爐）">
             <span class="t-sun"><i class="fa-solid fa-sun"></i></span>
             <span class="t-moon"><i class="fa-solid fa-moon"></i></span>
           </button>
@@ -1494,7 +1427,7 @@ body.farewell-preview-mode > #halfHourModal {
               </span>
               <span id="headerSubtitle" class="text-[10px] sm:text-[11px] text-slate-500 truncate">場外自由發放・即時位置回報</span>
             </div>
-            <h1 class="text-sm sm:text-base md:text-lg font-black text-slate-800 tracking-tight leading-tight truncate">
+            <h1 class="font-story text-sm sm:text-base md:text-lg font-bold text-slate-800 tracking-wide leading-tight truncate">
               KNOCK！KNOCK！ <span class="text-skyBlue-600 text-xs sm:text-sm font-bold">小門應援市集</span>
             </h1>
           </div>
@@ -1552,11 +1485,14 @@ body.farewell-preview-mode > #halfHourModal {
       <div class="glass-panel rounded-3xl p-3.5 sm:p-6 mb-4">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-3 border-b border-slate-200">
           <div>
-            <h2 class="text-sm sm:text-lg font-black text-slate-800 flex items-center">
+            <div class="text-[10px] tracking-[0.22em] uppercase opacity-70 font-mono font-bold text-skyBlue-600 mb-0.5">
+              WINTER MARKET LIVE
+            </div>
+            <h2 class="font-story text-sm sm:text-lg font-bold text-slate-800 flex items-center">
               <i class="fa-solid fa-clock-rotate-left text-skyBlue-500 mr-2"></i>應援發放即時時序
             </h2>
             <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5" id="timelineSubtitle">
-              點擊卡片右上角愛心加入最愛，將於擺攤前推播通知
+              點擊卡片右上角愛心加入最愛，開門前夕讓雪屋推播提醒你
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
@@ -2026,7 +1962,10 @@ body.farewell-preview-mode > #halfHourModal {
                   上架滿 7 天自動下架
                 </span>
               </div>
-              <h2 class="text-base sm:text-lg font-black text-slate-800 flex items-center">
+              <div class="text-[10px] tracking-[0.22em] uppercase opacity-70 font-mono font-bold text-skyBlue-600 mt-1 mb-0.5">
+                TICKET EXCHANGE CABIN
+              </div>
+              <h2 class="font-story text-base sm:text-lg font-bold text-slate-800 flex items-center">
                 <i class="fa-solid fa-ticket text-skyBlue-500 mr-2"></i>票務專區・原價換讓媒合池
               </h2>
               <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">
@@ -2234,7 +2173,10 @@ body.farewell-preview-mode > #halfHourModal {
                   <i class="fa-solid fa-mobile-screen-button mr-1"></i>本機快取儲存・不影響他人
                 </span>
               </div>
-              <h2 class="text-base sm:text-lg font-black text-slate-800 flex items-center">
+              <div class="text-[10px] tracking-[0.22em] uppercase opacity-70 font-mono font-bold text-skyBlue-600 mt-1 mb-0.5">
+                BEFORE YOU KNOCK
+              </div>
+              <h2 class="font-story text-base sm:text-lg font-bold text-slate-800 flex items-center">
                 <i class="fa-solid fa-list-check text-skyBlue-500 mr-2"></i>樂園出發前檢查清單
               </h2>
               <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">
@@ -2372,10 +2314,17 @@ body.farewell-preview-mode > #halfHourModal {
     </section>
 
     <!-- 頁尾維護聲明 -->
-    <footer class="mt-auto pt-4 pb-2 text-center text-[11px] text-slate-400 space-y-1">
+    <footer class="mt-auto pt-4 pb-2 text-center text-[11px] text-slate-400 space-y-1.5">
       <p class="font-bold text-slate-500">該網站由 @onedoor_boice_0820 維護，非官方正式應援團隊維護。</p>
       <p>此畫面僅供參考｜資料留存期限至 2027/01/17 將全數刪除</p>
-      <p><button onclick="openFaqModal()" class="inline-flex items-center px-3 py-1 rounded-full bg-white/80 border border-slate-200 text-skyBlue-600 font-bold hover:bg-white transition"><i class="fa-regular fa-circle-question mr-1.5"></i>常見 Q&amp;A</button></p>
+      <div class="flex flex-wrap items-center justify-center gap-2 pt-0.5">
+        <button type="button" onclick="openStoryModal()" class="inline-flex items-center px-3 py-1 rounded-full bg-white/85 border border-skyBlue-200 text-skyBlue-700 font-bold hover:bg-white transition shadow-2xs">
+          <span class="mr-1.5">🎄</span>關於這座雪屋（市集故事）
+        </button>
+        <button type="button" onclick="openFaqModal()" class="inline-flex items-center px-3 py-1 rounded-full bg-white/85 border border-slate-200 text-skyBlue-600 font-bold hover:bg-white transition shadow-2xs">
+          <i class="fa-regular fa-circle-question mr-1.5"></i>常見 Q&amp;A
+        </button>
+      </div>
     </footer>
 
   </div>
@@ -2527,7 +2476,7 @@ body.farewell-preview-mode > #halfHourModal {
         <p>• <strong class="text-slate-800">常駐漂浮粗體指標</strong>：<strong>← A7 機捷方向</strong>（文化一路校門入口）、<strong>≪ A區／黃區出入口</strong>（東側・靠校園內部）、<strong>B區／橙區出入口 ≫</strong>（西側・靠噴水池圓環側），即使隱藏活動攤位標籤仍會常駐提示。</p>
         <p>• <strong class="text-slate-800">完整車道、校門、噴水池圓環與體育館出入口</strong>：繪製文化一路、國立體育大學<strong>校門</strong>、體大一路／二路／三路環場車道、<strong>噴水池圓環</strong>（含環形多車道、斑馬線、下車處黃線路緣與人行步道），以及體育館<strong>大門</strong>門廊。</p>
         <p>• <strong class="text-slate-800">活動攤位標註（目前僅為預估示意）</strong>：包含官方周邊商品販售處、VIP／親簽海報福利兌換處、票務服務處、行李寄放處、ONEDOOR ZONE／應援拍照區、戶外官方手燈配對處與活動增設流動廁所；點擊各標籤可對焦查看說明。</p>
-        <p>• <strong class="text-slate-800">操作方式</strong>：單指拖曳旋轉、雙指縮放與平移；右側可切換 <code class="px-1 py-0.5 rounded bg-slate-100 text-skyBlue-600 font-mono">2D/3D</code> 視角、隱藏／顯示「攤位」或「重置」視角；左側「圖例」拉耳可隨時展開或收合。</p>
+        <p>• <strong class="text-slate-800">操作方式</strong>：單指拖曳旋轉、雙指縮放與平移；右側可切換 <code class="px-1 py-0.5 rounded bg-slate-100 text-skyBlue-600 font-mono">2D/3D</code> 視角、隱藏／顯示「攤位」或「重置」視角。</p>
         <p class="text-[11px] text-slate-400 pt-1 border-t border-slate-200/80">※ 場外活動攤位位置與內容目前僅為預估示意，僅供參考 ｜ From @onedoor_boice_0820</p>
       </div>
       <button type="button" id="vm-closeRef" class="w-full py-2.5 rounded-xl bg-skyBlue-500 hover:bg-skyBlue-600 text-white font-bold text-xs shadow-sm transition">
@@ -3171,6 +3120,76 @@ body.farewell-preview-mode > #halfHourModal {
     訊息
   </div>
 
+  <!-- 彈窗：關於這座雪屋（純靜態市集故事，不讀取任何訪客資料） -->
+  <div id="storyModal" onclick="if(event.target===this) closeStoryModal()" class="fixed inset-0 z-50 flex items-center justify-center p-3.5 sm:p-4 bg-slate-900/45 backdrop-blur-sm hidden opacity-0 transition-opacity duration-200" role="dialog" aria-modal="true" aria-labelledby="storyModalTitle">
+    <div class="glass-panel w-full max-w-md rounded-3xl p-5 sm:p-6 border-white shadow-2xl relative max-h-[88vh] overflow-y-auto space-y-4">
+      <button type="button" onclick="closeStoryModal()" aria-label="關閉市集故事" class="sticky float-right top-0 z-10 w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 text-xs">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="text-center pb-3 border-b border-slate-200/80 space-y-1">
+        <div class="text-[10px] tracking-[0.24em] uppercase font-mono font-bold text-skyBlue-600 opacity-80">
+          THE STORY BEHIND THE DOOR
+        </div>
+        <h3 id="storyModalTitle" class="font-story text-lg sm:text-xl font-bold text-slate-800">
+          🎄 關於這座雪屋
+        </h3>
+        <p class="text-[11px] text-slate-500">◆ 寫在 2027 年一月林口冬日之前 ◆</p>
+      </div>
+
+      <div class="space-y-3.5 text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+        <article class="p-3.5 rounded-2xl bg-white/85 border border-skyBlue-100 space-y-1.5">
+          <div class="text-[10px] tracking-[0.18em] uppercase font-mono font-bold text-skyBlue-600">
+            CHAPTER 01
+          </div>
+          <h4 class="font-story text-sm sm:text-base font-bold text-slate-800">
+            為什麼在冬天蓋一座門
+          </h4>
+          <p>
+            一月的林口總是又濕又冷、東北季風特別大。每次去演唱會，最捨不得的就是大家在寒風裡邊滑社群、邊找喜歡的應援創作者，或是排完周邊卻不小心錯過開攤時間。
+          </p>
+          <p>
+            所以想在這個冬天替大家搭一座亮著暖燈的小木屋——讓你能少吹一點風、少迷一點路，把時間留給最珍貴的相遇，開開心心領完應援走進場館。
+          </p>
+        </article>
+
+        <article class="p-3.5 rounded-2xl bg-white/85 border border-skyBlue-100 space-y-1.5">
+          <div class="text-[10px] tracking-[0.18em] uppercase font-mono font-bold text-skyBlue-600">
+            CHAPTER 02
+          </div>
+          <h4 class="font-story text-sm sm:text-base font-bold text-slate-800">
+            只留在這個冬天的限定約定
+          </h4>
+          <p>
+            這是一座只在這個冬天存在的限定雪屋。你不需要註冊帳號、不會被索取多餘的權限，你的最愛與行前清單也只會安靜地留在你自己的手機裡。
+          </p>
+          <p>
+            等到演唱會落幕，所有網站資料都會在 <strong>2027/01/17</strong> 跟著這場冬雪一起安靜融化、全數刪除，只把溫暖的回憶留在彼此心裡，不留多餘痕跡。
+          </p>
+        </article>
+
+        <article class="p-3.5 rounded-2xl bg-skyBlue-50/70 border border-skyBlue-200/80 space-y-2">
+          <div class="text-[10px] tracking-[0.18em] uppercase font-mono font-bold text-skyBlue-600">
+            CHAPTER 03
+          </div>
+          <h4 class="font-story text-sm sm:text-base font-bold text-slate-800">
+            一起點亮日與夜
+          </h4>
+          <p>
+            白天推開門，是清澈飄雪的林口藍天；如果天色暗了或覺得太冷，記得點一下右上角的月亮，就能躲進點著聖誕小串燈與暖冬壁爐的木屋裡烤烤火。
+          </p>
+          <button type="button" onclick="toggleTheme()" class="w-full py-2 rounded-xl bg-white hover:bg-skyBlue-50 border border-skyBlue-200 text-skyBlue-700 font-bold text-xs transition shadow-2xs">
+            ✨ 立即體驗切換「雪地白天 ☀️ ／ 暖冬壁爐 🌙」
+          </button>
+        </article>
+      </div>
+
+      <div class="pt-1 text-center text-[10.5px] text-slate-400">
+        KNOCK！KNOCK！ 小門應援市集・由 @onedoor_boice_0820 用愛發電維護
+      </div>
+    </div>
+  </div>
+
   <!-- 彈窗：常見 Q&A -->
   <div id="faqModal" class="fixed inset-0 z-50 flex items-center justify-center p-3.5 sm:p-4 bg-slate-900/40 backdrop-blur-sm hidden opacity-0 transition-opacity duration-200">
     <div class="glass-panel w-full max-w-md rounded-3xl p-5 border-white shadow-2xl relative max-h-[88vh] overflow-y-auto">
@@ -3416,11 +3435,11 @@ body.farewell-preview-mode > #halfHourModal {
           <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-skyBlue-500 to-skyBlue-400 flex items-center justify-center text-white shadow-sm shrink-0">
             <i class="fa-solid fa-door-open text-sm"></i>
           </div>
-          <h1 class="text-base sm:text-lg font-black text-slate-800 tracking-tight truncate">
+          <h1 class="font-story text-base sm:text-lg font-bold text-slate-800 tracking-wide truncate">
             KNOCK！KNOCK！ <span class="text-skyBlue-600 text-xs sm:text-sm font-bold">小門應援市集</span>
           </h1>
         </div>
-        <button type="button" onclick="toggleTheme()" class="theme-toggle shadow-2xs" title="切換日／夜主題" aria-label="切換日夜主題">
+        <button type="button" onclick="toggleTheme()" class="theme-toggle shadow-2xs" title="切換日／夜（夜版有暖冬壁爐）" aria-label="切換日夜主題（夜版有暖冬壁爐）">
           <span class="t-sun"><i class="fa-solid fa-sun"></i></span>
           <span class="t-moon"><i class="fa-solid fa-moon"></i></span>
         </button>
@@ -5969,6 +5988,19 @@ body.farewell-preview-mode > #halfHourModal {
       setTimeout(() => modal.classList.remove('opacity-0'), 10);
     }
 
+    function openStoryModal() {
+      const modal = document.getElementById('storyModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      setTimeout(() => modal.classList.remove('opacity-0'), 10);
+    }
+    function closeStoryModal() {
+      const modal = document.getElementById('storyModal');
+      if (!modal) return;
+      modal.classList.add('opacity-0');
+      setTimeout(() => modal.classList.add('hidden'), 200);
+    }
+
     function openFaqModal() {
       const modal = document.getElementById('faqModal');
       if (!modal) return;
@@ -6386,7 +6418,7 @@ body.farewell-preview-mode > #halfHourModal {
             timeInfoHtml = `<span class="font-mono text-slate-500 text-[11px]">預計參與場次：${esc((v.expectedDays || []).join('、'))}</span>`;
           }
         } else if (v.status === 'in_use') {
-          statusTag = `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 font-bold flex items-center whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1 active-dot"></span>發放中</span>`;
+          statusTag = `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 font-bold flex items-center whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1 active-dot"></span>暖燈營業中</span>`;
           const elapsedMin = v.startMs ? Math.max(0, Math.floor((Date.now() - v.startMs) / 60000)) : 0;
           const staleNote = elapsedMin > 45 ? `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 text-[10px] font-medium whitespace-nowrap">（僅供參考）</span>` : '';
           timeInfoHtml = `<span class="flex flex-wrap items-center gap-1"><span class="font-mono text-emerald-600 font-bold text-xs"><i class="fa-regular fa-clock mr-1"></i>${v.startMs ? `${esc(currentSimDate)} ${fmtHM(v.startMs)} 已開始發放 ${elapsedMin} 分` : '現場發放中'}</span>${staleNote}</span>`;
@@ -6394,7 +6426,7 @@ body.farewell-preview-mode > #halfHourModal {
           const remainSec = Math.max(0, Math.floor((v.startMs - Date.now()) / 1000));
           const mm = String(Math.floor(remainSec / 60)).padStart(2, '0');
           const ss = String(remainSec % 60).padStart(2, '0');
-          statusTag = `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-200 font-bold whitespace-nowrap"><i class="fa-solid fa-hourglass-half mr-1"></i>準備中 ${mm}:${ss}</span>`;
+          statusTag = `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-200 font-bold whitespace-nowrap"><i class="fa-solid fa-hourglass-half mr-1"></i>即將開門 ${mm}:${ss}</span>`;
           timeInfoHtml = `<span class="font-mono text-amber-600 font-bold text-xs">預計 ${v.startMs ? fmtHM(v.startMs) : '即將'} 開始發放</span>`;
         } else if (v.status === 'upcoming') {
           if (MAP_MODE && v.resv && v.resv.stallId) {
@@ -6402,11 +6434,11 @@ body.farewell-preview-mode > #halfHourModal {
             statusTag = `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-200 font-bold whitespace-nowrap">已預約 ${esc(v.resv.stallId)}</span>`;
             timeInfoHtml = `<span class="font-mono text-amber-600 font-bold text-xs">預計 ${eff ? fmtHM(eff) : '即將'} 於 ${esc(v.resv.stallId)} 號攤開始</span>`;
           } else {
-            statusTag = `<span class="text-[10px] px-2 py-0.5 rounded-full bg-skyBlue-50 text-skyBlue-600 border border-skyBlue-200 font-medium whitespace-nowrap">尚未到場</span>`;
+            statusTag = `<span class="text-[10px] px-2 py-0.5 rounded-full bg-skyBlue-50 text-skyBlue-600 border border-skyBlue-200 font-medium whitespace-nowrap">正在雪中趕來</span>`;
             timeInfoHtml = `<span class="text-slate-400 text-[11px]">待創作者抵達後公布位置與時間</span>`;
           }
         } else {
-          statusTag = `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200 font-medium whitespace-nowrap">已結束發放</span>`;
+          statusTag = `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200 font-medium whitespace-nowrap">今日已打烊</span>`;
           timeInfoHtml = `<span class="font-mono text-slate-400 text-xs">${v.endedMs ? fmtHM(v.endedMs) + ' 已發放完畢' : '今日已發放完畢'}</span>`;
           cardBorder = 'border-slate-200 opacity-75';
         }
@@ -6501,15 +6533,43 @@ body.farewell-preview-mode > #halfHourModal {
       // ==================== 第一大區塊：【今日發放】 ====================
       let todaySectionHtml = '';
       if (!isConcertToday) {
-        todaySectionHtml = `
-          <div class="rounded-2xl p-5 bg-white/80 border border-slate-200 text-center">
-            <div class="w-10 h-10 mx-auto rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center text-lg mb-2">
-              <i class="fa-regular fa-calendar-xmark"></i>
+        const marketOpenMs = new Date('2027-01-08T00:00:00+08:00').getTime();
+        const marketCloseMs = new Date('2027-01-10T23:59:59+08:00').getTime();
+        const nowMs = Date.now();
+        const isAfterConcert = (currentSimDate === '1/11') || (nowMs > marketCloseMs && currentSimDate !== '1/7');
+
+        if (isAfterConcert) {
+          todaySectionHtml = `
+            <div class="rounded-2xl p-5 sm:p-6 bg-white/85 border border-skyBlue-200/80 text-center space-y-2">
+              <div class="text-[10px] tracking-[0.22em] uppercase font-mono font-bold text-skyBlue-600 opacity-75">
+                UNTIL THE SNOW MELTS
+              </div>
+              <h4 class="font-story text-base sm:text-lg font-bold text-slate-800">
+                ❄️ 冬日市集已圓滿打烊，謝謝你推開這扇門
+              </h4>
+              <p class="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
+                所有紀錄將於 <strong>1/17</strong> 隨雪融化全數刪除，若有喜歡的應援創作者，記得趁現在追蹤收藏喔！
+              </p>
             </div>
-            <h4 class="text-sm font-black text-slate-700">今日非演唱會日</h4>
-            <p class="text-xs text-slate-500 mt-1">今日（${esc(currentSimDate)}）無演唱會場次，請瀏覽下方「其餘場次發放」提前將感興趣的攤位點愛心加到最愛！</p>
-          </div>
-        `;
+          `;
+        } else {
+          const daysLeft = (currentSimDate === '1/7')
+            ? 1
+            : Math.max(1, Math.ceil((marketOpenMs - nowMs) / 86400000));
+          todaySectionHtml = `
+            <div class="rounded-2xl p-5 sm:p-6 bg-white/85 border border-skyBlue-200/80 text-center space-y-2.5">
+              <div class="text-[10px] tracking-[0.22em] uppercase font-mono font-bold text-skyBlue-600 opacity-75">
+                WINTER CABIN COUNTDOWN
+              </div>
+              <h4 class="font-story text-base sm:text-lg font-bold text-slate-800 leading-snug">
+                ❄️ 距離敲響林口冬日市集大門還有 <span class="font-mono text-xl sm:text-2xl font-black text-skyBlue-600 mx-0.5">${daysLeft}</span> 天
+              </h4>
+              <p class="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
+                市集木屋正在積雪籌備中，先幫期待的創作者點亮愛心，開門前夕讓雪屋提醒你！
+              </p>              
+            </div>
+          `;
+        }
       } else {
         const approvedForToday = VENDORS_LIST.filter(v =>
           v.isApproved && (!Array.isArray(v.expectedDays) || v.expectedDays.includes(currentSimDate))
@@ -6523,11 +6583,11 @@ body.farewell-preview-mode > #halfHourModal {
         const endedList = rest.filter(v => v.status === 'ended' && matchFilter(v)).sort((a, b) => (b.endedMs || 0) - (a.endedMs || 0));
 
         let innerToday = '';
-        innerToday += makeSubSection('我的最愛', '依發放時序排列', 'fa-solid fa-heart', favList, 'text-rose-500');
-        innerToday += makeSubSection('現場發放中', '依開始時間排序・發完為止', 'fa-solid fa-fire', inUseList, 'text-emerald-500');
-        innerToday += makeSubSection('已抵達・準備中（即將發放）', '依預計發放時間排序', 'fa-solid fa-bell', preparingList, 'text-amber-500');
-        innerToday += makeSubSection('預計今日參加（尚未到場）', '可提前點愛心收藏接收開攤提醒', 'fa-solid fa-heart-circle-plus', upcomingList, 'text-skyBlue-500');
-        innerToday += makeSubSection('已結束發放', '', 'fa-solid fa-flag-checkered', endedList, 'text-slate-400');
+        innerToday += makeSubSection('我的最愛', '依開門時序排列', 'fa-solid fa-heart', favList, 'text-rose-500');
+        innerToday += makeSubSection('暖燈營業中（開門發放）', '依開門時間排序・發完為止', 'fa-solid fa-fire', inUseList, 'text-emerald-500');
+        innerToday += makeSubSection('即將開門（攤位點燈中）', '依預計開門時間排序', 'fa-solid fa-bell', preparingList, 'text-amber-500');
+        innerToday += makeSubSection('正在雪中趕來（尚未到場）', '先點亮愛心，開門前夕讓雪屋提醒你', 'fa-solid fa-snowflake', upcomingList, 'text-skyBlue-500');
+        innerToday += makeSubSection('今日已打烊（發放完畢）', '', 'fa-solid fa-moon', endedList, 'text-slate-400');
 
         if (!innerToday) {
           const emptyMsg = favFilterMode === 'fav'
@@ -7201,6 +7261,31 @@ body.farewell-preview-mode > #halfHourModal {
           oDay += '<circle cx="' + (x + dx * 0.45).toFixed(1) + '" cy="' + (y + len * 0.45 + 1.5).toFixed(1) + '" r="2.2" fill="#f43f5e"/>';
           oDay += '<circle cx="' + (x + dx * 0.45 - 0.6).toFixed(1) + '" cy="' + (y + len * 0.45 + 0.9).toFixed(1) + '" r="0.7" fill="#ffffff"/>';
         }
+      }
+
+      // 夜版專屬：微垂燈串金線 + 暖色聖誕小燈泡（暖黃／琥珀金／聖誕紅）
+      var bulbPalette = [
+        { core: '#fef08a', glow: '#facc15' },
+        { core: '#fed7aa', glow: '#fb923c' },
+        { core: '#fecdd3', glow: '#f43f5e' }
+      ];
+      var wirePath = 'M0 ' + (Y(0) + 10).toFixed(1) + ' ';
+      for (var wx = 8; wx <= W; wx += 8) {
+        var sag = Math.sin((wx / W) * Math.PI * 6) * 4.5;
+        wirePath += 'L' + wx + ' ' + (Y(wx) + 11 + Math.abs(sag)).toFixed(1) + ' ';
+      }
+      oNight += '<path d="' + wirePath + '" fill="none" stroke="rgba(255,205,130,0.45)" stroke-width="1"/>';
+
+      var bulbIdx = 0;
+      for (var bx = 14; bx < W - 6; bx += 26, bulbIdx++) {
+        var bSag = Math.abs(Math.sin((bx / W) * Math.PI * 6) * 4.5);
+        var by = Y(bx) + 13.5 + bSag;
+        var pal = bulbPalette[bulbIdx % bulbPalette.length];
+        oNight += '<circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="7.5" fill="' + pal.glow + '" opacity="0.22"/>';
+        oNight += '<circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="4.2" fill="' + pal.glow + '" opacity="0.5"/>';
+        oNight += '<rect x="' + (bx - 1.2).toFixed(1) + '" y="' + (by - 3.6).toFixed(1) + '" width="2.4" height="2" rx="0.6" fill="#5a3a22"/>';
+        oNight += '<circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="2.2" fill="' + pal.core + '"/>';
+        oNight += '<circle cx="' + (bx - 0.6).toFixed(1) + '" cy="' + (by - 0.6).toFixed(1) + '" r="0.7" fill="#ffffff" opacity="0.95"/>';
       }
 
       var svgNight = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '">' + oNight + '</svg>';
@@ -9886,10 +9971,6 @@ body.farewell-preview-mode > #halfHourModal {
       }
       cardDesc.textContent = rec.data.desc || '';
       infoCard.classList.add('show');
-      const lw = document.getElementById('vm-legendWrap');
-      const lt = document.getElementById('vm-legendToggle');
-      if (lw) lw.classList.add('collapsed');
-      if (lt) lt.setAttribute('aria-expanded', 'false');
     }
 
     function buildOutdoorBoothsAndTags() {
@@ -10898,25 +10979,10 @@ body.farewell-preview-mode > #halfHourModal {
       window.addEventListener('pointerup', endDrag);
       window.addEventListener('pointercancel', endDrag);
 
-      // 圖例與右側控制按鈕
-      const legendEl = document.getElementById('vm-legend');
+      // 右側控制按鈕
       const infoCard = document.getElementById('vm-infoCard');
       const btnTop = document.getElementById('vm-btnTop');
       const btnTags = document.getElementById('vm-btnTags');
-
-      if (legendEl) {
-        legendEl.innerHTML = `
-          <div class="vm-leg-title">場外地圖圖例（目前僅為預估示意）</div>
-          <div class="vm-leg-row"><span class="vm-leg-swatch" style="background:#475569"></span>校門／噴水池圓環雙向車道與斑馬線</div>
-          <div class="vm-leg-row"><span class="vm-leg-swatch" style="background:#facc15"></span>大門／下車黃線路緣</div>
-          <div class="vm-leg-row"><span class="vm-leg-swatch" style="background:#ea580c"></span>B／橙區入口（西側）｜A／黃區（東側）</div>
-          <div class="vm-leg-row"><span class="vm-leg-swatch" style="background:#0ea5e9"></span>官方周邊商品販售處</div>
-          <div class="vm-leg-row"><span class="vm-leg-swatch" style="background:#8b5cf6"></span>VIP／親簽海報福利兌換・票務</div>
-          <div class="vm-leg-row"><span class="vm-leg-swatch" style="background:#f59e0b"></span>ONEDOOR ZONE／應援拍照區</div>
-          <div class="vm-leg-row"><span class="vm-leg-swatch" style="background:#ef4444"></span>戶外官方手燈配對處</div>
-          <div class="vm-leg-row"><span class="vm-leg-swatch" style="background:#16a34a"></span>行李寄放處／增設流動廁所</div>
-        `;
-      }
 
       if (btnTop) {
         btnTop.addEventListener('click', (e) => {
@@ -11039,20 +11105,6 @@ body.farewell-preview-mode > #halfHourModal {
         isDirty = true;
         closeAdminTagEditModal();
       });
-
-      const legendWrap = document.getElementById('vm-legendWrap');
-      const legendToggle = document.getElementById('vm-legendToggle');
-      if (legendWrap && legendToggle) {
-        legendToggle.addEventListener('click', () => {
-          const willCollapse = !legendWrap.classList.contains('collapsed');
-          legendWrap.classList.toggle('collapsed', willCollapse);
-          legendToggle.setAttribute('aria-expanded', String(!willCollapse));
-          if (!willCollapse && window.innerWidth < 640) {
-            infoCard.classList.remove('show');
-            document.querySelectorAll('.vm-tag, .vm-landmark').forEach(t => t.classList.remove('active'));
-          }
-        });
-      }
 
       const refModal = document.getElementById('vm-refModal');
       const closeRef = () => refModal.classList.add('hidden');
