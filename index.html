@@ -4906,6 +4906,8 @@ body.farewell-preview-mode > #halfHourModal {
       fcmSyncInFlight = true;
       try {
         const activeDays = getActiveConcertDays();
+        const desiredSet = new Set(['global_all']); // 所有開啟背景推播的用戶都自動訂閱全域頻道
+        favoriteUids.forEach(uid => {
         const desiredSet = new Set();
         favoriteUids.forEach(uid => {
           const v = VENDORS_LIST.find(x => x.uid === uid) || PUBLIC_LIVE_MAP[uid];
