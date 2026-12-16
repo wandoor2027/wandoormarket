@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kk-market-pwa-v4.1-with-tickets';
+const CACHE_NAME = 'kk-market-pwa-v4.2-global-push-with-tickets'';
 const APP_SHELL = [
   './',
   './index.html',
@@ -113,10 +113,13 @@ self.addEventListener('push', (e) => {
     ? `kk-ticket-${d.matchId || d.ticketId || 'match'}`
     : (uid ? `kk-fav-${dayKey}-${uid}-${alertType}` : 'kk-market-push'));
 
+  const url = typeof d.url === 'string' && /^https:\/\//i.test(d.url.trim()) ? d.url.trim() : ''; // ◀ 新增這行
+
   const notifData = {
     uid,
     alertType,
     dayKey,
+    url, // ◀ 新增這行
     isTicket,
     tab: isTicket ? 'tickets' : (d.tab || ''),
     ticketId: d.ticketId || '',
@@ -148,6 +151,14 @@ self.addEventListener('push', (e) => {
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   const data = e.notification.data || {};
+  const targetUrl = typeof data.url === 'string' ? data.url.trim() : '';
+
+  // 若推播帶有外部網址（例如林口天氣預報），點擊通知直接開啟該連結
+  if (targetUrl && /^https:\/\//i.test(targetUrl)) {
+    e.waitUntil(self.clients.openWindow(targetUrl));
+    return;
+  }
+
   const isTicket = Boolean(data.isTicket || data.tab === 'tickets');
 
   e.waitUntil((async () => {
@@ -174,7 +185,8 @@ self.addEventListener('notificationclick', (e) => {
       await self.clients.openWindow(scope + '#tab=tickets');
       return;
     }
-    const q = data.uid ? `#jump=${encodeURIComponent(data.uid)}&t=${data.alertType || ''}` : '';
+    // 排除 system 系統全域推播，避免帶入無效的 #jump=system
+    const q = (data.uid && data.uid !== 'system') ? `#jump=${encodeURIComponent(data.uid)}&t=${data.alertType || ''}` : '';
     await self.clients.openWindow(scope + q);
   })());
 });
