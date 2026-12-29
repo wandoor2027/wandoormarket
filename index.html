@@ -4525,7 +4525,7 @@ body.farewell-preview-mode > #halfHourModal {
             const [, start, end] = row;
             const isUntilSoldOut = (end === '售完為止');
             const display = isUntilSoldOut
-              ? `${start} ～ 售完為止`
+              ? `${start} – 售完為止`
               : (end ? `${start} – ${end}` : start);
             const startMin = schToMinutes(start);
             const endMin = isUntilSoldOut ? null : schToMinutes(end);
