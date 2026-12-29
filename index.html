@@ -2875,7 +2875,7 @@ body.farewell-preview-mode > #halfHourModal {
     </div>
   </div>
 
-  <!-- 彈窗：官方時程表（預留 OFFICIAL_SCHEDULE_URL 替換為官方公告連結 | From @onedoor_boice_0820） -->
+  <!-- 彈窗：官方時程表（已填入官方公告連結 | From @onedoor_boice_0820） -->
   <div id="officialScheduleModal" onclick="if(event.target===this) closeOfficialSchedule()" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 backdrop-blur-sm hidden opacity-0 transition-opacity duration-200" data-credit="From @onedoor_boice_0820">
     <div class="glass-panel w-full max-w-3xl rounded-3xl p-4 sm:p-6 border-white shadow-2xl relative max-h-[90vh] overflow-y-auto">
       <button type="button" onclick="closeOfficialSchedule()" aria-label="關閉時程表" class="sticky float-right top-0 z-10 w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 text-xs">
@@ -2915,9 +2915,14 @@ body.farewell-preview-mode > #halfHourModal {
         </div>
       </div>
 
-      <!-- 底部說明／官方時程表連結預留區（填入上方常數 OFFICIAL_SCHEDULE_URL 後會自動切換為官方連結） -->
-      <div id="schFooterNotice" class="p-3 rounded-2xl bg-amber-50/90 border border-amber-200 text-amber-900 text-[11px] text-center leading-relaxed space-y-1">
-        <p><strong>※ 目前為推估時間，僅供參考</strong>，實際活動時間請以官方公告為準。</p>
+      <!-- 底部說明／官方公告連結 -->
+      <div id="schFooterNotice" class="p-3 rounded-2xl bg-skyBlue-50/90 border border-skyBlue-200 text-skyBlue-900 text-[11px] text-center leading-relaxed space-y-1">
+        <p><strong>已依官方正式公告更新</strong>，實際現場狀況與調整請以主辦單位公告為準。</p>
+        <p>
+          <a href="https://www.facebook.com/share/p/1DMwYrUeWd/" target="_blank" rel="noopener noreferrer" class="underline font-bold hover:text-skyBlue-700">
+            查看官方公告貼文
+          </a>
+        </p>
       </div>
     </div>
   </div>
