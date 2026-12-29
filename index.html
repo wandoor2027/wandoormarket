@@ -4262,6 +4262,7 @@ body.farewell-preview-mode > #halfHourModal {
         schedule: [
           ['行李寄放處', '13:00', '23:00'],
           ['票務服務處', '14:30', '19:30'],
+          ['官方周邊販售', '14:00', '19:00'],
           ['VIP 搖滾區整隊開始', '15:00', '16:00'],
           ['VIP 搖滾區 & 彩排預計入場', '16:00', '17:00'],
           ['彩排福利開始 (Sound Check)', '17:00', null],
@@ -4281,6 +4282,7 @@ body.farewell-preview-mode > #halfHourModal {
         schedule: [
           ['行李寄放處', '11:30', '22:00'],
           ['票務服務處', '13:00', '18:30'],
+          ['官方周邊販售', '12:00', '21:30'],
           ['VIP 搖滾區整隊開始', '14:00', '15:00'],
           ['VIP 搖滾區 & 彩排預計入場', '15:00', '16:00'],
           ['彩排福利開始 (Sound Check)', '16:00', null],
@@ -4294,12 +4296,13 @@ body.farewell-preview-mode > #halfHourModal {
         concert: '17:00',
         benefits: [
           ['VIP & 親簽海報福利兌換處', '10:30', '15:00'],
-          ['官方周邊商品販售', '11:00', '??:??'],
+          ['官方周邊商品販售', '11:00', '售完為止'],
           ['ONEDOOR ZONE', '10:30', '16:00']
         ],
         schedule: [
           ['行李寄放處', '10:30', '21:00'],
           ['票務服務處', '12:00', '17:30'],
+          ['官方周邊販售', '11:00', '售完為止'],
           ['VIP 搖滾區整隊開始', '13:00', '14:00'],
           ['VIP 搖滾區 & 彩排預計入場', '14:00', '15:00'],
           ['彩排福利開始 (Sound Check)', '15:00', null],
@@ -4333,6 +4336,7 @@ body.farewell-preview-mode > #halfHourModal {
     }
 
     function schToMinutes(timeStr) {
+      if (!timeStr || !/^\d{1,2}:\d{2}$/.test(timeStr)) return null;
       const [h, m] = timeStr.split(':').map(Number);
       return h * 60 + m;
     }
@@ -4346,11 +4350,15 @@ body.farewell-preview-mode > #halfHourModal {
       }
       const current = now.hour * 60 + now.minute;
       const startMin = schToMinutes(start);
-      const endMin = schToMinutes(end);
-      if (current >= endMin) {
+      const isUntilSoldOut = (end === '售完為止');
+      const endMin = isUntilSoldOut ? null : schToMinutes(end);
+      if (endMin !== null && current >= endMin) {
         return ['已截止', 'bg-slate-100 text-slate-400 border-slate-200'];
       }
-      if (current >= startMin) {
+      if (startMin !== null && current >= startMin) {
+        if (endMin === null) {
+          return [isUntilSoldOut ? '販售中（售完為止）' : '開放中', 'bg-emerald-50 text-emerald-600 border-emerald-200'];
+        }
         const remainToEnd = endMin - current;
         if (remainToEnd <= 30) {
           return ['倒數半小時', 'bg-rose-500 text-white border-rose-500 shadow-sm'];
@@ -4462,12 +4470,15 @@ body.farewell-preview-mode > #halfHourModal {
         } else {
           benefitGrid.innerHTML = targetDayObj.benefits.map(([name, start, end]) => {
             const [statusText, statusCls] = getScheduleBenefitStatus(targetDayObj.date, start, end, effectiveNow);
+            const timeRangeText = end === '售完為止'
+              ? `${start} ～ 售完為止`
+              : (end ? `${start} – ${end}` : start);
             return `
               <div class="glass-card rounded-2xl p-3.5 border-slate-200 flex sm:flex-col items-center sm:items-center justify-between gap-2 text-left sm:text-center">
                 <div class="min-w-0 sm:w-full">
                   <div class="font-bold text-xs text-slate-800 leading-snug">${esc(name)}</div>
                   <div class="text-[11px] text-slate-400 mt-0.5">${esc(targetDayObj.label)}</div>
-                  <div class="text-xs font-mono font-bold text-skyBlue-700 mt-1">${esc(start)} – ${esc(end)}</div>
+                  <div class="text-xs font-mono font-bold text-skyBlue-700 mt-1">${esc(timeRangeText)}</div>
                 </div>
                 <span class="inline-block rounded-full px-2.5 py-1 text-[11px] font-bold border whitespace-nowrap flex-shrink-0 ${statusCls}">${esc(statusText)}</span>
               </div>
@@ -4509,12 +4520,18 @@ body.farewell-preview-mode > #halfHourModal {
         body.innerHTML = allItems.map(([name, idx]) => {
           let rowActive = false;
           const cells = visibleDays.map(day => {
-            const [, start, end] = day.schedule[idx];
-            const display = end ? `${start} – ${end}` : start;
+            const row = day.schedule[idx];
+            if (!row) return `<td class="py-2.5 px-2.5 text-center font-mono whitespace-nowrap">-</td>`;
+            const [, start, end] = row;
+            const isUntilSoldOut = (end === '售完為止');
+            const display = isUntilSoldOut
+              ? `${start} ～ 售完為止`
+              : (end ? `${start} – ${end}` : start);
             const startMin = schToMinutes(start);
-            const active = effectiveNow.date === day.date && (end
-              ? (currentMin >= startMin && currentMin < schToMinutes(end))
-              : (currentMin >= startMin && currentMin < startMin + 30));
+            const endMin = isUntilSoldOut ? null : schToMinutes(end);
+            const active = effectiveNow.date === day.date && startMin !== null && (endMin !== null
+              ? (currentMin >= startMin && currentMin < endMin)
+              : (currentMin >= startMin && (isUntilSoldOut || currentMin < startMin + 30)));
             if (active) rowActive = true;
             return `<td class="py-2.5 px-2.5 text-center font-mono whitespace-nowrap">${esc(display)}${active ? '<span class="ml-1.5 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-black">NOW</span>' : ''}</td>`;
           }).join('');
