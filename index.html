@@ -4471,7 +4471,7 @@ body.farewell-preview-mode > #halfHourModal {
           benefitGrid.innerHTML = targetDayObj.benefits.map(([name, start, end]) => {
             const [statusText, statusCls] = getScheduleBenefitStatus(targetDayObj.date, start, end, effectiveNow);
             const timeRangeText = end === '售完為止'
-              ? `${start} ～ 售完為止`
+              ? `${start} – 售完為止`
               : (end ? `${start} – ${end}` : start);
             return `
               <div class="glass-card rounded-2xl p-3.5 border-slate-200 flex sm:flex-col items-center sm:items-center justify-between gap-2 text-left sm:text-center">
