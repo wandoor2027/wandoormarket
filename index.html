@@ -1558,6 +1558,62 @@ body.farewell-preview-mode > #halfHourModal {
     body.night .font-story { text-shadow: 0 0 12px rgba(207, 167, 102, 0.14); }
     body.night :is([class~="bg-skyBlue-500"], [class~="bg-skyBlue-600"]) { box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.28), 0 3px 10px rgba(0, 0, 0, 0.32); }
     body.night :is([class~="from-skyBlue-500"], [class~="from-skyBlue-600"]) { box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.28), 0 4px 14px rgba(0, 0, 0, 0.36); }
+
+/* ===== 私藏百寶（日版雪藍／夜版古銅金／簡易模式相容） ===== */
+    #tab-treasures {
+      position: relative;
+      z-index: 10;
+    }
+    body:not(.night):not(.lite-mode) #tab-treasures .tr-main-panel {
+      background: rgba(246, 250, 253, 0.94);
+    }
+    body.night:not(.lite-mode) #tab-treasures .tr-main-panel {
+      background: rgba(46, 27, 21, 0.90);
+    }
+    .tr-member-card {
+      position: relative;
+      overflow: hidden;
+    }
+    .tr-member-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--tr-accent, #3E95C7);
+      opacity: 0.78;
+    }
+    body.night .tr-member-card::before {
+      opacity: 0.65;
+    }
+    .tr-shop-empty {
+      background: rgba(241, 245, 249, 0.85);
+      border: 1.5px dashed rgba(148, 163, 184, 0.75);
+      color: #64748b;
+    }
+    body.night .tr-shop-empty {
+      background: rgba(58, 36, 28, 0.65);
+      border-color: rgba(212, 175, 106, 0.38);
+      color: #c9a98a;
+    }
+    .tr-details summary::-webkit-details-marker {
+      display: none;
+    }
+    .tr-details[open] .tr-chev {
+      transform: rotate(180deg);
+    }
+    .tr-ibon-code {
+      letter-spacing: 0.12em;
+      font-variant-numeric: tabular-nums;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    @media (max-width: 420px) {
+      nav .nav-item span {
+        font-size: 9.5px;
+      }
+    }
   </style>
 </head>
 <body class="font-sans antialiased pb-28 select-none text-slate-800" oncontextmenu="return false;">
@@ -2613,7 +2669,6 @@ body.farewell-preview-mode > #halfHourModal {
               </p>
             </div>
           </div>
-        </div>
 
         <!-- ==================== 第四區塊：導航至林口體育館 ==================== -->
         <div class="glass-panel rounded-3xl p-4 sm:p-5 border-skyBlue-200 space-y-3">
@@ -2644,6 +2699,62 @@ body.farewell-preview-mode > #halfHourModal {
       </div>
     </section>
 
+<!-- ===================================================================
+         頁籤：私藏百寶（比照主頁單一主面板，飄雪與底圖特效僅留於外圍）
+         =================================================================== -->
+    <section id="tab-treasures" class="tab-content hidden">
+      <div class="glass-panel tr-main-panel rounded-3xl p-3.5 sm:p-6 mb-4 space-y-5">
+
+        <!-- 頁首標題（對齊主頁結構） -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+          <div>
+            <div class="text-[10px] tracking-[0.22em] uppercase opacity-70 font-mono font-bold text-skyBlue-600 mb-0.5">
+              SECRET TREASURES
+            </div>
+            <h2 class="font-story text-sm sm:text-lg font-bold text-slate-800 flex items-center">
+              <i class="fa-solid fa-gift text-skyBlue-500 mr-2"></i>私藏百寶
+            </h2>
+            <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">
+              點選成員卡片領取 iOS 捷徑、睡眠提醒音、三星簡易版與 7-11 姓名牌列印編號
+            </p>
+          </div>
+          <span class="text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full bg-skyBlue-50 text-skyBlue-700 border border-skyBlue-200 whitespace-nowrap">
+            <i class="fa-solid fa-hand-pointer mr-1"></i>點擊成員領取
+          </span>
+        </div>
+
+        <!-- 區塊一：頂部跨欄（左：賣場說明 ／ 右：賣貨便連結） -->
+        <div class="glass-card rounded-2xl p-3.5 sm:p-4 border-skyBlue-200">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-5">
+            <div class="min-w-0 flex-1 space-y-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-skyBlue-50 text-skyBlue-700 border border-skyBlue-200 whitespace-nowrap">
+                  <i class="fa-solid fa-bag-shopping mr-1"></i>小門周邊賣場
+                </span>
+                <span class="text-[11px] font-bold text-slate-500">小幫手 @bai.mjh</span>
+              </div>
+              <p class="text-xs sm:text-sm font-bold text-slate-800 leading-relaxed">
+                小幫手 <span class="text-skyBlue-600">@bai.mjh</span> 小門周邊特價賣場，元旦連假內下單將於 <span class="font-mono text-skyBlue-700">1/4</span> 寄出 ＋ 物流 <span class="font-mono">3</span> 天 ＝ <span class="font-mono text-rose-600">1/7</span> 預計於演唱會前送達！
+              </p>
+              <p class="text-[10.5px] text-slate-400">
+                ※ 實際配達日仍依超商物流作業時間為準
+              </p>
+            </div>
+
+            <!-- 賣貨便按鈕容器（網址填寫於下方 JS 的 TREASURE_SHOP_URL） -->
+            <div id="trShopBtnWrap" class="w-full sm:w-auto sm:min-w-[184px] flex-shrink-0">
+              <!-- 由 JS 依是否已填網址自動渲染 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 區塊二：2×3 成員入口卡（手機 2×3 ／ 電腦 3×2） -->
+        <div id="trMemberGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5">
+          <!-- 由 JS 動態渲染 -->
+        </div>
+
+      </div>
+    </section>
     <!-- 頁尾維護聲明 -->
     <footer class="mt-auto pt-4 pb-2 text-center text-[11px] text-slate-400 space-y-1.5">
       <p class="font-bold text-slate-500">該網站由 @onedoor_boice_0820 維護，非官方正式應援團隊維護。</p>
@@ -2954,6 +3065,11 @@ body.farewell-preview-mode > #halfHourModal {
       <button onclick="selectTab('sixdoors')" id="nav-btn-sixdoors" class="nav-item flex flex-col items-center text-slate-400 hover:text-slate-600 transition min-w-0 flex-1">
         <i class="fa-solid fa-door-open text-base sm:text-lg mb-0.5"></i>
         <span class="text-[10px] whitespace-nowrap">行前準備</span>
+      </button>
+
+<button onclick="selectTab('treasures')" id="nav-btn-treasures" class="nav-item flex flex-col items-center text-slate-400 hover:text-slate-600 transition min-w-0 flex-1">
+        <i class="fa-solid fa-gift text-base sm:text-lg mb-0.5"></i>
+        <span class="text-[10px] whitespace-nowrap">私藏百寶</span>
       </button>
 
       <button onclick="selectTab('vendor')" id="nav-btn-vendor" class="nav-item hidden flex-col items-center text-slate-400 hover:text-slate-600 transition min-w-0 flex-1">
@@ -13237,6 +13353,423 @@ body.farewell-preview-mode > #halfHourModal {
         return _origPreview.apply(this, arguments);
       };
     }
+  </script>
+
+<!-- 彈窗：私藏百寶（單一成員資源領取） -->
+  <div id="treasureMemberModal" onclick="if(event.target===this) closeTreasureModal()" class="fixed inset-0 z-50 flex items-center justify-center p-3.5 sm:p-4 bg-slate-900/45 backdrop-blur-sm hidden opacity-0 transition-opacity duration-200" role="dialog" aria-modal="true" aria-labelledby="trModalTitle">
+    <div class="glass-panel w-full max-w-md rounded-3xl p-4 sm:p-5 border-white shadow-2xl relative max-h-[90vh] overflow-y-auto space-y-3.5">
+      <button type="button" onclick="closeTreasureModal()" aria-label="關閉私藏百寶視窗" class="sticky float-right top-0 z-10 w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 text-xs">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <!-- 頂部成員標題與左右切換 -->
+      <div class="flex items-center justify-between gap-2 pr-8 pb-2.5 border-b border-slate-200/80">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="trModalAvatar" class="w-10 h-10 rounded-2xl bg-skyBlue-50 border border-skyBlue-200 flex items-center justify-center text-xl flex-shrink-0">🐈</div>
+          <div class="min-w-0">
+            <div class="text-[10px] tracking-[0.18em] uppercase font-mono font-bold text-skyBlue-600 opacity-80">MEMBER TREASURE</div>
+            <h3 id="trModalTitle" class="font-story text-base sm:text-lg font-bold text-slate-800 truncate">成員</h3>
+          </div>
+        </div>
+        <div class="flex items-center gap-1 flex-shrink-0">
+          <button type="button" onclick="stepTreasureModal(-1)" title="上一位成員" class="w-7 h-7 rounded-xl bg-white hover:bg-skyBlue-50 border border-slate-200 text-slate-600 flex items-center justify-center text-xs transition">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <button type="button" onclick="stepTreasureModal(1)" title="下一位成員" class="w-7 h-7 rounded-xl bg-white hover:bg-skyBlue-50 border border-slate-200 text-slate-600 flex items-center justify-center text-xs transition">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 成員資源內容區（由 JS 動態填入） -->
+      <div id="trModalBody" class="space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ========================================================================
+       私藏百寶模組（獨立命名空間，自動整合 ROLE_PERMISSIONS、Toast 與 Lightbox）
+       ======================================================================== */
+    (function () {
+      // 【待補 1】小門周邊賣貨便連結（準備好後直接填入 https://... 即自動啟用主色按鈕）
+      const TREASURE_SHOP_URL = 'https://myship.7-11.com.tw/general/detail/GM2612302059596';
+
+      const TREASURE_GUIDES = {
+        iosVideo: 'https://www.threads.com/share/EIXLeHKQ-',
+        samsungVideo: 'https://www.threads.com/share/EheMTHwhE'
+      };
+
+      // 【待補 2】六位成員資料：之後補上 ibonCode、ibonExpire、ibonImg（圖片路徑如 './ibon_sungho.jpg'）即可自動啟用複製與大圖預覽
+      const TREASURE_MEMBERS = [
+        {
+          id: 'sungho',
+          name: '成淏🐈',
+          emoji: '🐈',
+          accent: '#60a5fa',
+          iosWeather1: 'https://www.icloud.com/shortcuts/93257e1589b8443b94cc68294f9cc4fa',
+          iosWeather2: 'https://www.icloud.com/shortcuts/0ec33f4493ba49149e9126b32fc38bad',
+          iosSleep:    'https://www.icloud.com/shortcuts/10f5ffb49adf40e69be0f413395d3bb8',
+          samsungUrl:  'https://drive.google.com/file/d/1q3qDoa3CcL6OCiYVOGzrunHjNkvrw20m/view?usp=drive_link',
+          ibonCode: 'ASUSY6BP5MQ9X',
+          ibonNote: '建議規格：A4/彩色/特殊用紙$15',
+          ibonImg: './耶比.png'
+        },
+        {
+          id: 'riwoo',
+          name: '링링🦦',
+          emoji: '🦦',
+          accent: '#38bdf8',
+          iosWeather1: 'https://www.icloud.com/shortcuts/61518cf83e3b49f7ac1da5982a82f7b9',
+          iosWeather2: 'https://www.icloud.com/shortcuts/330f57873e754fd98ac1549a950d3cc3',
+          iosSleep:    'https://www.icloud.com/shortcuts/cef53ed4a89543278ef7b870bac9d23b',
+          samsungUrl:  'https://drive.google.com/file/d/1K2TiQkcq8i_QJAVlhXJF9msOZZ5FIUi1/view',
+          ibonCode: 'ASUSGQFUJQKAK',
+          ibonNote: '建議規格：A4/彩色/特殊用紙$15',
+          ibonImg: './哩嗚.png'
+        },
+        {
+          id: 'jaehyun',
+          name: '明明🐶',
+          emoji: '🐶',
+          accent: '#fbbf24',
+          iosWeather1: 'https://www.icloud.com/shortcuts/7d82bca61e7640099b1c9f771f2325eb',
+          iosWeather2: 'https://www.icloud.com/shortcuts/fda281656fdc4edab3c682f07a02084f',
+          iosSleep:    'https://www.icloud.com/shortcuts/465062b50d314d7a9a790798c7b98752',
+          samsungUrl:  'https://drive.google.com/file/d/1pQMSVNGqhucDCo8LR1Qi_htoNxyGCxh5/view',
+          ibonCode: 'ASUSUW4P5MQPS',
+          ibonNote: '建議規格：A4/彩色/特殊用紙$15',
+          ibonImg: './明明.png'
+        },
+        {
+          id: 'taesan',
+          name: 'TS🐈‍⬛',
+          emoji: '🐈‍⬛',
+          accent: '#64748b',
+          iosWeather1: 'https://www.icloud.com/shortcuts/f8d9c45bc8834fc2af7816ae10edb6b3',
+          iosWeather2: 'https://www.icloud.com/shortcuts/8ebda0bf8d4542e1a380f77570500f3b',
+          iosSleep:    'https://www.icloud.com/shortcuts/ece6e7480e344ed2aa636a0f68b3a682',
+          samsungUrl:  'https://drive.google.com/file/d/1UX_ywMyptx9z7q3Mjs_iNpVddpEdxP1Q/view',
+          ibonCode: 'ASUSLG4LLLJBK',
+          ibonNote: '建議規格：A4/彩色/特殊用紙$15',
+          ibonImg: './TS.png'
+        },
+        {
+          id: 'leehan',
+          name: '21🐰',
+          emoji: '🐰',
+          accent: '#818cf8',
+          iosWeather1: 'https://www.icloud.com/shortcuts/4d0fb51ea2d24075901a545fae3262b6',
+          iosWeather2: 'https://www.icloud.com/shortcuts/cdef962c84cd48a7b22d245bfe0c76c0',
+          iosSleep:    'https://www.icloud.com/shortcuts/84250e5796d242349460e371a0de6e85',
+          samsungUrl:  'https://drive.google.com/file/d/1ti7zRrvtFDHnXwaN7xgt6Lm26DcL0jrY/view',
+          ibonCode: 'ASUSKLAKUKUU7',
+          ibonNote: '建議規格：A4/彩色/特殊用紙$15',
+          ibonImg: './21.png'
+        },
+        {
+          id: 'woonhak',
+          name: '雲鶴🐻',
+          emoji: '🐻',
+          accent: '#f59e0b',
+          iosWeather1: 'https://www.icloud.com/shortcuts/7b58e8bc5efb45078a1803f26aecbaef',
+          iosWeather2: 'https://www.icloud.com/shortcuts/f0ea0b816d554177a96c48875a55e742',
+          iosSleep:    'https://www.icloud.com/shortcuts/f6acbd1f1f4e45678303a641e22b6ed3',
+          samsungUrl:  'https://drive.google.com/file/d/1V-vOjWkYoYf_UL1PunE-o0PiI0uzggUl/view',
+          ibonCode: 'ASUS669PASMKH',
+          ibonNote: '建議規格：A4/彩色/特殊用紙$15',
+          ibonImg: './雲鶴.png'
+        }
+      ];
+
+      let activeTreasureIndex = 0;
+
+      // 自動將 'treasures' 註冊進原檔 ROLE_PERMISSIONS，避免權限攔截
+      if (typeof ROLE_PERMISSIONS === 'object' && ROLE_PERMISSIONS) {
+        ['guest', 'vendor', 'admin'].forEach(function (role) {
+          if (Array.isArray(ROLE_PERMISSIONS[role]) && !ROLE_PERMISSIONS[role].includes('treasures')) {
+            ROLE_PERMISSIONS[role].push('treasures');
+          }
+        });
+      }
+
+      function trEsc(v) {
+        return typeof esc === 'function'
+          ? esc(v)
+          : String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+              return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+      }
+
+      function trToast(msg) {
+        if (typeof showToast === 'function') showToast(msg);
+      }
+
+      function trCopy(text, label) {
+        if (!text) return;
+        if (typeof copyTextToClipboard === 'function') {
+          copyTextToClipboard(text);
+        } else if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).catch(function () {});
+        }
+        trToast('已複製' + (label || '內容') + '！');
+      }
+
+      function renderTreasureShopBanner() {
+        const wrap = document.getElementById('trShopBtnWrap');
+        if (!wrap) return;
+        const shopUrl = String(TREASURE_SHOP_URL || '').trim();
+        if (shopUrl) {
+          wrap.innerHTML =
+            '<a href="' + trEsc(shopUrl) + '" target="_blank" rel="noopener noreferrer" ' +
+              'class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-skyBlue-500 to-skyBlue-600 hover:from-skyBlue-600 active:scale-[0.98] text-white font-black text-xs sm:text-sm shadow-md transition flex items-center justify-center space-x-2 whitespace-nowrap">' +
+              '<i class="fa-solid fa-store"></i>' +
+              '<span>前往 7-11 賣貨便</span>' +
+              '<i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-85"></i>' +
+            '</a>';
+        } else {
+          wrap.innerHTML =
+            '<button type="button" onclick="trShopPendingNotice()" ' +
+              'class="tr-shop-empty w-full py-3 px-4 rounded-2xl font-bold text-xs transition flex items-center justify-center space-x-1.5 whitespace-nowrap cursor-not-allowed">' +
+              '<i class="fa-regular fa-clock"></i>' +
+              '<span>賣貨便連結準備中</span>' +
+            '</button>';
+        }
+      }
+
+      function renderTreasureMemberGrid() {
+        const grid = document.getElementById('trMemberGrid');
+        if (!grid) return;
+        grid.innerHTML = TREASURE_MEMBERS.map(function (m, idx) {
+          const hasIbon = Boolean(String(m.ibonCode || '').trim());
+          return (
+            '<button type="button" onclick="openTreasureModal(' + idx + ')" style="--tr-accent:' + trEsc(m.accent) + '" ' +
+              'class="tr-member-card glass-card rounded-2xl p-3.5 sm:p-4 text-left flex flex-col justify-between gap-3 active:scale-[0.98] cursor-pointer group">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-skyBlue-50 border border-skyBlue-100 flex items-center justify-center text-xl sm:text-2xl flex-shrink-0">' +
+                  trEsc(m.emoji) +
+                '</div>' +
+                '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ' +
+                  (hasIbon ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-skyBlue-50 text-skyBlue-600 border border-skyBlue-200') +
+                  ' whitespace-nowrap">' + (hasIbon ? '含編號' : '4 項百寶') +
+                '</span>' +
+              '</div>' +
+              '<div class="min-w-0">' +
+                '<div class="font-story text-base sm:text-lg font-bold text-slate-800 whitespace-nowrap truncate">' +
+                  trEsc(m.name) +
+                '</div>' +
+                '<div class="mt-1 flex items-center justify-between text-[11px] text-slate-500">' +
+                  '<span class="truncate">捷徑・睡眠・姓名牌</span>' +
+                  '<span class="text-skyBlue-600 font-bold flex items-center flex-shrink-0 ml-1 group-hover:translate-x-0.5 transition-transform">' +
+                    '領取<i class="fa-solid fa-chevron-right text-[9px] ml-0.5"></i>' +
+                  '</span>' +
+                '</div>' +
+              '</div>' +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      function renderTreasureModalContent(idx) {
+        const m = TREASURE_MEMBERS[idx];
+        if (!m) return;
+        const avatarEl = document.getElementById('trModalAvatar');
+        const titleEl = document.getElementById('trModalTitle');
+        const bodyEl = document.getElementById('trModalBody');
+        if (avatarEl) avatarEl.textContent = m.emoji;
+        if (titleEl) titleEl.textContent = m.name;
+        if (!bodyEl) return;
+
+        const codeStr = String(m.ibonCode || '').trim();
+        const expireStr = String(m.ibonExpire || '').trim();
+        const imgStr = String(m.ibonImg || '').trim();
+
+        let ibonPreviewHtml = '';
+        if (imgStr) {
+          ibonPreviewHtml =
+  '<div class="w-full overflow-hidden rounded-xl border border-slate-200 bg-white">' +
+    '<img src="' + trEsc(imgStr) + '" alt="' + trEsc(m.name) + ' 姓名牌示意圖" class="w-full h-auto block pointer-events-none">' +
+  '</div>';
+        }
+
+        let ibonCodeHtml = '';
+        if (codeStr) {
+          ibonCodeHtml =
+            '<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-skyBlue-200">' +
+              '<div class="min-w-0">' +
+                '<div class="text-[10px] text-slate-400 font-bold">7-11 ibon 取件編號</div>' +
+                '<div class="tr-ibon-code font-mono text-base sm:text-lg font-black text-slate-800 truncate">' + trEsc(codeStr) + '</div>' +
+                (expireStr ? '<div class="text-[10px] text-amber-700 font-bold mt-0.5">列印說明：' + trEsc(expireStr) + '</div>' : '') +
+              '</div>' +
+              '<button type="button" onclick="copyTreasureCode(' + idx + ')" class="px-3 py-2 rounded-xl bg-skyBlue-500 hover:bg-skyBlue-600 text-white font-bold text-xs shadow-2xs transition flex-shrink-0 whitespace-nowrap">' +
+                '<i class="fa-regular fa-copy mr-1"></i><span>複製編號</span>' +
+              '</button>' +
+            '</div>';
+        } else {
+          ibonCodeHtml =
+            '<div class="p-2.5 rounded-xl bg-white/80 border border-dashed border-slate-300 text-center text-[11px] text-slate-500 font-medium">' +
+              '7-11 列印取件編號準備中，補上後將開放一鍵複製' +
+            '</div>';
+        }
+
+        bodyEl.innerHTML =
+          /* 專區 1：Apple iOS */
+          '<div class="p-3.5 rounded-2xl bg-skyBlue-50/70 border border-skyBlue-200 space-y-2.5">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<span class="font-black text-skyBlue-800 flex items-center text-xs sm:text-[13px]">' +
+                '<i class="fa-brands fa-apple mr-1.5 text-sm"></i>Apple iOS 專區' +
+              '</span>' +
+              '<span class="text-[10px] font-bold text-skyBlue-600">天氣推播兩段都要載</span>' +
+            '</div>' +
+
+            '<div class="grid grid-cols-2 gap-2">' +
+              '<a href="' + trEsc(m.iosWeather1) + '" target="_blank" rel="noopener noreferrer" ' +
+                'class="py-2.5 px-2.5 rounded-xl bg-gradient-to-r from-skyBlue-500 to-skyBlue-600 hover:from-skyBlue-600 text-white font-bold text-center shadow-2xs transition flex flex-col items-center justify-center leading-tight">' +
+                '<span class="text-xs font-black"><i class="fa-solid fa-cloud-sun mr-1"></i>天氣推播 ①</span>' +
+                '<span class="text-[10px] opacity-90 mt-0.5">無空格（第一段）</span>' +
+              '</a>' +
+              '<a href="' + trEsc(m.iosWeather2) + '" target="_blank" rel="noopener noreferrer" ' +
+                'class="py-2.5 px-2.5 rounded-xl bg-gradient-to-r from-skyBlue-500 to-skyBlue-600 hover:from-skyBlue-600 text-white font-bold text-center shadow-2xs transition flex flex-col items-center justify-center leading-tight">' +
+                '<span class="text-xs font-black"><i class="fa-solid fa-cloud-sun-rain mr-1"></i>天氣推播 ②</span>' +
+                '<span class="text-[10px] opacity-90 mt-0.5">有空格（第二段）</span>' +
+              '</a>' +
+            '</div>' +
+
+            '<a href="' + trEsc(m.iosSleep) + '" target="_blank" rel="noopener noreferrer" ' +
+              'class="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-skyBlue-50 border border-skyBlue-200 text-slate-800 transition flex items-center justify-between gap-2">' +
+              '<div class="min-w-0 text-left">' +
+                '<div class="font-black text-xs text-skyBlue-800 flex items-center">' +
+                  '<i class="fa-solid fa-moon text-amber-500 mr-1.5"></i>睡眠提醒音捷徑' +
+                '</div>' +
+                '<div class="text-[10.5px] text-slate-500 mt-0.5 leading-snug">成員講完話後自動開啟睡眠模式至隔日 06:00</div>' +
+              '</div>' +
+              '<i class="fa-solid fa-arrow-up-right-from-square text-skyBlue-500 text-xs flex-shrink-0"></i>' +
+            '</a>' +
+
+            '<details class="tr-details rounded-xl bg-white/80 border border-skyBlue-100 text-[11px] text-slate-600">' +
+              '<summary class="list-none cursor-pointer px-3 py-2 font-bold text-skyBlue-700 flex items-center justify-between">' +
+                '<span><i class="fa-regular fa-circle-question mr-1"></i>不會設定？展開 iOS 步驟重點</span>' +
+                '<i class="fa-solid fa-chevron-down tr-chev text-[10px] transition-transform"></i>' +
+              '</summary>' +
+              '<div class="px-3 pb-2.5 pt-1 border-t border-skyBlue-100 space-y-1.5 leading-relaxed">' +
+                '<p><strong>Step 1：</strong>曾裝 1.0 請先到捷徑刪除（不允許重名）。</p>' +
+                '<p><strong>Step 2：</strong>天氣推播 ①② 兩段都要下載（雙擔可混搭）。</p>' +
+                '<p><strong>Step 3：</strong>依影片設定時間，務必選<strong>立即執行</strong>並<strong>關閉執行時通知</strong>。</p>' +
+                '<a href="' + trEsc(TREASURE_GUIDES.iosVideo) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center font-bold text-skyBlue-600 hover:underline pt-0.5">' +
+                  '<i class="fa-brands fa-threads mr-1"></i>觀看 Apple iOS 教學影片 ↗' +
+                '</a>' +
+              '</div>' +
+            '</details>' +
+          '</div>' +
+
+          /* 專區 2：三星簡易版 */
+          '<div class="p-3.5 rounded-2xl bg-white/90 border border-slate-200 space-y-2">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<span class="font-black text-slate-800 flex items-center text-xs sm:text-[13px]">' +
+                '<i class="fa-solid fa-mobile-screen text-skyBlue-500 mr-1.5"></i>三星簡易版專區' +
+              '</span>' +
+              '<a href="' + trEsc(TREASURE_GUIDES.samsungVideo) + '" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-skyBlue-600 hover:underline">' +
+                '看教學影片 ↗' +
+              '</a>' +
+            '</div>' +
+            '<a href="' + trEsc(m.samsungUrl) + '" target="_blank" rel="noopener noreferrer" ' +
+              'class="w-full py-2.5 px-3 rounded-xl bg-skyBlue-50 hover:bg-skyBlue-100 border border-skyBlue-200 text-skyBlue-800 font-bold text-xs transition flex items-center justify-between gap-2">' +
+              '<span><i class="fa-solid fa-cloud-arrow-down mr-1.5"></i>下載簡易版天氣推播檔案</span>' +
+              '<i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>' +
+            '</a>' +
+            '<p class="text-[10.5px] text-slate-500 leading-relaxed">記得把手動啟用改成自己習慣或起床的時間（先打個預防針，三星真的很簡易 🥺）。</p>' +
+          '</div>' +
+
+          /* 專區 3：7-11 姓名牌列印 */
+          '<div class="p-3.5 rounded-2xl bg-amber-50/55 border border-amber-200/90 space-y-2.5">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<span class="font-black text-amber-900 flex items-center text-xs sm:text-[13px]">' +
+                '<i class="fa-solid fa-print text-amber-600 mr-1.5"></i>7-11 姓名牌列印' +
+              '</span>' +
+              '<span class="text-[10px] font-bold text-amber-700">建議規格：A4/彩色/特殊用紙$15</span>' +
+            '</div>' +
+            ibonPreviewHtml +
+            ibonCodeHtml +
+          '</div>';
+      }
+
+      window.trShopPendingNotice = function () {
+        trToast('賣貨便連結準備中，開放後將立即補上！');
+      };
+
+      window.switchTreasureGuideTab = function (tabKey) {
+        const isIos = (tabKey !== 'samsung');
+        const btnIos = document.getElementById('trGuideTab-ios');
+        const btnSam = document.getElementById('trGuideTab-samsung');
+        const panelIos = document.getElementById('trGuidePanel-ios');
+        const panelSam = document.getElementById('trGuidePanel-samsung');
+
+        if (btnIos) btnIos.className = isIos
+          ? 'px-3 py-1.5 rounded-lg bg-white text-skyBlue-600 shadow-2xs transition whitespace-nowrap'
+          : 'px-3 py-1.5 rounded-lg text-slate-500 hover:text-skyBlue-600 transition whitespace-nowrap';
+        if (btnSam) btnSam.className = !isIos
+          ? 'px-3 py-1.5 rounded-lg bg-white text-skyBlue-600 shadow-2xs transition whitespace-nowrap'
+          : 'px-3 py-1.5 rounded-lg text-slate-500 hover:text-skyBlue-600 transition whitespace-nowrap';
+        if (panelIos) panelIos.classList.toggle('hidden', !isIos);
+        if (panelSam) panelSam.classList.toggle('hidden', isIos);
+      };
+
+      window.openTreasureModal = function (idx) {
+        activeTreasureIndex = ((idx % TREASURE_MEMBERS.length) + TREASURE_MEMBERS.length) % TREASURE_MEMBERS.length;
+        renderTreasureModalContent(activeTreasureIndex);
+        const modal = document.getElementById('treasureMemberModal');
+        if (!modal) return;
+        modal.classList.remove('hidden');
+        setTimeout(function () { modal.classList.remove('opacity-0'); }, 10);
+      };
+
+      window.closeTreasureModal = function () {
+        const modal = document.getElementById('treasureMemberModal');
+        if (!modal) return;
+        modal.classList.add('opacity-0');
+        setTimeout(function () { modal.classList.add('hidden'); }, 200);
+      };
+
+      window.stepTreasureModal = function (delta) {
+        activeTreasureIndex = (activeTreasureIndex + delta + TREASURE_MEMBERS.length) % TREASURE_MEMBERS.length;
+        renderTreasureModalContent(activeTreasureIndex);
+      };
+
+      window.copyTreasureCode = function (idx) {
+        const m = TREASURE_MEMBERS[idx];
+        if (!m || !m.ibonCode) return;
+        trCopy(m.ibonCode, m.name + ' 7-11 取件編號');
+      };
+
+      window.copyTreasureUrl = function (url, label) {
+        trCopy(url, label);
+      };
+
+      window.openTreasureIbonImage = function (idx) {
+        const m = TREASURE_MEMBERS[idx];
+        if (!m || !m.ibonImg) return;
+        if (typeof openImageLightbox === 'function') {
+          openImageLightbox(m.ibonImg, m.name + ' 7-11 姓名牌示意圖' + (m.ibonCode ? '（取件編號：' + m.ibonCode + '）' : ''));
+        }
+      };
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          const modal = document.getElementById('treasureMemberModal');
+          if (modal && !modal.classList.contains('hidden')) closeTreasureModal();
+        }
+      });
+
+      function initTreasuresTab() {
+        renderTreasureShopBanner();
+        renderTreasureMemberGrid();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initTreasuresTab);
+      } else {
+        initTreasuresTab();
+      }
+    })();
   </script>
 </body>
 </html>
